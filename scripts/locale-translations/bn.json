@@ -231,26 +231,6 @@
     "en": "CUDA engine",
     "text": "CUDA ইঞ্জিন"
   },
-  "fork.engine.fastAuto": {
-    "en": "Voice sped up when there is room",
-    "text": "ভিডিও মেমরি যথেষ্ট থাকলে গতি বাড়ান"
-  },
-  "fork.engine.fastLabel": {
-    "en": "Voice speed-up",
-    "text": "পড়ে শোনানোর গতি বাড়ান"
-  },
-  "fork.engine.fastOff": {
-    "en": "Voice never sped up",
-    "text": "গতি বাড়াবেন না"
-  },
-  "fork.engine.fastOn": {
-    "en": "Voice always sped up",
-    "text": "সব সময় গতি বাড়ান"
-  },
-  "fork.engine.fastTooltip": {
-    "en": "Experimental: the voice is faster sped up, but takes about 1 GB more video memory. Automatic turns it on only when the card has room.",
-    "text": "পরীক্ষামূলক ফিচার। গতি বাড়ালে লেখা দ্রুত পড়ে শোনানো হয়, তবে প্রায় 1 GB বেশি ভিডিও মেমরি লাগে। স্বয়ংক্রিয় মোডে পর্যাপ্ত ভিডিও মেমরি থাকলেই গতি বাড়ানো হবে।"
-  },
   "fork.engine.label": {
     "en": "Engine",
     "text": "ইঞ্জিন"

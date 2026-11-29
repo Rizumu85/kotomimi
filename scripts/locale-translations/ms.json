@@ -227,26 +227,6 @@
     "en": "CUDA engine",
     "text": "Enjin CUDA"
   },
-  "fork.engine.fastAuto": {
-    "en": "Voice sped up when there is room",
-    "text": "Percepat jika memori video mencukupi"
-  },
-  "fork.engine.fastLabel": {
-    "en": "Voice speed-up",
-    "text": "Percepat bacaan"
-  },
-  "fork.engine.fastOff": {
-    "en": "Voice never sped up",
-    "text": "Jangan percepat bacaan"
-  },
-  "fork.engine.fastOn": {
-    "en": "Voice always sped up",
-    "text": "Sentiasa percepat bacaan"
-  },
-  "fork.engine.fastTooltip": {
-    "en": "Experimental: the voice is faster sped up, but takes about 1 GB more video memory. Automatic turns it on only when the card has room.",
-    "text": "Ciri percubaan: Bacaan lebih pantas tetapi menggunakan kira-kira 1 GB memori video tambahan. Mod automatik hanya mengaktifkan ciri ini jika memori video mencukupi."
-  },
   "fork.engine.label": {
     "en": "Engine",
     "text": "Enjin"

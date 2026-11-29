@@ -231,26 +231,6 @@
     "en": "CUDA engine",
     "text": "CUDA ఇంజిన్"
   },
-  "fork.engine.fastAuto": {
-    "en": "Voice sped up when there is room",
-    "text": "వీడియో మెమరీ సరిపోతే వేగం పెంచు"
-  },
-  "fork.engine.fastLabel": {
-    "en": "Voice speed-up",
-    "text": "చదివి వినిపించే వేగం పెంపు"
-  },
-  "fork.engine.fastOff": {
-    "en": "Voice never sped up",
-    "text": "వేగం పెంచవద్దు"
-  },
-  "fork.engine.fastOn": {
-    "en": "Voice always sped up",
-    "text": "ఎప్పుడూ వేగం పెంచు"
-  },
-  "fork.engine.fastTooltip": {
-    "en": "Experimental: the voice is faster sped up, but takes about 1 GB more video memory. Automatic turns it on only when the card has room.",
-    "text": "ప్రయోగాత్మకం. ఇది ఆన్‌లో ఉంటే చదివి వినిపించే వేగం పెరుగుతుంది. దీనికి సుమారు 1 GB అదనపు వీడియో మెమరీ అవసరం. ఆటోమేటిక్ ఎంపికలో వీడియో మెమరీ సరిపోతేనే ఇది ఆన్ అవుతుంది."
-  },
   "fork.engine.label": {
     "en": "Engine",
     "text": "ఇంజిన్"

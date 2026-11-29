@@ -231,26 +231,6 @@
     "en": "CUDA engine",
     "text": "محرك CUDA"
   },
-  "fork.engine.fastAuto": {
-    "en": "Voice sped up when there is room",
-    "text": "التسريع عند توفر ذاكرة رسومات كافية"
-  },
-  "fork.engine.fastLabel": {
-    "en": "Voice speed-up",
-    "text": "تسريع القراءة الصوتية"
-  },
-  "fork.engine.fastOff": {
-    "en": "Voice never sped up",
-    "text": "بدون تسريع"
-  },
-  "fork.engine.fastOn": {
-    "en": "Voice always sped up",
-    "text": "التسريع دائمًا"
-  },
-  "fork.engine.fastTooltip": {
-    "en": "Experimental: the voice is faster sped up, but takes about 1 GB more video memory. Automatic turns it on only when the card has room.",
-    "text": "ميزة تجريبية. يسرّع هذا الخيار القراءة الصوتية، لكنه يستهلك نحو 1 GB إضافية من ذاكرة الرسومات. يُفعّل التسريع تلقائيًا فقط عند توفر ذاكرة رسومات كافية."
-  },
   "fork.engine.label": {
     "en": "Engine",
     "text": "المحرك"

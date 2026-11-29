@@ -231,26 +231,6 @@
     "en": "CUDA engine",
     "text": "CUDA エンジン"
   },
-  "fork.engine.fastAuto": {
-    "en": "Voice sped up when there is room",
-    "text": "GPU メモリに余裕があれば高速化"
-  },
-  "fork.engine.fastLabel": {
-    "en": "Voice speed-up",
-    "text": "読み上げの高速化"
-  },
-  "fork.engine.fastOff": {
-    "en": "Voice never sped up",
-    "text": "高速化しない"
-  },
-  "fork.engine.fastOn": {
-    "en": "Voice always sped up",
-    "text": "常に高速化"
-  },
-  "fork.engine.fastTooltip": {
-    "en": "Experimental: the voice is faster sped up, but takes about 1 GB more video memory. Automatic turns it on only when the card has room.",
-    "text": "実験機能です。読み上げが速くなりますが、GPU メモリを約 1 GB 多く使います。自動設定では、GPU メモリに余裕があるときだけ高速化します。"
-  },
   "fork.engine.label": {
     "en": "Engine",
     "text": "エンジン"

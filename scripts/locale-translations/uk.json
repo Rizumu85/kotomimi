@@ -227,26 +227,6 @@
     "en": "CUDA engine",
     "text": "Рушій CUDA"
   },
-  "fork.engine.fastAuto": {
-    "en": "Voice sped up when there is room",
-    "text": "Якщо вистачає відеопам’яті"
-  },
-  "fork.engine.fastLabel": {
-    "en": "Voice speed-up",
-    "text": "Прискорення озвучення"
-  },
-  "fork.engine.fastOff": {
-    "en": "Voice never sped up",
-    "text": "Не прискорювати"
-  },
-  "fork.engine.fastOn": {
-    "en": "Voice always sped up",
-    "text": "Завжди прискорювати"
-  },
-  "fork.engine.fastTooltip": {
-    "en": "Experimental: the voice is faster sped up, but takes about 1 GB more video memory. Automatic turns it on only when the card has room.",
-    "text": "Експериментальний параметр. Озвучення працює швидше, але потребує приблизно на 1 GB більше відеопам’яті. В автоматичному режимі прискорення вмикається лише тоді, коли вистачає вільної відеопам’яті."
-  },
   "fork.engine.label": {
     "en": "Engine",
     "text": "Рушій"

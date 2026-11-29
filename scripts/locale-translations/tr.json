@@ -231,26 +231,6 @@
     "en": "CUDA engine",
     "text": "CUDA motoru"
   },
-  "fork.engine.fastAuto": {
-    "en": "Voice sped up when there is room",
-    "text": "Bellek yeterliyse hızlandır"
-  },
-  "fork.engine.fastLabel": {
-    "en": "Voice speed-up",
-    "text": "Sesli okumayı hızlandır"
-  },
-  "fork.engine.fastOff": {
-    "en": "Voice never sped up",
-    "text": "Hızlandırma"
-  },
-  "fork.engine.fastOn": {
-    "en": "Voice always sped up",
-    "text": "Her zaman hızlandır"
-  },
-  "fork.engine.fastTooltip": {
-    "en": "Experimental: the voice is faster sped up, but takes about 1 GB more video memory. Automatic turns it on only when the card has room.",
-    "text": "Deneysel özellik. Sesli okumayı hızlandırır ve yaklaşık 1 GB daha fazla ekran kartı belleği kullanır. Otomatik modda yalnızca yeterli ekran kartı belleği varsa açılır."
-  },
   "fork.engine.label": {
     "en": "Engine",
     "text": "Motor"

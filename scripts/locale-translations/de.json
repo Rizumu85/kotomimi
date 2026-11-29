@@ -235,26 +235,6 @@
     "en": "CUDA engine",
     "text": "CUDA-Engine"
   },
-  "fork.engine.fastAuto": {
-    "en": "Voice sped up when there is room",
-    "text": "Bei genug Grafikspeicher"
-  },
-  "fork.engine.fastLabel": {
-    "en": "Voice speed-up",
-    "text": "Vorlesen beschleunigen"
-  },
-  "fork.engine.fastOff": {
-    "en": "Voice never sped up",
-    "text": "Nie beschleunigen"
-  },
-  "fork.engine.fastOn": {
-    "en": "Voice always sped up",
-    "text": "Immer beschleunigen"
-  },
-  "fork.engine.fastTooltip": {
-    "en": "Experimental: the voice is faster sped up, but takes about 1 GB more video memory. Automatic turns it on only when the card has room.",
-    "text": "Diese experimentelle Einstellung beschleunigt das Vorlesen und benötigt etwa 1 GB mehr Grafikspeicher. Die Automatik schaltet die Beschleunigung nur ein, wenn genug Grafikspeicher frei ist."
-  },
   "fork.engine.label": {
     "en": "Engine",
     "text": "Engine"

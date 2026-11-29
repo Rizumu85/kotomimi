@@ -235,26 +235,6 @@
     "en": "CUDA engine",
     "text": "Silnik CUDA"
   },
-  "fork.engine.fastAuto": {
-    "en": "Voice sped up when there is room",
-    "text": "Przyspiesz, gdy wystarczy pamięci karty"
-  },
-  "fork.engine.fastLabel": {
-    "en": "Voice speed-up",
-    "text": "Przyspieszenie odczytu"
-  },
-  "fork.engine.fastOff": {
-    "en": "Voice never sped up",
-    "text": "Bez przyspieszenia"
-  },
-  "fork.engine.fastOn": {
-    "en": "Voice always sped up",
-    "text": "Zawsze przyspieszaj"
-  },
-  "fork.engine.fastTooltip": {
-    "en": "Experimental: the voice is faster sped up, but takes about 1 GB more video memory. Automatic turns it on only when the card has room.",
-    "text": "Ustawienie eksperymentalne. Przyspiesza odczyt na głos i zużywa około 1 GB więcej pamięci karty graficznej. Tryb automatyczny włącza przyspieszenie tylko wtedy, gdy jest dość wolnej pamięci na karcie."
-  },
   "fork.engine.label": {
     "en": "Engine",
     "text": "Silnik"

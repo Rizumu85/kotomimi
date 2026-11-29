@@ -227,26 +227,6 @@
     "en": "CUDA engine",
     "text": "CUDA-moottori"
   },
-  "fork.engine.fastAuto": {
-    "en": "Voice sped up when there is room",
-    "text": "Nopeuta, jos näyttömuistia riittää"
-  },
-  "fork.engine.fastLabel": {
-    "en": "Voice speed-up",
-    "text": "Ääneenluvun nopeutus"
-  },
-  "fork.engine.fastOff": {
-    "en": "Voice never sped up",
-    "text": "Ei nopeutusta"
-  },
-  "fork.engine.fastOn": {
-    "en": "Voice always sped up",
-    "text": "Nopeuta aina"
-  },
-  "fork.engine.fastTooltip": {
-    "en": "Experimental: the voice is faster sped up, but takes about 1 GB more video memory. Automatic turns it on only when the card has room.",
-    "text": "Kokeellinen nopeutus tekee ääneenluvusta nopeampaa, mutta vie noin 1 GB enemmän näyttömuistia. Automaattinen asetus ottaa nopeutuksen käyttöön vain, jos näyttömuistia riittää."
-  },
   "fork.engine.label": {
     "en": "Engine",
     "text": "Moottori"

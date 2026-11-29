@@ -231,26 +231,6 @@
     "en": "CUDA engine",
     "text": "מנוע CUDA"
   },
-  "fork.engine.fastAuto": {
-    "en": "Voice sped up when there is room",
-    "text": "האצה כשיש מספיק זיכרון גרפי"
-  },
-  "fork.engine.fastLabel": {
-    "en": "Voice speed-up",
-    "text": "האצת הקראה"
-  },
-  "fork.engine.fastOff": {
-    "en": "Voice never sped up",
-    "text": "ללא האצה"
-  },
-  "fork.engine.fastOn": {
-    "en": "Voice always sped up",
-    "text": "האצה תמיד"
-  },
-  "fork.engine.fastTooltip": {
-    "en": "Experimental: the voice is faster sped up, but takes about 1 GB more video memory. Automatic turns it on only when the card has room.",
-    "text": "אפשרות ניסיונית שמזרזת את ההקראה, אבל צורכת עוד כ־1 GB של זיכרון גרפי. במצב אוטומטי, ההאצה פועלת רק כשיש מספיק זיכרון גרפי פנוי."
-  },
   "fork.engine.label": {
     "en": "Engine",
     "text": "מנוע"

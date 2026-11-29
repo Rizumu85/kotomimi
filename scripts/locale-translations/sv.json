@@ -235,26 +235,6 @@
     "en": "CUDA engine",
     "text": "CUDA-motor"
   },
-  "fork.engine.fastAuto": {
-    "en": "Voice sped up when there is room",
-    "text": "Snabbare uppläsning när grafikminnet räcker"
-  },
-  "fork.engine.fastLabel": {
-    "en": "Voice speed-up",
-    "text": "Snabbare uppläsning"
-  },
-  "fork.engine.fastOff": {
-    "en": "Voice never sped up",
-    "text": "Ingen acceleration"
-  },
-  "fork.engine.fastOn": {
-    "en": "Voice always sped up",
-    "text": "Alltid snabbare uppläsning"
-  },
-  "fork.engine.fastTooltip": {
-    "en": "Experimental: the voice is faster sped up, but takes about 1 GB more video memory. Automatic turns it on only when the card has room.",
-    "text": "Experimentell funktion. Snabbare uppläsning kräver ungefär 1 GB extra grafikminne. I automatiskt läge aktiveras funktionen bara om det finns tillräckligt med ledigt grafikminne."
-  },
   "fork.engine.label": {
     "en": "Engine",
     "text": "Motor"

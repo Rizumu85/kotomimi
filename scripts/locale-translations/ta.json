@@ -231,26 +231,6 @@
     "en": "CUDA engine",
     "text": "CUDA இயக்கி"
   },
-  "fork.engine.fastAuto": {
-    "en": "Voice sped up when there is room",
-    "text": "கிராபிக்ஸ் நினைவகம் போதுமானால் வேகப்படுத்து"
-  },
-  "fork.engine.fastLabel": {
-    "en": "Voice speed-up",
-    "text": "வாசிப்பை வேகப்படுத்து"
-  },
-  "fork.engine.fastOff": {
-    "en": "Voice never sped up",
-    "text": "வேகப்படுத்த வேண்டாம்"
-  },
-  "fork.engine.fastOn": {
-    "en": "Voice always sped up",
-    "text": "எப்போதும் வேகப்படுத்து"
-  },
-  "fork.engine.fastTooltip": {
-    "en": "Experimental: the voice is faster sped up, but takes about 1 GB more video memory. Automatic turns it on only when the card has room.",
-    "text": "சோதனை அம்சம்: வாசிப்பு வேகமாகும். இதற்குச் சுமார் 1 GB கூடுதல் கிராபிக்ஸ் நினைவகம் தேவை. தானியங்கி முறையில், போதுமான நினைவகம் இருந்தால் மட்டுமே இது செயல்படும்."
-  },
   "fork.engine.label": {
     "en": "Engine",
     "text": "இயக்கி"
