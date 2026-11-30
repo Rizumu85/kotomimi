@@ -28,7 +28,7 @@ Kotomimi is a separate application with its own name, install folder and profile
 | Start in background | An optional hidden start at Windows sign-in | `electron/autostart.js`, `src/components/Autostart/AutostartSection.tsx` |
 | VRChat link | Mute, chatbox and world videos, on the same computer | `electron/vrchat.js`, `src/app/vrchat.ts` |
 | API model lists | A menu of the models an API lists, in every stage | `src/providers/openai/ApiModelPicker.tsx`, `src/providers/openai/apiModelList.ts` |
-| Setup wizard and tour | Four steps; the provider and device steps are hidden and answered with Kotomimi on this computer, and a re-run keeps the saved provider and where each stage runs | `src/components/SetupWizard/setupDraft.ts`, `src/components/Tour/steps.ts` |
+| Setup wizard and tour | Three steps; purpose, provider and device are hidden: both sides in subtitles, Kotomimi on this computer; a re-run keeps the saved provider | `src/components/SetupWizard/setupDraft.ts`, `src/components/Tour/steps.ts` |
 
 ## Stages
 

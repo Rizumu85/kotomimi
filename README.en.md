@@ -41,7 +41,7 @@ Sokuji's own cloud providers (OpenAI, Gemini, Soniox and others) are all still t
    - **Windows**: `Kotomimi-x.y.z.Setup.exe`. The installer is not code-signed, so Windows warns about an unknown publisher: click "More info", then "Run anyway".
    - **macOS (Apple silicon)**: `Kotomimi-x.y.z-arm64.dmg`. It is not notarized by Apple: after dragging it into Applications, right-click the app and choose "Open" the first time.
 
-2. **Follow the setup wizard.** Four steps: interface language, purpose, languages, done. Everything runs on this computer by default: afterwards the tour takes you to the "Model library" in the stage cards to download a recognition and a translation model, which switch on once downloaded. You can move any stage elsewhere in the settings later.
+2. **Follow the setup wizard.** Three steps: interface language, languages, done. Everything runs on this computer by default: afterwards the tour takes you to the "Model library" in the stage cards to download a recognition and a translation model, which switch on once downloaded. You can move any stage elsewhere in the settings later.
 
 3. **Click "Start Session" and speak.**
 

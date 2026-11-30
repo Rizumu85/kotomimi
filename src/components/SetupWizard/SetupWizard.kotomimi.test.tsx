@@ -49,15 +49,13 @@ beforeEach(() => {
 });
 
 describe('the wizard, as Kotomimi shows it', () => {
-  it('asks neither which service nor which device: four steps, and Finish sets Kotomimi up on this computer', async () => {
+  it('asks neither what for, which service nor which device: three steps, and Finish sets Kotomimi up on this computer', async () => {
     render(<SetupWizard variant="first-run" />);
-    expect(screen.getByText('Step 1 of 4')).toBeTruthy();
+    expect(screen.getByText('Step 1 of 3')).toBeTruthy();
     next();
-    expect(screen.getByText('Step 2 of 4')).toBeTruthy();
-    fireEvent.click(screen.getAllByRole('radio')[0]);
-    next();
-    // Straight to the languages: neither hidden step is drawn.
-    expect(screen.getByText('Step 3 of 4')).toBeTruthy();
+    // Straight to the languages: no hidden step is drawn.
+    expect(screen.getByText('Step 2 of 3')).toBeTruthy();
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
     expect(screen.queryByText('fork.wizard.pathTitle')).toBeNull();
     expect(screen.queryByText('fork.wizard.title')).toBeNull();
     // The pair is whose language each one is, as Settings name it — not what a run does with it — and no line under it.
@@ -65,18 +63,20 @@ describe('the wizard, as Kotomimi shows it', () => {
     expect(screen.getByLabelText('Their language')).toBeTruthy();
     expect(document.querySelector('.setup-mirror')).toBeNull();
     expect([...(screen.getByLabelText('My language') as HTMLSelectElement).options].map((o) => o.value)).not.toContain('auto');
-    // And Back lands on the scenario, not on a hidden step.
+    // And Back lands on the first step, not on a hidden one.
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
-    expect(screen.getByText('Step 2 of 4')).toBeTruthy();
+    expect(screen.getByText('Step 1 of 3')).toBeTruthy();
     next();
     await waitFor(() => expect((screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement).disabled).toBe(false));
     next();
-    expect(screen.getByText('Step 4 of 4')).toBeTruthy();
+    expect(screen.getByText('Step 3 of 3')).toBeTruthy();
+    // No use was asked, and none is named: the mode says what it sets.
+    expect(screen.queryByText('Scenario')).toBeNull();
     expect(screen.getByText(/^My language .+ · Their language .+$/)).toBeTruthy();
     expect(document.querySelector('.setup-summary__mirror')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Finish' }));
     await waitFor(() => expect(applied).toHaveLength(1));
-    expect(applied[0]).toMatchObject({ providerPath: 'own-key', provider: 'localai', credentialChoice: { setting: 'asrVia', value: 'device' }, credentialsPending: false });
+    expect(applied[0]).toMatchObject({ scenario: 'two-way-text', providerPath: 'own-key', provider: 'localai', credentialChoice: { setting: 'asrVia', value: 'device' }, credentialsPending: false });
     // The tour is told that this computer has models to download.
     expect(startTour).toHaveBeenCalledTimes(1);
     expect(startTour.mock.calls[0][0]).toMatchObject({ deviceStages: true });

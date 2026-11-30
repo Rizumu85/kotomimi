@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, it, expect } from 'vitest';
-import { initialDraft, draftFromRecord, canAdvance, setupReducer, setHiddenSetupSteps, shownSteps, KOTOMIMI_HIDDEN_STEPS } from './setupDraft';
+import { initialDraft, draftFromRecord, canAdvance, setupReducer, setHiddenSetupSteps, shownSteps, KOTOMIMI_HIDDEN_STEPS, KOTOMIMI_SCENARIO } from './setupDraft';
 import type { SetupDraft } from './setupDraft';
 import { Provider } from '../../types/Provider';
 
@@ -159,13 +159,19 @@ describe('draftFromRecord (Help re-run)', () => {
 describe('the steps the fork hides: which service, and which device', () => {
   beforeEach(() => setHiddenSetupSteps(KOTOMIMI_HIDDEN_STEPS));
 
-  it('walks four steps, forward and back, never landing on a hidden one', () => {
-    expect(shownSteps()).toEqual([0, 1, 4, 5]);
-    let d = setupReducer(setupReducer(initialDraft(), { type: 'next' }), { type: 'setScenario', scenario: 'subtitle-myself', keepProvider: false });
-    d = setupReducer(d, { type: 'next' });
+  it('walks three steps, forward and back, never landing on a hidden one', () => {
+    expect(shownSteps()).toEqual([0, 4, 5]);
+    const d = setupReducer(initialDraft(), { type: 'next' });
     expect(d.step).toBe(4);
-    expect(setupReducer(d, { type: 'back' }).step).toBe(1);
-    expect(setupReducer(setupReducer(d, { type: 'next' }), { type: 'next' }).step).toBe(5);
+    expect(setupReducer(d, { type: 'back' }).step).toBe(0);
+    expect(setupReducer(d, { type: 'next' }).step).toBe(5);
+  });
+
+  it('gives every setup the one use, a re-run over another saved use too (fork)', () => {
+    expect(KOTOMIMI_SCENARIO).toBe('two-way-text');
+    expect(setupReducer(initialDraft(), { type: 'next' }).scenario).toBe(KOTOMIMI_SCENARIO);
+    const rerun = draftFromRecord({ scenario: 'understand-others', providerPath: 'own-key', provider: 'localai' }, { credentialsAlreadyValid: false });
+    expect(setupReducer(rerun, { type: 'next' }).scenario).toBe(KOTOMIMI_SCENARIO);
   });
 
   it('answers them in passing: Kotomimi, with every stage on this computer, nothing left to enter', () => {

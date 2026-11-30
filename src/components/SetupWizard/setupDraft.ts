@@ -11,34 +11,43 @@ export type SetupStep = 0 | 1 | 2 | 3 | 4 | 5;
 export const LAST_STEP: SetupStep = 5;
 
 /**
- * Fork: the two steps the wizard no longer shows — which service (2), and
- * which device runs it (3). They asked a newcomer to choose between things
- * they had not seen yet, a wrong pick led into another product (an account
- * to register, or a different engine), and both answers can be changed in
- * Settings at any time. They are answered here instead (`kotomimiStart`).
+ * Fork: the three steps the wizard no longer shows — what it is for (1), which
+ * service (2), and which device runs it (3). They asked a newcomer to choose
+ * between things they had not seen yet, a wrong pick led into another product
+ * (an account to register, or a different engine), and every answer can be
+ * changed in the app at any time (the user, 2026-11-29, of the first: it is
+ * the mode switch under the conversation). They are answered here instead
+ * (`kotomimiStart`).
  * The steps keep their numbers, so that everything written against them —
  * the step components, the tour's hand-off, the analytics ids — stands, and
  * the steps themselves stay in the code: their tests show them again
  * (`setHiddenSetupSteps([])`), which is the only use of that switch.
  */
-export const KOTOMIMI_HIDDEN_STEPS: readonly SetupStep[] = [2, 3];
+export const KOTOMIMI_HIDDEN_STEPS: readonly SetupStep[] = [1, 2, 3];
+/** Fork: the use every setup takes, a re-run's too: both sides heard (as VRChat is used), in words; a voice is the
+ *  user's own to turn on, on the voice card (the user, 2026-11-29). */
+export const KOTOMIMI_SCENARIO: ScenarioId = 'two-way-text';
 let hidden: readonly SetupStep[] = KOTOMIMI_HIDDEN_STEPS;
 export function setHiddenSetupSteps(steps: readonly SetupStep[]): void {
   hidden = steps;
 }
 /** Fork: the provider is not chosen in the wizard (its steps are hidden): the one the draft has stays, whatever the use. */
 export const providerKept = (): boolean => hidden.includes(2);
+/** Fork: the use is not asked (its step is hidden): every setup takes `KOTOMIMI_SCENARIO`. */
+export const useKept = (): boolean => hidden.includes(1);
 /** The steps the wizard walks, in order. */
 export const shownSteps = (): SetupStep[] => ([0, 1, 2, 3, 4, 5] as SetupStep[]).filter((step) => !hidden.includes(step));
 
 /**
- * What the hidden steps asked, answered for a draft that names no provider:
+ * What the hidden steps asked: the use, `KOTOMIMI_SCENARIO`; and for a draft that names no provider:
  * Kotomimi's own, with every stage on this computer — the one start that
  * needs nothing else to exist (no other device, no key). A draft that already
  * names a provider (a Help re-run over a saved setup) keeps it, and its
  * places: no choice is written, so the saved ones stand.
  */
-function kotomimiStart(d: SetupDraft): SetupDraft {
+function kotomimiStart(draft: SetupDraft): SetupDraft {
+  // The use, not asked: the one every setup takes, over a re-run's saved one too.
+  const d = useKept() ? { ...draft, scenario: KOTOMIMI_SCENARIO } : draft;
   if (d.providerPath !== null && d.provider !== null) return d;
   return { ...d, providerPath: 'own-key', provider: 'localai' as ProviderType, credentials: {}, credentialChoice: { setting: 'asrVia', value: 'device' }, credentialsValidated: true, credentialsPending: false };
 }
