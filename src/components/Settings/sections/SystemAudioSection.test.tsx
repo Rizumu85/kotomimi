@@ -88,27 +88,28 @@ describe('SystemAudioSection', () => {
   it('lists the available participant sources', () => {
     mount();
     expect(screen.getByText('Chromium')).toBeInTheDocument();
-    expect(screen.getByText('System Audio (All Applications)')).toBeInTheDocument();
+    // The whole system is named in the UI's language, not with the platform modules' English label.
+    expect(screen.getByText('System audio (all apps)')).toBeInTheDocument();
   });
 
   it('selecting an application calls the store action and switches the channel on', () => {
     mount();
-    fireEvent.click(screen.getByText('Chromium'));
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '1' } });
     expect(store.select).toHaveBeenCalledWith(CHROMIUM);
     // Picking a source is also how the channel is turned back on.
     expect(store.setMuted).toHaveBeenCalledWith(false);
   });
 
-  it('replaces the on/off toggle with the list Off row on Electron', () => {
-    const { container } = mount();
-    // The list carries its own Off row, so a separate switch is redundant.
-    expect(container.querySelector('.toggle-switch-component')).toBeNull();
-    expect(screen.getByText('Off')).toBeInTheDocument();
+  it('says whether the channel is on with the heading’s switch, beside the sources’ menu on Electron', () => {
+    mount();
+    expect(screen.getByRole('switch').closest('h3')).not.toBeNull();
+    expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('combobox')).toHaveValue('0');
   });
 
-  it('turning the channel off goes through the list Off row', () => {
+  it('turns the channel off with the heading’s switch', () => {
     mount();
-    fireEvent.click(screen.getByText('Off'));
+    fireEvent.click(screen.getByRole('switch'));
     expect(store.setMuted).toHaveBeenCalledWith(true);
   });
 
@@ -120,12 +121,12 @@ describe('SystemAudioSection', () => {
     expect(screen.getByText('Chromium')).toBeInTheDocument();
   });
 
-  it('still renders the list when whole-system capture is the only source', () => {
-    // Otherwise a machine with no per-app helper would have no on/off control.
+  it('still renders the menu when whole-system capture is the only source', () => {
+    // A machine with no per-app helper still sees what it hears.
     store.sources = [SYSTEM];
     mount();
-    expect(screen.getByText('System Audio (All Applications)')).toBeInTheDocument();
-    expect(screen.getByText('Off')).toBeInTheDocument();
+    expect(screen.getByText('System audio (all apps)')).toBeInTheDocument();
+    expect(screen.getByRole('switch')).toBeInTheDocument();
   });
 
   it('switches source while the session is active', () => {
@@ -133,13 +134,13 @@ describe('SystemAudioSection', () => {
     // watches audioStore and reopens itself around the new source - so an
     // active session must not block the picker.
     mount({ isSessionActive: true });
-    fireEvent.click(screen.getByText('Chromium'));
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '1' } });
     expect(store.select).toHaveBeenCalled();
   });
 
   it('still blocks selection when the caller locks it by mode scope', () => {
     mount({ isSessionActive: true, isLocked: true });
-    fireEvent.click(screen.getByText('Chromium'));
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '1' } });
     expect(store.select).not.toHaveBeenCalled();
   });
 

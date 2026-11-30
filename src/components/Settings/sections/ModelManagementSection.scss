@@ -188,9 +188,9 @@
     gap: 12px;
   }
 
-  // Full-width states stay stacked: progress bar, multi-button + error message.
-  &--downloading &__content,
-  &--error &__content {
+  // The progress bar takes the card's width, stacked under the name. A failed download is laid out as any other
+  // card (its reason under the chips, retrying where downloading was).
+  &--downloading &__content {
     flex-direction: column;
     align-items: stretch;
     gap: 6px;
@@ -417,6 +417,13 @@
     }
   }
 
+  // Fork: a downloaded model's delete, apart from its state: last in the row, at the card's top right.
+  &__corner {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    margin-left: 0;
+  }
+
   &__progress {
     flex: 1;
     display: flex;
@@ -456,20 +463,34 @@
     font-size: vars.$font-caption;
   }
 
-  // Status label sits where the old green "Downloaded" text did. Idle = quiet muted
-  // text; --active = a filled tint pill (the one model currently in use).
+  // Fork: a model's state takes one box whatever it is (to download, retrying, downloaded, in use): the same height
+  // and width, its content centred, so the states of a list stand one under another, not only flush at the right.
+  // Each fills its box, so that blurred each is a mass of the same size: an outline alone vanished under the blur and
+  // left its text, a smudge set in from the right edge. Downloaded is the neutral fill (the chips' tint); in use, the
+  // tinted one.
+  &__btn--download,
+  &__status-label {
+    box-sizing: border-box;
+    min-width: 84px;
+    height: 24px;
+    padding: 0 10px;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: vars.$radius-sm;
+    white-space: nowrap;
+  }
+
   &__status-label {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
     color: vars.$text-muted;
+    background: color-mix(in srgb, vars.$overlay-fg 8%, transparent);
 
     &--active {
       color: vars.$color-primary;
       background: color-mix(in srgb, vars.$color-primary 15%, transparent);
-      border: 1px solid color-mix(in srgb, vars.$color-primary 32%, transparent);
-      border-radius: vars.$radius-sm;
-      padding: 3px 8px;
+      border-color: color-mix(in srgb, vars.$color-primary 32%, transparent);
       font-weight: vars.$weight-semibold;
     }
   }
@@ -484,7 +505,16 @@
   }
 
   &__error-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
     width: 100%;
+
+    svg {
+      flex: 0 0 auto;
+      margin-top: 1px;
+    }
+
     font-size: vars.$font-caption;
     color: vars.$color-error;
     opacity: 0.85;

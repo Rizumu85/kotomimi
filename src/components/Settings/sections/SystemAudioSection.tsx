@@ -1,5 +1,5 @@
 import React from 'react';
-import { AudioLines, RefreshCw } from 'lucide-react';
+import { AudioLines } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Tooltip from '../../Tooltip/Tooltip';
 import ToggleSwitch from '../shared/ToggleSwitch';
@@ -51,11 +51,9 @@ const SystemAudioSection: React.FC<SystemAudioSectionProps> = ({
   const isLoading = useIsAudioLoading();
   const locked = isLocked ?? false;
 
-  // On Electron the source list replaces the on/off toggle entirely: its own
-  // "Off" row is the control, so it must render even when the only source is
-  // whole-system capture, or the channel could never be turned back on.
-  // The extension has no source concept (tab capture is already scoped), so it
-  // keeps the plain toggle.
+  // On Electron, the sources to hear from, under the heading's switch. The
+  // extension has no source concept (tab capture is already scoped): the switch
+  // alone.
   const showSourcePicker = isElectron() && participantSources.length > 0;
 
   const handleSourceSelect = (device: AudioDevice) => {
@@ -99,38 +97,29 @@ const SystemAudioSection: React.FC<SystemAudioSectionProps> = ({
           icon="help"
           maxWidth={300}
         />
-        {/* Applications come and go far more often than sound cards do, so this
-            list goes stale faster than the mic/speaker ones. */}
-        {showSourcePicker && (
-          <button
-            className="section-refresh-button"
-            onClick={refreshDevices}
-            disabled={isLoading}
-            title={t('audioPanel.refreshDevices')}
-          >
-            <RefreshCw size={14} className={isLoading ? 'spinning' : ''} />
-          </button>
-        )}
+        {/* Fork: whether the other side is heard, at the heading's end on every platform, as the microphone's is. */}
+        <ToggleSwitch
+          bare
+          className="section-switch"
+          checked={!isParticipantMuted}
+          onChange={handleToggle}
+          label={t('settings.participantSectionHeader', "Other's audio")}
+          disabled={locked}
+        />
       </h3>
-      {showSourcePicker ? (
+      {/* Applications come and go far more often than sound cards do, so this list goes stale faster than the
+          microphone's: its refresh is beside it. */}
+      {showSourcePicker && (
         <DeviceList
           devices={participantSources}
           selectedDevice={selectedParticipantSource}
-          isDeviceOn={!isParticipantMuted}
           onSelect={handleSourceSelect}
-          onToggleOff={() => { if (!locked) setParticipantMuted(true); }}
           disabled={locked}
           deviceType="input"
-          filterVirtual={false}
           showVirtualIndicators={false}
-          toggleAriaLabel={t('audioPanel.turnOffParticipant', "Turn off Other's audio")}
-        />
-      ) : (
-        <ToggleSwitch
-          checked={!isParticipantMuted}
-          onChange={handleToggle}
-          label={!isParticipantMuted ? t('common.on', 'On') : t('common.off', 'Off')}
-          disabled={locked}
+          ariaLabel={t('settings.participantSectionHeader', "Other's audio")}
+          onRefresh={refreshDevices}
+          refreshing={isLoading}
         />
       )}
       {/* Locked by the run, not by the mode-scope `locked` above (ruling 8):

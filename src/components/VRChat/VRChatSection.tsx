@@ -9,6 +9,7 @@
 import { useEffect } from 'react';
 import { Ban, Gamepad2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { FoldChevron, useFold } from '../Settings/shared/fold';
 import { useSessionLocked } from '../../app/useRun';
 import { vrchatOffered } from '../../app/vrchatHandle';
 import useAudioStore from '../../stores/audioStore';
@@ -43,6 +44,7 @@ const ON_VIDEO: Array<[OnVideo, string]> = [['ask', 'videoAsk'], ['quick', 'vide
 
 export function VRChatSection() {
   const { t } = useTranslation();
+  const fold = useFold('vrchat', false, ['vrchat']);
   const { muteGate, chatbox, chatboxTranslationFirst, onVideo, link, recent, setMuteGate, setChatbox, setChatboxTranslationFirst, setOnVideo, view } = useVRChatStore();
   // The chatbox carries what the user says: with only the other side heard, it stays empty. Said under it, with the
   // way out — the mode, changed while no session runs, as the main panel changes it.
@@ -64,65 +66,68 @@ export function VRChatSection() {
 
   return (
     <div className="config-section kt-vrchat" id="vrchat-section" data-tour="vrchat">
-      <h3>
+      <h3 className="kt-fold__head" {...fold.head}>
         <Gamepad2 size={18} />
         <span>{t('fork.vrchat.title')}</span>
         <Tooltip content={t('fork.vrchat.help')} position="top" icon="help" maxWidth={340} />
-        <span className={`kt-vrchat__pill${link.connected ? ' is-on' : ''}`}>{link.connected ? t('fork.vrchat.connected') : t('fork.vrchat.notConnected')}</span>
+        <span className={`kt-vrchat__pill kt-fold__state${link.connected ? ' is-on' : ''}`}>{link.connected ? t('fork.vrchat.connected') : t('fork.vrchat.notConnected')}</span>
+        <FoldChevron fold={fold} label={t('fork.vrchat.title')} />
       </h3>
-      {/* VRChat runs, and its service does not answer the mute: OSC is off there. */}
-      {link.found && !link.connected && <p className="kt-vrchat__todo">{t('fork.vrchat.turnOnOsc')}</p>}
-      <ToggleSwitch checked={muteGate} onChange={() => setMuteGate(!muteGate)} label={t('fork.vrchat.muteGate')} />
-      <div className="kt-vrchat__label">{t('fork.vrchat.chatbox')}</div>
-      <div className="kt-chatbox-looks" role="group" aria-label={t('fork.vrchat.chatbox')}>
-        {LOOKS.map((look) => {
-          const on = chatbox === look.shows && (look.shows !== 'both' || chatboxTranslationFirst === look.translationFirst);
-          return (
-            <button
-              key={look.words}
-              type="button"
-              className={`kt-chatbox-look${on ? ' is-on' : ''}`}
-              aria-pressed={on}
-              onClick={() => { setChatbox(look.shows); if (look.shows === 'both') setChatboxTranslationFirst(look.translationFirst); }}
-            >
-              <span className="kt-chatbox-look__pic" aria-hidden="true">
-                {look.lines.length === 0 ? <Ban size={22} /> : (
-                  <span className="kt-chatbox-look__bubble">
-                    {look.lines.map((line, i) => <span key={i} className={`kt-chatbox-look__bar is-${line}`} />)}
-                  </span>
-                )}
+      <div className="kt-fold__body" {...fold.body}>
+        {/* VRChat runs, and its service does not answer the mute: OSC is off there. */}
+        {link.found && !link.connected && <p className="kt-vrchat__todo">{t('fork.vrchat.turnOnOsc')}</p>}
+        <ToggleSwitch checked={muteGate} onChange={() => setMuteGate(!muteGate)} label={t('fork.vrchat.muteGate')} />
+        <div className="kt-vrchat__label">{t('fork.vrchat.chatbox')}</div>
+        <div className="kt-chatbox-looks" role="group" aria-label={t('fork.vrchat.chatbox')}>
+          {LOOKS.map((look) => {
+            const on = chatbox === look.shows && (look.shows !== 'both' || chatboxTranslationFirst === look.translationFirst);
+            return (
+              <button
+                key={look.words}
+                type="button"
+                className={`kt-chatbox-look${on ? ' is-on' : ''}`}
+                aria-pressed={on}
+                onClick={() => { setChatbox(look.shows); if (look.shows === 'both') setChatboxTranslationFirst(look.translationFirst); }}
+              >
+                <span className="kt-chatbox-look__pic" aria-hidden="true">
+                  {look.lines.length === 0 ? <Ban size={22} /> : (
+                    <span className="kt-chatbox-look__bubble">
+                      {look.lines.map((line, i) => <span key={i} className={`kt-chatbox-look__bar is-${line}`} />)}
+                    </span>
+                  )}
+                </span>
+                <span className="kt-chatbox-look__name">{t(`fork.vrchat.${look.words}`)}</span>
+              </button>
+            );
+          })}
+        </div>
+        {/* Nothing goes up while only the other side is heard: no picture of a chatbox, the note in its place. */}
+        {chatbox !== 'off' && !unheard && (
+          // As it will look above the avatar: the last sentence, or one in the pair's languages.
+          <div className="kt-chatbox-preview" aria-hidden="true">
+            {(LOOKS.find((look) => look.shows === chatbox && (chatbox !== 'both' || look.translationFirst === chatboxTranslationFirst))?.lines ?? []).map((line) => (
+              <span key={line} className={`kt-chatbox-preview__line is-${line}`}>
+                {line === 'said' ? recent?.said ?? sampleIn(pair?.source) : recent?.translation ?? sampleIn(pair?.target)}
               </span>
-              <span className="kt-chatbox-look__name">{t(`fork.vrchat.${look.words}`)}</span>
+            ))}
+          </div>
+        )}
+        {unheard && (
+          <p className="kt-vrchat__unheard" role="status">
+            <span>{t('fork.vrchat.chatboxUnheard')}</span>
+            <button type="button" className="kt-vrchat__fix" onClick={() => setMode('both')} disabled={locked}>{t('fork.vrchat.chatboxHearBoth')}</button>
+          </p>
+        )}
+        <div className="kt-vrchat__label">{t('fork.vrchat.onVideo')}</div>
+        <div className="segmented-control">
+          {ON_VIDEO.filter(([value]) => kotomimi || value !== 'both').map(([value, words]) => (
+            <button key={value} type="button" className={`segmented-option ${videoChoice === value ? 'active' : ''}`} aria-pressed={videoChoice === value} onClick={() => setOnVideo(value)}>
+              {t(`fork.vrchat.${words}`)}
             </button>
-          );
-        })}
-      </div>
-      {/* Nothing goes up while only the other side is heard: no picture of a chatbox, the note in its place. */}
-      {chatbox !== 'off' && !unheard && (
-        // As it will look above the avatar: the last sentence, or one in the pair's languages.
-        <div className="kt-chatbox-preview" aria-hidden="true">
-          {(LOOKS.find((look) => look.shows === chatbox && (chatbox !== 'both' || look.translationFirst === chatboxTranslationFirst))?.lines ?? []).map((line) => (
-            <span key={line} className={`kt-chatbox-preview__line is-${line}`}>
-              {line === 'said' ? recent?.said ?? sampleIn(pair?.source) : recent?.translation ?? sampleIn(pair?.target)}
-            </span>
           ))}
         </div>
-      )}
-      {unheard && (
-        <p className="kt-vrchat__unheard" role="status">
-          <span>{t('fork.vrchat.chatboxUnheard')}</span>
-          <button type="button" className="kt-vrchat__fix" onClick={() => setMode('both')} disabled={locked}>{t('fork.vrchat.chatboxHearBoth')}</button>
-        </p>
-      )}
-      <div className="kt-vrchat__label">{t('fork.vrchat.onVideo')}</div>
-      <div className="segmented-control">
-        {ON_VIDEO.filter(([value]) => kotomimi || value !== 'both').map(([value, words]) => (
-          <button key={value} type="button" className={`segmented-option ${videoChoice === value ? 'active' : ''}`} aria-pressed={videoChoice === value} onClick={() => setOnVideo(value)}>
-            {t(`fork.vrchat.${words}`)}
-          </button>
-        ))}
+        <p className="kt-vrchat__result" role="status">{t(`fork.vrchat.${ON_VIDEO.find(([value]) => value === videoChoice)?.[1]}Result`)}</p>
       </div>
-      <p className="kt-vrchat__result" role="status">{t(`fork.vrchat.${ON_VIDEO.find(([value]) => value === videoChoice)?.[1]}Result`)}</p>
     </div>
   );
 }

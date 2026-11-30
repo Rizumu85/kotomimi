@@ -1,49 +1,48 @@
 import React from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AudioDevice, isVirtualMic, isVirtualSpeaker, isLoopbackInput } from './hooks';
-import { describeDeviceOnHover } from '../../../utils/audioDevices';
+import { describeDeviceOnHover, shownDeviceName } from '../../../utils/audioDevices';
 
 interface DeviceListProps {
   devices: AudioDevice[];
   selectedDevice: AudioDevice | null;
-  isDeviceOn: boolean;
   onSelect: (device: AudioDevice) => void;
-  onToggleOff: () => void;
   disabled?: boolean;
   /** 'input' for microphone, 'output' for speaker */
   deviceType: 'input' | 'output';
-  /** Filter out virtual devices from the list */
-  filterVirtual?: boolean;
   /** Show virtual device indicators */
   showVirtualIndicators?: boolean;
   /** Callback when virtual device is clicked */
   onVirtualDeviceClick?: (device: AudioDevice) => void;
-  /** Additional class name */
-  className?: string;
-  /** Accessible label for the Off option (context-specific, e.g. "Turn off microphone") */
-  toggleAriaLabel?: string;
-  /**
-   * Id of an element explaining why the list is disabled. Without it the
-   * `aria-disabled` options announce the refusal but never the reason.
-   */
+  /** The menu's accessible name, where it is not the microphone's or the speaker's. */
+  ariaLabel?: string;
+  /** Id of an element explaining why the menu is disabled. */
   ariaDescribedBy?: string;
+  /** Asks the system for its devices again: the button beside the menu. */
+  onRefresh?: () => void;
+  refreshing?: boolean;
 }
 
+/**
+ * Fork: the devices of a channel as one menu, the size of the other menus in
+ * Settings, with the list's refresh beside it. Whether the channel is on is the
+ * section's switch, in its heading; picking a device turns it on (the
+ * section's `onSelect`). It had been a row of buttons per device with "Off" as
+ * the first: seven microphones took most of the panel (the user, 2026-11-29).
+ */
 const DeviceList: React.FC<DeviceListProps> = ({
   devices,
   selectedDevice,
-  isDeviceOn,
   onSelect,
-  onToggleOff,
   disabled = false,
   deviceType,
-  filterVirtual = false,
   showVirtualIndicators = true,
   onVirtualDeviceClick,
-  className = '',
-  toggleAriaLabel,
-  ariaDescribedBy
+  ariaLabel,
+  ariaDescribedBy,
+  onRefresh,
+  refreshing = false,
 }) => {
   const { t } = useTranslation();
 
@@ -51,14 +50,12 @@ const DeviceList: React.FC<DeviceListProps> = ({
     return deviceType === 'input' ? isVirtualMic(device) : isVirtualSpeaker(device);
   };
 
-  const filteredDevices = filterVirtual
-    ? devices.filter(device => !isVirtual(device))
-    : devices;
+  // Options by their place in the list: a browser not yet allowed the microphone names every device ''.
+  const pick = (at: string) => {
+    const device = at === '' ? undefined : devices[Number(at)];
+    if (disabled || !device) return;
 
-  const handleDeviceClick = (device: AudioDevice) => {
-    if (disabled) return;
-
-    // Check for virtual device
+    // Sokuji's own virtual devices: explained, and not taken (the menu, controlled, stays where it was).
     if (showVirtualIndicators && isVirtual(device) && onVirtualDeviceClick) {
       onVirtualDeviceClick(device);
       return;
@@ -72,92 +69,43 @@ const DeviceList: React.FC<DeviceListProps> = ({
       onVirtualDeviceClick(device);
     }
 
-    // Turn on if off
-    if (!isDeviceOn) {
-      onSelect(device);
-      return;
-    }
-
-    // Select the device
     onSelect(device);
   };
 
-  const handleOffClick = () => {
-    if (disabled) return;
-    if (isDeviceOn) {
-      onToggleOff();
-    }
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent, action: () => void) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      action();
-    }
-  };
+  const index = selectedDevice ? devices.findIndex((d) => d.deviceId === selectedDevice.deviceId) : -1;
+  const chosen = index < 0 ? '' : String(index);
+  const virtualName = deviceType === 'input' ? t('audioPanel.virtualMicrophone') : t('audioPanel.virtualSpeaker');
 
   return (
-    <div
-      className={`device-list ${className}`}
-      role="listbox"
-      aria-label={deviceType === 'input' ? t('simpleConfig.microphone') : t('simpleConfig.speaker')}
-      aria-describedby={ariaDescribedBy}
-      // Disabled drops every option to tabIndex -1, which would leave nothing in
-      // the widget to focus — a keyboard user would tab straight past it and
-      // never hear why it won't respond. Take the tab stop at the listbox
-      // instead, so the label and the describedby reason get announced. Enabled,
-      // the container stays out of the tab order: the options carry it, as before.
-      tabIndex={disabled ? 0 : undefined}
-      aria-disabled={disabled || undefined}
-    >
-      {/* Off option */}
-      <div
-        className={`device-option ${!isDeviceOn ? 'selected' : ''} ${disabled ? 'disabled' : ''}`}
-        onClick={handleOffClick}
-        onKeyDown={(e) => handleKeyDown(e, handleOffClick)}
-        role="option"
-        aria-selected={!isDeviceOn}
-        aria-disabled={disabled}
-        aria-label={toggleAriaLabel}
-        tabIndex={disabled ? -1 : 0}
+    <div className="device-list">
+      <select
+        className="select-dropdown device-select"
+        aria-label={ariaLabel ?? (deviceType === 'input' ? t('simpleConfig.microphone') : t('simpleConfig.speaker'))}
+        aria-describedby={ariaDescribedBy}
+        value={chosen}
+        onChange={(e) => pick(e.target.value)}
+        disabled={disabled}
       >
-        <span>{t('common.off', 'Off')}</span>
-      </div>
-
-      {/* Device options */}
-      {filteredDevices.map((device) => {
-        const isSelected = isDeviceOn && selectedDevice?.deviceId === device.deviceId;
-        const virtual = showVirtualIndicators && isVirtual(device);
-
-        return (
-          <div
-            key={device.deviceId}
-            className={`device-option ${isSelected ? 'selected' : ''} ${disabled ? 'disabled' : ''}`}
-            onClick={() => handleDeviceClick(device)}
-            onKeyDown={(e) => handleKeyDown(e, () => handleDeviceClick(device))}
-            role="option"
-            aria-selected={isSelected}
-            aria-disabled={disabled}
-            tabIndex={disabled ? -1 : 0}
-          >
-            <span title={describeDeviceOnHover(device)}>
-              {device.label || t('audioPanel.unknownDevice')}
-            </span>
-            {virtual && (
-              <div
-                className="virtual-indicator"
-                title={deviceType === 'input'
-                  ? t('audioPanel.virtualMicrophone')
-                  : t('audioPanel.virtualSpeaker')
-                }
-              >
-                <AlertTriangle size={14} />
-              </div>
-            )}
-
-          </div>
-        );
-      })}
+        {chosen === '' && <option value="" disabled hidden>{t('audioPanel.unknownDevice')}</option>}
+        {devices.map((device, at) => (
+          <option key={`${at}:${device.deviceId}`} value={String(at)} title={describeDeviceOnHover({ ...device, label: shownDeviceName(device, t) })}>
+            {shownDeviceName(device, t) || t('audioPanel.unknownDevice')}
+            {showVirtualIndicators && isVirtual(device) ? ` · ${virtualName}` : ''}
+          </option>
+        ))}
+      </select>
+      {onRefresh && (
+        <button
+          type="button"
+          className="device-list__refresh"
+          onClick={onRefresh}
+          disabled={refreshing}
+          title={t('audioPanel.refreshDevices')}
+          aria-label={t('audioPanel.refreshDevices')}
+        >
+          <RefreshCw size={14} className={refreshing ? 'spinning' : ''} />
+        </button>
+      )}
     </div>
   );
 };

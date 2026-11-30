@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { CircleCheck, CircleHelp, GraduationCap, Languages, LibraryBig, Loader, Merge, Mic, MonitorSmartphone, RefreshCw, Split, Star, Volume2 } from 'lucide-react';
+import { CircleAlert, CircleCheck, CircleHelp, Cloud, GraduationCap, Languages, Loader, Merge, Mic, Monitor, MonitorSmartphone, RefreshCw, Split, Star, Volume2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ServerFinder, type FinderStage } from '../../components/LanSharing/ServerFinder';
 import ToggleSwitch from '../../components/Settings/shared/ToggleSwitch';
 import Tooltip from '../../components/Tooltip/Tooltip';
+import { FoldChevron, useFold } from '../../components/Settings/shared/fold';
+import { useFoldLevel } from '../../lib/view/useFoldLevel';
 import { canFindServers, findServers, phoneBase, phoneHears, phoneLends, plainAddress, type FoundServer, type PhoneTextModel } from '../../lib/lan/discover';
 import { useKnownDeviceStore } from '../../lib/lan/knownDevices';
 import { phoneKey, setPhoneKey } from '../../lib/lan/phoneKeys';
@@ -26,6 +28,7 @@ import { NATIVE_MODELS, hearingPick, isApple, isAutoLanguage, nativeDownloaded, 
 import { chooseNativeRow, nativeChoiceFix, nativeChoiceRows, nativeRowChoice } from './nativeChoices';
 import { alsoFirst, alsoSpoken, theirsInto, detectsOther, heardBy, HEARING_FIELDS, hearingOf, speaksBoth, type HearingChoice } from './localaiDevice';
 import { languageLabel } from '../../lib/language/label';
+import { noticeText } from '../../lib/view/noticeText';
 import { NativeEngineCard, nativeStoreOf, type NativeCardModel, type NativeKind } from './NativeEngineCard';
 import { NATIVE_TRANSLATORS, nativeTranslates, nativeTranslator } from './nativeTranslators';
 import { NATIVE_COACHES, nativeCoach } from './nativeCoaches';
@@ -39,7 +42,6 @@ import { recommendNativeModel, type NativeRecommendation } from './nativeRecomme
 import { useNativeRecommendationInputs } from './useNativeRecommendationInputs';
 import { fitsPair, isKotomimiServer, modelsFor, SERVER_SILENT, serverDefaultModel, translationDefault, type LocalAIModel } from './localaiModels';
 import { choiceOf, perLanguage, recognizerChoices } from './serverRecognizers';
-import { isRealtimeModelId } from './settings';
 import { SpeedLine, useSpeedTest } from './SpeedTestView';
 import { PlanCard, gb } from './PlanCard';
 import { usePlans } from './usePlans';
@@ -74,34 +76,90 @@ function Field({ label, aside, children }: { label: string; aside?: string; chil
   );
 }
 
-/** The three places a stage can run, as one row of buttons: the same three, in the same order, for every stage. */
+/** Fork: each place's mark, for when its name does not fit. */
+const PLACE_ICONS: Record<Place, typeof Cloud> = { server: MonitorSmartphone, api: Cloud, device: Monitor };
+
+/**
+ * The three places a stage can run, as one row of buttons: the same three, in the same order, for every stage. Fork:
+ * the names on one line; where the three do not fit (a narrow panel, a long language), the places not chosen give
+ * their names up for their marks, named on hover — a name had broken over two lines.
+ */
 function PlaceSwitch({ label, value, onChange, disabled }: { label: string; value: Place; onChange(place: Place): void; disabled?: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const names: Record<Place, string> = { server: t('providers.localai.placeServer'), api: t('providers.localai.viaModel'), device: t('providers.localai.placeDevice') };
+  const row = useRef<HTMLDivElement>(null);
+  const folded = useFoldLevel(row, 1, `${value}|${i18n?.language}`) > 0;
   return (
-    <div className="kt-seg" role="group" aria-label={label}>
-      {PLACES.map((place) => (
-        <button key={place} type="button" className={`kt-seg__option${place === value ? ' is-active' : ''}`} aria-pressed={place === value} onClick={() => { if (place !== value) onChange(place); }} disabled={disabled}>
-          {names[place]}
-        </button>
-      ))}
+    <div className={`kt-seg kt-seg--places${folded ? ' is-folded' : ''}`} role="group" aria-label={label} ref={row}>
+      {PLACES.map((place) => {
+        const Icon = PLACE_ICONS[place];
+        const named = !folded || place === value;
+        return (
+          <button
+            key={place} type="button" className={`kt-seg__option${place === value ? ' is-active' : ''}`} aria-pressed={place === value}
+            onClick={() => { if (place !== value) onChange(place); }} disabled={disabled}
+            {...(named ? {} : { 'aria-label': names[place], title: names[place] })}
+          >
+            {named ? names[place] : <Icon size={15} aria-hidden="true" />}
+          </button>
+        );
+      })}
     </div>
   );
 }
 
-/** One stage: its name, and everything that decides how it runs. */
-function StageCard({ id, icon, title, tooltip, lead, corner, children }: { id?: string; icon: ReactNode; title: string; tooltip: string; lead?: ReactNode; /** At the head's far end: what acts on the whole card. */ corner?: ReactNode; children?: ReactNode }) {
+/** A link to what hears the other side (the language section's model names). */
+const HEARING_LINK = ['hearing'];
+
+/**
+ * One stage: its name, and everything that decides how it runs. Fork: folded to its head (`useFold`), and under the
+ * name where it runs and with what, so the stages are seen at once, each line starting where the names do. `opened`:
+ * open until the user has opened or folded it themselves (a stage that is not ready yet). `on`: a stage that can be
+ * switched off is switched by its icon: lit on, grey off, and "off" on the line under the name. A switch of its own in
+ * the head took the room the model's name needs (the user, 2026-11-29).
+ */
+function StageCard({ id, fold: key, opened = false, targets = [], tour = false, icon, title, tooltip, summary, on, action, children }: { id?: string; /** What keeps its open state. */ fold: string; opened?: boolean; /** The settings navigation's names for it: a link to it opens it. */ targets?: readonly string[]; /** The tour's models step points here: at the card, which shows folded or open. */ tour?: boolean; icon: ReactNode; title: string; tooltip: string; /** Where it runs and with what. */ summary?: string; /** The stage switched on or off; `label` says what it does, for a screen reader. */ on?: { checked: boolean; onChange(): void; label: string; disabled?: boolean }; /** What acts on the whole card, a small button in the open card's head. */ action?: ReactNode; children?: ReactNode }) {
+  const { t } = useTranslation();
+  const fold = useFold(`stage.${key}`, opened, targets);
   return (
-    <section className="kt-card" aria-label={title} {...(id ? { id } : {})}>
-      <h4 className="kt-card__head">
-        <span className="kt-card__icon">{icon}</span>
-        <span className="kt-card__title">{title}</span>
-        <Tooltip content={tooltip} position="top" maxWidth={320}><CircleHelp className="tooltip-trigger" size={13} /></Tooltip>
-        {corner}
+    <section className={`kt-card kt-card--fold${fold.open ? ' is-open' : ''}`} aria-label={title} {...(id ? { id } : {})} {...(tour ? { 'data-tour': 'engine-chips' } : {})}>
+      {/* Folded, the name and the line under it are one block: the icon, the switch and the chevron centred beside both. */}
+      <h4 className="kt-card__head" {...fold.head}>
+        {on ? (
+          <Tooltip content={on.label} position="top">
+            <button
+              type="button" role="switch" aria-checked={on.checked} aria-label={on.label} onClick={on.onChange} disabled={on.disabled}
+              className={`kt-card__icon kt-card__icon--switch${on.checked ? '' : ' is-off'}`}
+            >
+              {icon}
+            </button>
+          </Tooltip>
+        ) : <span className="kt-card__icon">{icon}</span>}
+        <span className="kt-card__names">
+          <span className="kt-card__name">
+            <span className="kt-card__title">{title}</span>
+            <Tooltip content={tooltip} position="top" maxWidth={320}><CircleHelp className="tooltip-trigger" size={13} /></Tooltip>
+          </span>
+          {/* Kept while open, folded away with the body, so that the name moves rather than jumps. */}
+          {(() => {
+            const line = on && !on.checked ? t('common.off', 'Off') : summary;
+            return line && <span className={`kt-card__summary${fold.open ? ' is-gone' : ''}`} title={line} {...(fold.open ? { 'aria-hidden': true } : {})}>{line}</span>;
+          })()}
+        </span>
+        {fold.open && action}
+        <FoldChevron fold={fold} label={title} />
       </h4>
-      {lead}
-      {children}
+      <div className="kt-card__body" {...fold.body}>{children}</div>
     </section>
+  );
+}
+
+/** Fork: a stage's other side given a place of its own, or both put back in one: a small button in the open card's head. */
+function CardAction({ label, icon, onClick, disabled }: { label: string; icon: ReactNode; onClick(): void; disabled?: boolean }) {
+  return (
+    <Tooltip content={label} position="top">
+      <button type="button" className="kt-card__corner" aria-label={label} onClick={onClick} disabled={disabled}>{icon}</button>
+    </Tooltip>
   );
 }
 
@@ -238,7 +296,8 @@ const sameAddress = (a: string, b: string) => a.trim().replace(/\/+$/, '').toLow
  * The service is a menu (`apiServices.ts`): choosing one fills its address and whether it wants a key, takes the key
  * from where it is already saved — another stage that uses the same service, or the built-in provider of that
  * service — and leaves the model to be picked from what the service lists, the one that suits the stage by itself.
- * "Custom address" is what the fields were before: an address, a model and a key, typed.
+ * "Custom address" is what the fields were before: an address, a key and a model, typed. Its key is asked of no one:
+ * what is typed is sent, and an address that wants none (a server on this network) leaves it empty.
  */
 function ApiFields({ id, kind, others, baseUrl, model, needsKey, apiKey, urlPlaceholder, modelPlaceholder, options, onChange, onKey, disabled }: ApiFieldsProps) {
   const { t } = useTranslation();
@@ -259,7 +318,7 @@ function ApiFields({ id, kind, others, baseUrl, model, needsKey, apiKey, urlPlac
     // The key in the field opens the service it was typed for, and is sent to no other.
     key.current('');
     if (!next) {
-      change.current({ baseUrl: '', model: '' });
+      change.current({ baseUrl: '', model: '', needsKey: false });
       return;
     }
     change.current({ baseUrl: next.baseUrl, needsKey: next.needsKey, model: '' });
@@ -297,6 +356,21 @@ function ApiFields({ id, kind, others, baseUrl, model, needsKey, apiKey, urlPlac
           <input type="text" className="kt-input" aria-label={t('providers.localai.asrApiBaseUrl')} value={baseUrl} onChange={(e) => onChange({ baseUrl: e.target.value })} placeholder={urlPlaceholder} spellCheck={false} disabled={disabled} />
         </Field>
       )}
+      {/* The key before the model: the model list is asked of the API with it. */}
+      {(needsKey || !service) && (
+        <Field label={t('providers.localai.apiKey')}>
+          <input
+            type="password" className="kt-input" aria-label={t('providers.localai.apiKey')} value={apiKey}
+            onChange={(e) => {
+              setReused(null);
+              onKey(e.target.value);
+              if (!service) onChange({ needsKey: e.target.value.trim() !== '' });
+            }}
+            placeholder={t(service ? 'providers.localai.apiKey' : 'providers.localai.apiKeyOptional')} autoComplete="off" disabled={disabled}
+          />
+        </Field>
+      )}
+      {needsKey && reused && apiKey && <p className="kt-note">{t('providers.localai.apiKeyReused', { name: reused })}</p>}
       {/* A service with one recognizer of its own (`ApiService.hears`) has no model to pick. */}
       {!(kind === 'asr' && service?.hears) && !(kind === 'voice' && service?.speaks) && (
         <ApiModelPicker
@@ -315,14 +389,6 @@ function ApiFields({ id, kind, others, baseUrl, model, needsKey, apiKey, urlPlac
           disabled={disabled}
         />
       )}
-      {/* Whether a service wants a key is known; of an address typed by hand it is asked. */}
-      {!service && <ToggleSwitch checked={needsKey} onChange={() => onChange({ needsKey: !needsKey })} label={t('providers.localai.asrApiNeedsKey')} disabled={disabled} />}
-      {needsKey && (
-        <Field label={t('providers.localai.apiKey')}>
-          <input type="password" className="kt-input" aria-label={t('providers.localai.apiKey')} value={apiKey} onChange={(e) => { setReused(null); onKey(e.target.value); }} placeholder={t('providers.localai.apiKey')} autoComplete="off" disabled={disabled} />
-        </Field>
-      )}
-      {needsKey && reused && apiKey && <p className="kt-note">{t('providers.localai.apiKeyReused', { name: reused })}</p>}
     </>
   );
 }
@@ -368,14 +434,45 @@ function useNativeDownloads(kind: NativeKind, disabled: boolean | undefined, sel
   return (id: string, slot?: DeviceNeed) => { pending.current.set(id, { slot, fetching: false }); };
 }
 
+/** Fork: a bookshelf, two books upright, one leaning, on a shelf: drawn as lucide draws, a 24 grid in a 2px line,
+ *  its weight on the grid's centre. */
+function Bookshelf() {
+  return (
+    <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="5" y="2" width="5" height="15" rx="1" /><rect x="12" y="5" width="5" height="12" rx="1" /><path d="M19 7l2.5 10" /><path d="M2 20h20" />
+    </svg>
+  );
+}
+
+/**
+ * Fork: the recognizers a device of a hearing card's own can be asked for by name (the iPad app, the Mac's Apple
+ * Speech): as the search last found it — or, where no search has found it since the card was drawn (a run began and
+ * ended, the app was opened again), as the device itself says when asked, as a run asks it at Start.
+ */
+function useLentHears(seen: readonly FoundServer[], address: string, active: boolean): readonly string[] {
+  const found = seen.find((server) => server.kind === 'phone' && plainAddress(server.address) === address)?.hears ?? [];
+  const [asked, setAsked] = useState<{ address: string; hears: readonly string[] } | null>(null);
+  useEffect(() => {
+    if (!active || found.length > 0) return undefined;
+    let gone = false;
+    const base = phoneBase({ address });
+    void engineNode(base, fetch, phoneKey(base) || undefined).then((node) => {
+      if (!gone && node) setAsked({ address, hears: node.hears });
+    });
+    return () => { gone = true; };
+  }, [active, address, found.length]);
+  return found.length > 0 ? found : asked?.address === address ? asked.hears : [];
+}
+
 /** The button that opens a stage's model library, the same in every menu of "this computer". */
 function BrowseButton({ open, onToggle }: { open: boolean; onToggle(): void }) {
   const { t } = useTranslation();
   return (
-    <button type="button" className={`kt-here__browse${open ? ' is-open' : ''}`} aria-expanded={open} onClick={onToggle}>
-      <LibraryBig size={13} />
-      <span>{t('providers.localai.browse')}</span>
-    </button>
+    <Tooltip content={t('providers.localai.browse')} position="top">
+      <button type="button" className={`kt-here__browse${open ? ' is-open' : ''}`} aria-label={t('providers.localai.browse')} aria-expanded={open} onClick={onToggle}>
+        <Bookshelf />
+      </button>
+    </Tooltip>
   );
 }
 
@@ -398,14 +495,18 @@ const NONE_ENTRY = '\u0000none';
  * serves. It opens by itself while a direction has no model to run: what is
  * missing is then the first thing seen.
  */
-function DeviceModels({ stage, settings, update, pair, legs, models, disabled, tour, native, below }: Pick<Props, 'settings' | 'update' | 'pair' | 'legs' | 'models' | 'disabled'> & { stage: 'asr' | 'translation'; tour?: boolean; native: NativeRunner; /** Drawn under the rows. */ below?: ReactNode }) {
+function DeviceModels({ stage, settings, update, pair, legs, drawn, models, disabled, tour, native, below }: Pick<Props, 'settings' | 'update' | 'pair' | 'legs' | 'models' | 'disabled'> & {
+  stage: 'asr' | 'translation'; tour?: boolean; native: NativeRunner; /** Drawn under the rows. */ below?: ReactNode;
+  /** Of the legs the engine reads, the ones whose rows this card draws: each side's card draws its own. All, unset. */
+  drawn?: readonly Props['legs'][number][];
+}) {
   const { t, i18n } = useTranslation();
   const engine = useNativeModels(stage);
   const status = nativeStoreOf(stage)((one) => one.status);
   const source = deviceLanguage(pair.source);
   const target = deviceLanguage(pair.target);
   const nameOf = (code: string) => languageLabel(deviceLanguage(code), i18n.language);
-  const slots = useNativeStageSlots(settings, pair, legs, models).filter((slot) => slot.stage === stage);
+  const slots = useNativeStageSlots(settings, pair, legs, models).filter((slot) => slot.stage === stage && (!drawn || drawn.includes(slot.leg)));
   /**
    * Fork: the native translation engine runs one model for the whole stage, not a copy for each direction. Its
    * rows are drawn as the one choice it is, and the menu lists only models that take every direction this run
@@ -501,26 +602,28 @@ function DeviceModels({ stage, settings, update, pair, legs, models, disabled, t
         <div className="kt-here__row">
           <div className="kt-here__head">
             <span className="kt-field__label">{label}</span>
+          </div>
+          <div className="kt-here__pick">
+            <select
+              className={`select-dropdown${nothing === null ? '' : ' kt-here__select--missing'}`}
+              aria-label={label}
+              value={mine ? `${NATIVE_ENTRY}${mine.id}` : NONE_ENTRY}
+              onChange={(e) => {
+                const value = e.target.value;
+                if (value === NONE_ENTRY) return;
+                if (value.startsWith(NATIVE_ENTRY)) native.onPick(value.slice(NATIVE_ENTRY.length));
+              }}
+              disabled={disabled}
+            >
+              {nothing !== null && <option value={NONE_ENTRY}>{nothing}</option>}
+              {shown.length > 0 && (
+                <optgroup label={t('providers.localai.groupNative')}>
+                  {shown.map((m) => <option key={m.id} value={`${NATIVE_ENTRY}${m.id}`}>{m.name}</option>)}
+                </optgroup>
+              )}
+            </select>
             <BrowseButton open={libraryOpen} onToggle={() => setPicked(libraryOpen ? null : ENGINE_ROW)} />
           </div>
-          <select
-            className={`select-dropdown${nothing === null ? '' : ' kt-here__select--missing'}`}
-            aria-label={label}
-            value={mine ? `${NATIVE_ENTRY}${mine.id}` : NONE_ENTRY}
-            onChange={(e) => {
-              const value = e.target.value;
-              if (value === NONE_ENTRY) return;
-              if (value.startsWith(NATIVE_ENTRY)) native.onPick(value.slice(NATIVE_ENTRY.length));
-            }}
-            disabled={disabled}
-          >
-            {nothing !== null && <option value={NONE_ENTRY}>{nothing}</option>}
-            {shown.length > 0 && (
-              <optgroup label={t('providers.localai.groupNative')}>
-                {shown.map((m) => <option key={m.id} value={`${NATIVE_ENTRY}${m.id}`}>{m.name}</option>)}
-              </optgroup>
-            )}
-          </select>
           {mine && !engineFits(mine.id) && <p className="kt-note kt-note--todo" role="status">{t('providers.localai.translatorUnfit', { name: mine.name })}</p>}
         </div>
         {below}
@@ -607,40 +710,42 @@ function DeviceModels({ stage, settings, update, pair, legs, models, disabled, t
           <div className="kt-here__row" key={slot.dir}>
             <div className="kt-here__head">
               <span className="kt-field__label">{label}</span>
+            </div>
+            <div className="kt-here__pick">
+              <select
+                className={`select-dropdown${(mine !== null) ? '' : ' kt-here__select--missing'}`}
+                aria-label={label}
+                value={mine ? `${NATIVE_ENTRY}${mine.id}` : NONE_ENTRY}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (value === NONE_ENTRY) return;
+                  if (value.startsWith(NATIVE_ENTRY)) {
+                    const id = value.slice(NATIVE_ENTRY.length);
+                    const target = shared ? sharedTarget(id) : null;
+                    native.onPick(id, target && 'slot' in target ? target.slot : slot);
+                  }
+
+                }}
+                disabled={disabled}
+              >
+                {nothing !== null && <option value={NONE_ENTRY}>{nothing}</option>}
+                {natives.length > 0 && (
+                  <optgroup label={t('providers.localai.groupNative')}>
+                    {natives.map((m) => {
+                      if (shared && m.id !== mine?.id) {
+                        const target = sharedTarget(m.id);
+                        if ('blocked' in target) return <option key={m.id} value={`${NATIVE_ENTRY}${m.id}`} disabled>{`${m.name}（${target.blocked}）`}</option>;
+                        return <option key={m.id} value={`${NATIVE_ENTRY}${m.id}`}>{target.only ? `${m.name}（${t('fork.rows.only', { languages: target.only })}）` : m.name}</option>;
+                      }
+                      const blocked = m.id === mine?.id ? null : blockedFor(slot, m.id);
+                      return <option key={m.id} value={`${NATIVE_ENTRY}${m.id}`} disabled={blocked !== null}>{blocked ? `${m.name}（${blocked}）` : m.name}</option>;
+                    })}
+                  </optgroup>
+                )}
+
+              </select>
               <BrowseButton open={open === slot.dir} onToggle={() => setPicked(open === slot.dir ? null : slot.dir)} />
             </div>
-            <select
-              className={`select-dropdown${(mine !== null) ? '' : ' kt-here__select--missing'}`}
-              aria-label={label}
-              value={mine ? `${NATIVE_ENTRY}${mine.id}` : NONE_ENTRY}
-              onChange={(e) => {
-                const value = e.target.value;
-                if (value === NONE_ENTRY) return;
-                if (value.startsWith(NATIVE_ENTRY)) {
-                  const id = value.slice(NATIVE_ENTRY.length);
-                  const target = shared ? sharedTarget(id) : null;
-                  native.onPick(id, target && 'slot' in target ? target.slot : slot);
-                }
-
-              }}
-              disabled={disabled}
-            >
-              {nothing !== null && <option value={NONE_ENTRY}>{nothing}</option>}
-              {natives.length > 0 && (
-                <optgroup label={t('providers.localai.groupNative')}>
-                  {natives.map((m) => {
-                    if (shared && m.id !== mine?.id) {
-                      const target = sharedTarget(m.id);
-                      if ('blocked' in target) return <option key={m.id} value={`${NATIVE_ENTRY}${m.id}`} disabled>{`${m.name}（${target.blocked}）`}</option>;
-                      return <option key={m.id} value={`${NATIVE_ENTRY}${m.id}`}>{target.only ? `${m.name}（${t('fork.rows.only', { languages: target.only })}）` : m.name}</option>;
-                    }
-                    const blocked = m.id === mine?.id ? null : blockedFor(slot, m.id);
-                    return <option key={m.id} value={`${NATIVE_ENTRY}${m.id}`} disabled={blocked !== null}>{blocked ? `${m.name}（${blocked}）` : m.name}</option>;
-                  })}
-                </optgroup>
-              )}
-
-            </select>
             {mine === null && <p className="kt-note kt-note--todo" role="status">{isAutoLanguage(heardIn(slot)) ? t('providers.localai.detectOtherNeeds') : t('providers.localai.nativeUnchosen', { source: languageLabel(heardIn(slot), i18n.language) })}</p>}
             {mine && !fits(mine.id, slot) && <p className="kt-note kt-note--todo" role="status">{t(stage === 'asr' ? 'providers.localai.nativeUnheard' : 'providers.localai.translatorUnfit', { name: mine.name })}{fix?.row === slot.leg && fixButton}</p>}
             {/* The engine runs one of its models at a time (`chooseNative` moves a language over where it can): said
@@ -699,28 +804,30 @@ function DeviceChat({ disabled, native, kind = 'coach' }: { disabled?: boolean; 
       <div className="kt-here__row">
         <div className="kt-here__head">
           <span className="kt-field__label">{label}</span>
+        </div>
+        <div className="kt-here__pick">
+          <select
+            className={`select-dropdown${mine ? '' : ' kt-here__select--missing'}`}
+            aria-label={label}
+            value={mine ? `${NATIVE_ENTRY}${mine.id}` : NONE_ENTRY}
+            onChange={(e) => {
+              const picked = e.target.value;
+              if (picked === NONE_ENTRY) return;
+              if (picked.startsWith(NATIVE_ENTRY)) native.onPick(picked.slice(NATIVE_ENTRY.length));
+
+            }}
+            disabled={disabled}
+          >
+            {nothing !== null && <option value={NONE_ENTRY}>{nothing}</option>}
+            {natives.length > 0 && (
+              <optgroup label={t('providers.localai.groupNative')}>
+                {natives.map((m) => <option key={m.id} value={`${NATIVE_ENTRY}${m.id}`}>{m.name}</option>)}
+              </optgroup>
+            )}
+
+          </select>
           <BrowseButton open={open} onToggle={() => setPicked(!open)} />
         </div>
-        <select
-          className={`select-dropdown${mine ? '' : ' kt-here__select--missing'}`}
-          aria-label={label}
-          value={mine ? `${NATIVE_ENTRY}${mine.id}` : NONE_ENTRY}
-          onChange={(e) => {
-            const picked = e.target.value;
-            if (picked === NONE_ENTRY) return;
-            if (picked.startsWith(NATIVE_ENTRY)) native.onPick(picked.slice(NATIVE_ENTRY.length));
-
-          }}
-          disabled={disabled}
-        >
-          {nothing !== null && <option value={NONE_ENTRY}>{nothing}</option>}
-          {natives.length > 0 && (
-            <optgroup label={t('providers.localai.groupNative')}>
-              {natives.map((m) => <option key={m.id} value={`${NATIVE_ENTRY}${m.id}`}>{m.name}</option>)}
-            </optgroup>
-          )}
-
-        </select>
       </div>
       {open && (
         <div className="kt-here__library">
@@ -814,11 +921,12 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
   const mineView = hearingOf(settings, 'speaker');
   const bothHere = mine !== null && settings.asrVia === 'device' && mine.asrVia === 'device';
   const hearLegs = mine !== null && !bothHere ? legs.filter((leg) => leg !== 'speaker') : legs;
+  // Both on this computer: one engine reads both rows (`hearLegs`), and each card draws its own side's.
+  const drawnLegs = mine !== null ? legs.filter((leg) => leg !== 'speaker') : legs;
   const mineLegs = legs.filter((leg) => leg === 'speaker');
   const putMine = (asked: Partial<HearingChoice>) => { if (mine) put({ asrMine: { ...mine, ...asked } } as Partial<S>); };
 
   // What hears on the other device.
-  const pipelines = modelsFor(found, 'pipeline');
   const recognizers = modelsFor(found, 'asr');
   // As a person chooses among them (`serverRecognizers.ts`): one to a language is one choice, and only what hears a
   // language of this run is listed. A choice saved as one member of a family shows as the family.
@@ -849,8 +957,6 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
   const familyMembers = recognizers.map((m) => perLanguage(m.id)).filter((one) => one !== null && one.family === choiceOf(settings.asrModel));
   const familyMissing = familyMembers.length === 0 ? [] : [...new Set(hearLegs.map((leg) => heardBy(settings, pair, leg, models)))]
     .filter((language) => language && !isAutoLanguage(language) && !familyMembers.some((one) => one!.language.split('-')[0] === language.split('-')[0]));
-  // What a blank pipeline field runs (`effectiveLocalAIModel`): the first pipeline named `gpt-realtime*`, else the first.
-  const fallback = pipelines.find((m) => isRealtimeModelId(m.id))?.id ?? pipelines[0]?.id ?? '';
   // A leg whose answers come from a stage of its own only transcribes, and on a LocalAI takes the device's own recognizer (`localai.ts` `transcriptionFor`).
   const speechAsked = translatePlace(settings) !== 'server' || settings.translateServerModel.trim() !== '';
   const everyLegTranscribes = onServer && !kotomimi && speechAsked;
@@ -884,21 +990,11 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
   // found this time (the phone asleep, or no search made yet): it stays visible, so the setting is not silently another.
   const ownHearing = plainAddress(settings.asrOther);
   const hearsAtOwn = settings.asrVia === 'server' && ownHearing !== '';
-  // The recognizers the stage's device can be asked for by name (the iPad app): as the search last found it — or, where
-  // no search has found it since this card was drawn (a run began and ended, the app was opened again), as the device
-  // itself says when asked, as a run asks it at Start.
-  const foundHears = seen.find((server) => server.kind === 'phone' && plainAddress(server.address) === ownHearing)?.hears ?? [];
-  const [askedHears, setAskedHears] = useState<{ address: string; hears: readonly string[] } | null>(null);
-  useEffect(() => {
-    if (!hearsAtOwn || foundHears.length > 0) return undefined;
-    let gone = false;
-    const base = phoneBase({ address: ownHearing });
-    void engineNode(base, fetch, phoneKey(base) || undefined).then((node) => {
-      if (!gone && node) setAskedHears({ address: ownHearing, hears: node.hears });
-    });
-    return () => { gone = true; };
-  }, [hearsAtOwn, ownHearing, foundHears.length]);
-  const ownHears = foundHears.length > 0 ? foundHears : askedHears?.address === ownHearing ? askedHears.hears : [];
+  const ownHears = useLentHears(seen, ownHearing, hearsAtOwn);
+  // The same of the user's own side, heard on a device of its own.
+  const ownMine = plainAddress(mine?.asrOther ?? '');
+  const mineAtOwn = mine !== null && mine.asrVia === 'server' && ownMine !== '';
+  const mineHears = useLentHears(seen, ownMine, mineAtOwn);
   const hearingPhones = [
     ...seen.filter(phoneHears),
     ...(ownHearing !== '' && !seen.some((server) => phoneHears(server) && plainAddress(server.address) === ownHearing) ? [{ address: ownHearing, name: '', model: settings.asrOtherModel, reachable: false }] : []),
@@ -949,22 +1045,41 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
       setKeyWrong(false);
       return;
     }
+    // Fork: a pick is "use this one instead" (the user, 2026-11-29). With one other device in use — the card's, or the
+    // same one named by the stages themselves — it is replaced wherever it is used. With several, only the stages
+    // that follow the card change: a stage pointed at a device of its own keeps it. The list says what each device
+    // runs, so a pick shows what it changed, and picking the other again puts it back.
+    const own = { asr: hearsAtOwn ? ownHearing : '', mine: mineAtOwn ? ownMine : '', translate: translatesAtOwn ? ownTranslate : '', coach: coachesAtOwn ? ownCoach : '' };
+    const inUse = new Set([serverInUse && address.trim() !== '' ? plainAddress(address) : '', ...Object.values(own)].filter((one) => one !== ''));
+    const one = inUse.size <= 1;
+    const mineFollows = mine !== null && mine.asrVia === 'server' && !mineAtOwn;
     if (server.kind === 'phone') {
       const translates = phoneLends(server, 'translate').length > 0;
       const coaches = phoneLends(server, 'coach').length > 0;
       const address = plainAddress(server.address);
+      const hearing = { asrVia: 'server' as const, asrOther: server.address, asrOtherModel: server.model ?? '' };
       let patch: Partial<S> = {
-        ...(phoneHears(server) ? { asrVia: 'server' as const, asrOther: server.address, asrOtherModel: server.model ?? '' } : {}),
-        ...(translates && settings.translateAt === 'server' ? textOn('translate', address, server) : {}),
-        ...(coaches && settings.coachAt === 'server' ? textOn('coach', address, server) : {}),
-      };
-      if (Object.keys(patch).length === 0) {
+        ...(phoneHears(server) && (one || (settings.asrVia === 'server' && !hearsAtOwn)) ? hearing : {}),
+        ...(phoneHears(server) && mine !== null && (mineFollows || (one && own.mine !== '')) ? { asrMine: { ...mine, ...hearing } } : {}),
+        ...(translates && settings.translateAt === 'server' && (one || !translatesAtOwn) ? textOn('translate', address, server) : {}),
+        ...(coaches && settings.coachAt === 'server' && (one || !coachesAtOwn) ? textOn('coach', address, server) : {}),
+      } as Partial<S>;
+      if (Object.keys(patch).length === 0 && one) {
         patch = translates ? { translateAt: 'server', ...textOn('translate', address, server) } : coaches ? { coachAt: 'server', ...textOn('coach', address, server) } : {};
       }
       if (Object.keys(patch).length > 0) put(patch);
       return;
     }
-    if (server.needsKey !== settings.serverNeedsKey) put({ serverNeedsKey: server.needsKey });
+    // A computer is the card's: the stages that follow the card go with it, and, with one device in use, those that
+    // named it themselves follow the card again.
+    const patch: Partial<S> = {
+      ...(server.needsKey !== settings.serverNeedsKey ? { serverNeedsKey: server.needsKey } : {}),
+      ...(one && own.asr !== '' ? { asrOther: '', asrOtherModel: '' } : {}),
+      ...(one && own.mine !== '' && mine !== null ? { asrMine: { ...mine, asrOther: '', asrOtherModel: '' } } : {}),
+      ...(one && own.translate !== '' ? textOn('translate', '') : {}),
+      ...(one && own.coach !== '' ? textOn('coach', '') : {}),
+    } as Partial<S>;
+    if (Object.keys(patch).length > 0) put(patch);
     fill('endpoint', server.address);
   };
 
@@ -987,6 +1102,14 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
       useServer(phone);
     } else setKeyWrong(true);
   };
+
+  // Fork: the other device's key field, where the device asks for one: found asking, a key saved, or the check
+  // refused for want of one. Once shown it stays (emptied while typing, it does not vanish). Most devices ask for none,
+  // and an empty field on every visit had said otherwise (the user, 2026-11-29).
+  const serverKeyAsked = settings.serverNeedsKey || (values.serverKey ?? '').trim() !== ''
+    || (readiness.state === 'not-ready' && (readiness.code === 'server_key_needed' || readiness.code === 'server_key_refused'));
+  const [keyShown, setKeyShown] = useState(serverKeyAsked);
+  useEffect(() => { if (serverKeyAsked) setKeyShown(true); }, [serverKeyAsked]);
 
   // The other device does not answer at its address (the check's `SERVER_SILENT`). The models shown are the last it listed.
   const silent = serverInUse && !onThisComputer && readiness.state === 'not-ready' && readiness.reason.startsWith(SERVER_SILENT);
@@ -1017,6 +1140,29 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
     const next = mineRows.length > 0 && chooseNativeRow(mineView, mineRows, 'speaker', id);
     if (next) put(next);
   };
+  // Fork: what each folded stage says at its head's end: where it runs, and the model where one is named (the
+  // device's own choice, unnamed, is the place alone). Recognition on this computer may run a model per language.
+  const placeName = (place: Place) => (place === 'server' ? t('providers.localai.placeServer') : place === 'api' ? t('providers.localai.viaModel') : t('providers.localai.placeDevice'));
+  const summaryOf = (place: Place, ...models: ReadonlyArray<string | null | undefined>) => {
+    const named = [...new Set(models.map((m) => m?.trim()).filter((m): m is string => Boolean(m)))];
+    return named.length > 0 ? `${placeName(place)} · ${named.join(t('providers.localai.listJoin'))}` : placeName(place);
+  };
+  const hearSummary = settings.asrVia === 'device' ? summaryOf('device', ...choiceRows.filter((row) => drawnLegs.includes(row.key)).map((row) => row.model?.name))
+    : settings.asrVia === 'api' ? summaryOf('api', settings.asrApiModel)
+      : summaryOf('server', hearsAtOwn ? (settings.asrOtherModel && shownName(settings.asrOtherModel)) : !everyLegTranscribes && recognizerChosen ? shownName(recognizerChosen) : null);
+  const translateSummary = settings.translateAt === 'device' ? summaryOf('device', settings.translateHere === 'native' ? nativeTranslator(settings.translateNativeModel).name : null)
+    : settings.translateAt === 'api' ? summaryOf('api', settings.translateModel)
+      : summaryOf('server', translatesAtOwn ? shownName(settings.translateOtherModel) : settings.translateServerModel && shownName(settings.translateServerModel));
+  const coachSummary = !settings.coach ? undefined
+    : settings.coachAt === 'device' ? summaryOf('device', settings.coachHere === 'native' ? nativeCoach(settings.coachNativeModel).name : null)
+      : settings.coachAt === 'api' ? summaryOf('api', settings.coachModel)
+        : summaryOf('server', coachesAtOwn ? shownName(settings.coachOtherModel) : settings.coachServerModel ? shownName(settings.coachServerModel) : coachDefault && shownName(coachDefault));
+  const voiceSummary = !voice.on ? undefined
+    : voice.at === 'device' ? summaryOf('device', nativeVoice(voice.nativeModel).name)
+      : voice.at === 'api' ? summaryOf('api', speaksByEdge(voice) ? t('providers.localai.apiServiceEdge') : voice.apiModel)
+        : summaryOf('server', serverVoiceModel(voice, found) && shownName(serverVoiceModel(voice, found)));
+  // A setup that cannot start yet shows its stages open, until the user folds one.
+  const unready = readiness.state === 'not-ready';
   // While the other side's language is left to be detected (chosen among the languages, `LanguagePairSection`): what
   // that takes, where no row of this computer's says it (`hearsOther`).
   const detectOther = legs.includes('participant') && detectsOther(settings, models)
@@ -1122,12 +1268,18 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
               <input type="text" className="kt-input" aria-label={t('providers.localai.endpoint')} value={address} onChange={(e) => set('endpoint', e.target.value)} placeholder={t('providers.localai.endpointPlaceholder')} spellCheck={false} disabled={disabled} />
             </Field>
             {onThisComputer && <p className="kt-note">{t('providers.localai.localServerNote')}</p>}
-            <ToggleSwitch checked={settings.serverNeedsKey} onChange={() => put({ serverNeedsKey: !settings.serverNeedsKey })} label={t('providers.localai.serverNeedsKey')} disabled={disabled} tooltip={t('providers.localai.serverNeedsKeyTooltip')} />
-            {settings.serverNeedsKey && (
-              <Field label={t('providers.localai.serverKey')}>
-                <input type="password" className="kt-input" aria-label={t('providers.localai.serverKey')} value={values.serverKey ?? ''} onChange={(e) => set('serverKey', e.target.value)} placeholder={t('providers.localai.serverKey')} autoComplete="off" disabled={disabled} />
-              </Field>
-            )}
+            {/* Fork: no switch to say whether it asks: the field comes with the asking (`keyShown`). */}
+            {keyShown && <Field label={t('providers.localai.serverKey')}>
+              <input
+                type="password" className="kt-input" aria-label={t('providers.localai.serverKey')} value={values.serverKey ?? ''}
+                onChange={(e) => {
+                  set('serverKey', e.target.value);
+                  const needs = e.target.value.trim() !== '';
+                  if (needs !== settings.serverNeedsKey) put({ serverNeedsKey: needs });
+                }}
+                autoComplete="off" disabled={disabled}
+              />
+            </Field>}
             {serverInUse && ownModels.length > 0 && (
               <p className="kt-note">{kotomimi ? t('providers.localai.kotomimiServer') : t('settings.modelsFound', 'Found {{count}} available models', { count: ownModels.length })}</p>
             )}
@@ -1142,20 +1294,18 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
       </section>
 
       {mine !== null && (() => {
-        const ownMine = plainAddress(mine.asrOther);
-        const atOwn = mine.asrVia === 'server' && ownMine !== '';
-        const lent = seen.find((server) => server.kind === 'phone' && plainAddress(server.address) === ownMine)?.hears ?? [];
+        const atOwn = mineAtOwn;
+        const lent = mineHears;
         const menu = recognizerChoices(recognizers, mineLegs.map((leg) => heardBy(mineView, pair, leg, models))).map((id) => ({ id }));
         const chosen = recognizers.some((m) => choiceOf(m.id) === choiceOf(mine.asrModel) && perLanguage(m.id)) ? choiceOf(mine.asrModel) : mine.asrModel;
         const title = `${t('providers.localai.hearStage')} · ${t('fork.languageMenu.iSay')}`;
         return (
           <StageCard
-            icon={<Mic size={14} />} title={title} tooltip={t('providers.localai.hearStageTooltip')}
-            corner={(
-              <Tooltip content={t('fork.apart.merge')} position="top">
-                <button type="button" className="kt-card__corner" aria-label={t('fork.apart.merge')} onClick={() => put({ asrMine: null } as Partial<S>)} disabled={disabled}><Merge size={14} /></button>
-              </Tooltip>
-            )}
+            fold="hear-mine" opened={unready} icon={<Mic size={14} />} title={title} tooltip={t('providers.localai.hearStageTooltip')}
+            summary={mine.asrVia === 'device' ? summaryOf('device', ...(bothHere ? choiceRows.filter((row) => row.key === 'speaker') : mineRows).map((row) => row.model?.name))
+              : mine.asrVia === 'api' ? summaryOf('api', mine.asrApiModel)
+                : summaryOf('server', atOwn ? (mine.asrOtherModel && shownName(mine.asrOtherModel)) : chosen && shownName(chosen))}
+            action={<CardAction label={t('fork.apart.merge')} icon={<Merge size={14} />} onClick={() => put({ asrMine: null } as Partial<S>)} disabled={disabled} />}
           >
             <PlaceSwitch label={title} value={mine.asrVia} onChange={(asrVia) => putMine({ asrVia })} disabled={disabled} />
             {mine.asrVia === 'server' && hearingPhones.length > 0 && (
@@ -1202,29 +1352,31 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
                 disabled={disabled}
               />
             )}
-            {mine.asrVia === 'device' && !bothHere && (
+            {mine.asrVia === 'device' && (bothHere ? (
+              <DeviceModels
+                stage="asr" settings={settings} update={put} pair={pair} legs={hearLegs} drawn={mineLegs} models={models} disabled={disabled}
+                native={{ onPick: pickNativeFor, inUse: (slot) => choiceRows.find((row) => row.key === slot?.leg)?.model ?? null }}
+              />
+            ) : (
               <DeviceModels
                 stage="asr" settings={mineView} update={put} pair={pair} legs={mineLegs} models={models} disabled={disabled}
                 native={{ onPick: pickNativeMine, inUse: (slot) => mineRows.find((row) => row.key === slot?.leg)?.model ?? null }}
               />
-            )}
+            ))}
           </StageCard>
         );
       })()}
 
       <StageCard
-        id="hearing-section" icon={<Mic size={14} />} tooltip={t('providers.localai.hearStageTooltip')}
+        id="hearing-section" fold="hear" opened={unready} targets={HEARING_LINK} icon={<Mic size={14} />} tooltip={t('providers.localai.hearStageTooltip')}
         title={mine !== null ? `${t('providers.localai.hearStage')} · ${t('fork.languageMenu.theySay')}` : t('providers.localai.hearStage')}
+        summary={hearSummary} tour={tourAt === 'asr'}
         // Fork: the user's own side given a place of its own, where a run hears both sides: it starts where this one is.
-        corner={mine === null && legs.length > 1 && (
-          <Tooltip content={t('fork.apart.split')} position="top">
-            <button
-              type="button" className="kt-card__corner" aria-label={t('fork.apart.split')} disabled={disabled}
-              onClick={() => put({ asrMine: Object.fromEntries(HEARING_FIELDS.map((field) => [field, settings[field]])) as unknown as HearingChoice } as Partial<S>)}
-            >
-              <Split size={14} />
-            </button>
-          </Tooltip>
+        action={mine === null && legs.length > 1 && (
+          <CardAction
+            label={t('fork.apart.split')} icon={<Split size={14} />} disabled={disabled}
+            onClick={() => put({ asrMine: Object.fromEntries(HEARING_FIELDS.map((field) => [field, settings[field]])) as unknown as HearingChoice } as Partial<S>)}
+          />
         )}
       >
         <PlaceSwitch label={mine !== null ? `${t('providers.localai.hearStage')} · ${t('fork.languageMenu.theySay')}` : t('providers.localai.hearStage')} value={settings.asrVia} onChange={(asrVia) => put({ asrVia })} disabled={disabled} />
@@ -1267,16 +1419,6 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
                 {!onThisComputer && canFindServers() && <KotomimiThere address={address} onPick={useServer} disabled={disabled} />}
               </>
             )}
-            <details className="kt-details">
-              <summary>{t('providers.localai.advanced')}</summary>
-              <Field label={t('providers.localai.pipelineModel')}>
-                <input type="text" className="kt-input" aria-label={t('providers.localai.pipelineModel')} list="localai-pipelines" value={settings.model} onChange={(e) => put({ model: e.target.value })} placeholder={fallback || t('providers.localai.deviceDefault')} spellCheck={false} disabled={disabled} />
-                <datalist id="localai-pipelines">
-                  {pipelines.map((m) => <option key={m.id} value={m.id} />)}
-                </datalist>
-              </Field>
-              <p className="kt-note">{t('providers.localai.pipelineNote')}</p>
-            </details>
           </>
         )}
         {settings.asrVia === 'api' && (
@@ -1306,7 +1448,7 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
         )}
         {settings.asrVia === 'device' && (
           <DeviceModels
-            stage="asr" settings={settings} update={put} pair={pair} legs={hearLegs} models={models} disabled={disabled} tour={tourAt === 'asr'}
+            stage="asr" settings={settings} update={put} pair={pair} legs={hearLegs} drawn={drawnLegs} models={models} disabled={disabled}
             native={{
               onPick: pickNativeFor,
               inUse: (slot) => choiceRows.find((row) => row.key === slot?.leg)?.model ?? null,
@@ -1319,7 +1461,7 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
         />
       </StageCard>
 
-      <StageCard icon={<Languages size={14} />} title={t('providers.localai.translateStage')} tooltip={t('providers.localai.translateStageTooltip')}>
+      <StageCard fold="translate" opened={unready} icon={<Languages size={14} />} title={t('providers.localai.translateStage')} tooltip={t('providers.localai.translateStageTooltip')} summary={translateSummary} tour={tourAt === 'translation'}>
         <PlaceSwitch label={t('providers.localai.translateStage')} value={settings.translateAt} onChange={(translateAt) => put({ translateAt })} disabled={disabled} />
         {/* Which device, where there is more than the shared one to choose from: the phones that lend a translator. */}
         {settings.translateAt === 'server' && translatePhones.length > 0 && (
@@ -1361,7 +1503,7 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
         )}
         {settings.translateAt === 'device' && (
           <DeviceModels
-            stage="translation" settings={settings} update={put} pair={pair} legs={legs} models={models} disabled={disabled} tour={tourAt === 'translation'}
+            stage="translation" settings={settings} update={put} pair={pair} legs={legs} models={models} disabled={disabled}
             native={{
               onPick: (translateNativeModel) => put({ translateHere: 'native', translateNativeModel }),
               inUse: () => nativeTranslator(settings.translateNativeModel),
@@ -1375,11 +1517,85 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
         />
       </StageCard>
 
+      {/* Fork: the voice — what reads a translation aloud, and any line on demand (`localaiVoice.ts`). */}
       <StageCard
+        id="localai-voice" fold="voice" opened={unready} summary={voiceSummary}
+        icon={<Volume2 size={14} />}
+        title={t('fork.voice.stage')}
+        tooltip={t('fork.voice.stageTooltip')}
+        on={{ checked: voice.on, onChange: () => putVoice({ on: !voice.on }), label: t('fork.voice.on'), disabled }}
+      >
+        {voice.on && (
+          <>
+            <PlaceSwitch label={t('fork.voice.stage')} value={voice.at} onChange={(at) => putVoice({ at })} disabled={disabled} />
+            {voice.at === 'server' && (
+              <>
+                {connectFirst}
+                {/* A device that says what its models are for, and lends none that speaks: a phone, an older Kotomimi. */}
+                {ownModels.some((m) => m.kind !== undefined) && voiceOptions.length === 0
+                  ? <p className="kt-note kt-note--todo">{t('fork.voice.serverNone')}</p>
+                  : <ServerModel label={t('providers.localai.model')} value={voice.serverModel} blank={voiceDefault ? t('providers.localai.auto', { name: shownName(voiceDefault) }) : t('providers.localai.hereModelPick')} options={voiceOptions} onChange={(serverModel) => putVoice({ serverModel })} disabled={disabled} />}
+              </>
+            )}
+            {voice.at === 'api' && (
+              <ApiFields
+                id="localai-voice-api"
+                kind="voice"
+                others={[{ baseUrl: settings.translateBaseUrl, key: values.translateKey ?? '', name: t('providers.localai.translateStage') }, { baseUrl: settings.asrApiBaseUrl, key: values.asrKey ?? '', name: t('providers.localai.hearStage') }]}
+                baseUrl={voice.apiBaseUrl}
+                model={voice.apiModel}
+                needsKey={voice.apiNeedsKey}
+                apiKey={values.speakKey ?? ''}
+                urlPlaceholder={t('providers.localai.textBaseUrlPlaceholder')}
+                modelPlaceholder={t('fork.voice.modelPlaceholder')}
+                options={[]}
+                onChange={(p) => putVoice({
+                  ...(p.baseUrl !== undefined ? { apiBaseUrl: p.baseUrl } : {}),
+                  ...(p.model !== undefined ? { apiModel: p.model } : {}),
+                  ...(p.needsKey !== undefined ? { apiNeedsKey: p.needsKey } : {}),
+                })}
+                onKey={(value) => set('speakKey', value)}
+                disabled={disabled}
+              />
+            )}
+            {voice.at === 'device' && (
+              <DeviceChat
+                kind="voice"
+                disabled={disabled}
+                native={{
+                  onPick: (nativeModel) => putVoice({ nativeModel }),
+                  inUse: () => nativeVoice(voice.nativeModel),
+                }}
+              />
+            )}
+            <VoiceRows
+              choice={voice}
+              lent={found}
+              languages={voiceLanguagesShown}
+              ownLanguage={pair.source}
+              placeName={voice.at === 'device' ? nativeVoice(voice.nativeModel).name
+                : voice.at === 'server' ? (serverVoiceModel(voice, found) ? shownName(serverVoiceModel(voice, found)) : t('providers.localai.placeServer'))
+                  : speaksByEdge(voice) ? t('providers.localai.apiServiceEdge') : voice.apiModel.trim() || t('providers.localai.viaModel')}
+              onChange={(next) => put({ speak: next } as Partial<S>)}
+              disabled={disabled}
+              // Not while a session runs: its settings are locked, and a sample could be captured as the other side's.
+              sampleDisabled={!voiceHere || disabled === true}
+              {...(voiceService?.voice ? { apiVoiceHint: voiceService.voice } : {})}
+            />
+            {/* Speaking is the user's own leg's: with the other side alone heard there is nothing of theirs to say. */}
+            {!legs.includes('speaker') && <p className="kt-note kt-note--todo" role="status">{t('fork.voice.needsSpeaker')}</p>}
+            <VoiceHearers auto={voice.auto} onAuto={(auto) => putVoice({ auto })} {...(disabled ? { locked: true } : {})} />
+          </>
+        )}
+      </StageCard>
+
+      {/* Fork: feedback after the voice: it answers what the user said, the last thing in a turn. */}
+      <StageCard
+        fold="coach" opened={unready} summary={coachSummary}
         icon={<GraduationCap size={14} />}
         title={t('providers.localai.coachStage')}
         tooltip={t('providers.localai.coachStageTooltip')}
-        lead={<ToggleSwitch checked={settings.coach} onChange={() => put({ coach: !settings.coach })} label={t('providers.localai.coach')} disabled={disabled} />}
+        on={{ checked: settings.coach, onChange: () => put({ coach: !settings.coach }), label: t('providers.localai.coach'), disabled }}
       >
         {/* Feedback answers what the user says: with the other side alone heard there is nothing for it to answer. */}
         {settings.coach && !legs.includes('speaker') && <p className="kt-note kt-note--todo" role="status">{t('providers.localai.coachNeedsSpeaker')}</p>}
@@ -1452,83 +1668,14 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
         )}
       </StageCard>
 
-      {/* Fork: the voice — what reads a translation aloud, and any line on demand (`localaiVoice.ts`). */}
-      <StageCard
-        id="localai-voice"
-        icon={<Volume2 size={14} />}
-        title={t('fork.voice.stage')}
-        tooltip={t('fork.voice.stageTooltip')}
-        lead={<ToggleSwitch checked={voice.on} onChange={() => putVoice({ on: !voice.on })} label={t('fork.voice.on')} disabled={disabled} />}
-      >
-        {voice.on && (
-          <>
-            <PlaceSwitch label={t('fork.voice.stage')} value={voice.at} onChange={(at) => putVoice({ at })} disabled={disabled} />
-            {voice.at === 'server' && (
-              <>
-                {connectFirst}
-                {/* A device that says what its models are for, and lends none that speaks: a phone, an older Kotomimi. */}
-                {ownModels.some((m) => m.kind !== undefined) && voiceOptions.length === 0
-                  ? <p className="kt-note kt-note--todo">{t('fork.voice.serverNone')}</p>
-                  : <ServerModel label={t('providers.localai.model')} value={voice.serverModel} blank={voiceDefault ? t('providers.localai.auto', { name: shownName(voiceDefault) }) : t('providers.localai.hereModelPick')} options={voiceOptions} onChange={(serverModel) => putVoice({ serverModel })} disabled={disabled} />}
-              </>
-            )}
-            {voice.at === 'api' && (
-              <ApiFields
-                id="localai-voice-api"
-                kind="voice"
-                others={[{ baseUrl: settings.translateBaseUrl, key: values.translateKey ?? '', name: t('providers.localai.translateStage') }, { baseUrl: settings.asrApiBaseUrl, key: values.asrKey ?? '', name: t('providers.localai.hearStage') }]}
-                baseUrl={voice.apiBaseUrl}
-                model={voice.apiModel}
-                needsKey={voice.apiNeedsKey}
-                apiKey={values.speakKey ?? ''}
-                urlPlaceholder={t('providers.localai.textBaseUrlPlaceholder')}
-                modelPlaceholder={t('fork.voice.modelPlaceholder')}
-                options={[]}
-                onChange={(p) => putVoice({
-                  ...(p.baseUrl !== undefined ? { apiBaseUrl: p.baseUrl } : {}),
-                  ...(p.model !== undefined ? { apiModel: p.model } : {}),
-                  ...(p.needsKey !== undefined ? { apiNeedsKey: p.needsKey } : {}),
-                })}
-                onKey={(value) => set('speakKey', value)}
-                disabled={disabled}
-              />
-            )}
-            {voice.at === 'device' && (
-              <DeviceChat
-                kind="voice"
-                disabled={disabled}
-                native={{
-                  onPick: (nativeModel) => putVoice({ nativeModel }),
-                  inUse: () => nativeVoice(voice.nativeModel),
-                }}
-              />
-            )}
-            <VoiceRows
-              choice={voice}
-              lent={found}
-              languages={voiceLanguagesShown}
-              ownLanguage={pair.source}
-              placeName={voice.at === 'device' ? nativeVoice(voice.nativeModel).name
-                : voice.at === 'server' ? (serverVoiceModel(voice, found) ? shownName(serverVoiceModel(voice, found)) : t('providers.localai.placeServer'))
-                  : speaksByEdge(voice) ? t('providers.localai.apiServiceEdge') : voice.apiModel.trim() || t('providers.localai.viaModel')}
-              onChange={(next) => put({ speak: next } as Partial<S>)}
-              disabled={disabled}
-              // Not while a session runs: its settings are locked, and a sample could be captured as the other side's.
-              sampleDisabled={!voiceHere || disabled === true}
-              {...(voiceService?.voice ? { apiVoiceHint: voiceService.voice } : {})}
-            />
-            {/* Speaking is the user's own leg's: with the other side alone heard there is nothing of theirs to say. */}
-            {!legs.includes('speaker') && <p className="kt-note kt-note--todo" role="status">{t('fork.voice.needsSpeaker')}</p>}
-            <VoiceHearers auto={voice.auto} onAuto={(auto) => putVoice({ auto })} {...(disabled ? { locked: true } : {})} />
-          </>
-        )}
-      </StageCard>
-
       {/* Whether all of it can start, in words: asked again by itself after an edit, and by hand here while it is not
           ready (another device come back, a model fetched elsewhere). The speed test is on the plans. */}
       <div className={`kt-ready kt-ready--${readiness.state}`} role="status">
         {readiness.state === 'ready' && <><CircleCheck size={15} /><span>{t('providers.localai.ready')}</span></>}
         {readiness.state === 'checking' && <><Loader size={15} className="kt-ready__spin" /><span>{t('providers.localai.checking')}</span></>}
+        {readiness.state === 'not-ready' && (
+          <><CircleAlert size={15} /><span>{noticeText(t, { code: readiness.code, params: readiness.params, message: readiness.reason })}</span></>
+        )}
         <span className="kt-ready__actions">
           {check && readiness.state !== 'checking' && readiness.state !== 'ready' && speed.phase.name !== 'running' && (
             <button type="button" className="kt-ready__again" onClick={check} disabled={disabled}>

@@ -1,4 +1,8 @@
 {
+  "audioPanel.systemAudioAll": {
+    "en": "System audio (all apps)",
+    "text": "Bunyi sistem (semua aplikasi)"
+  },
   "audioSystem.installCommand": {
     "en": "sudo apt install pulseaudio-utils",
     "text": "sudo apt install pulseaudio-utils"
@@ -78,6 +82,10 @@
   "fork.audio.gateTest": {
     "en": "Test the microphone: the bar shows its level",
     "text": "Uji mikrofon: bar menunjukkan aras bunyi semasa"
+  },
+  "fork.audio.gateTesting": {
+    "en": "Speak: set the mark under where the bar reaches, and above where it sits while only your speakers play.",
+    "text": "Cakap beberapa patah perkataan. Letakkan penanda di bawah paras yang dicapai bar semasa anda bercakap dan di atas paras bar ketika hanya pembesar suara berbunyi."
   },
   "fork.audio.gateTestStop": {
     "en": "Stop the test",
@@ -732,8 +740,8 @@
     "text": "Bertukar secara automatik selepas muat turun: {{percent}}%"
   },
   "fork.plans.title": {
-    "en": "Plans",
-    "text": "Pilihan"
+    "en": "Local presets",
+    "text": "Pratetap setempat"
   },
   "fork.plans.translation": {
     "en": "Translation",
@@ -1488,8 +1496,8 @@
     "text": "Panel pergelangan tangan"
   },
   "fork.vrchat.chatbox": {
-    "en": "Above my avatar",
-    "text": "Papar di atas avatar"
+    "en": "Chatbox",
+    "text": "Kotak sembang"
   },
   "fork.vrchat.chatboxHearBoth": {
     "en": "Switch to Both",
@@ -1775,17 +1783,17 @@
     "en": "No other device is chosen yet. In Settings, under \"Another device\", search for it or type its address.",
     "text": "Belum ada peranti lain dipilih. Dalam Tetapan, cari peranti atau masukkan alamatnya di bawah \"Peranti lain\"."
   },
-  "providers.localai.advanced": {
-    "en": "Advanced",
-    "text": "Lanjutan"
-  },
   "providers.localai.apiKey": {
     "en": "API key",
     "text": "Kunci API"
   },
   "providers.localai.apiKeyNeeded": {
-    "en": "The API at {{address}} asks for a key. In its card, turn on \"The API asks for a key\" and enter it.",
-    "text": "API di {{address}} memerlukan kunci. Dalam kad berkenaan, hidupkan \"API ini memerlukan kunci\" dan masukkan kuncinya."
+    "en": "The API at {{address}} asks for a key. Enter it in its card.",
+    "text": "API ({{address}}) memerlukan kunci. Masukkan kunci API pada kad yang berkenaan."
+  },
+  "providers.localai.apiKeyOptional": {
+    "en": "Leave empty if it needs none",
+    "text": "Biarkan kosong jika tidak diperlukan"
   },
   "providers.localai.apiKeyRefused": {
     "en": "The API at {{address}} did not accept the key. Check the API key in its card.",
@@ -1842,10 +1850,6 @@
   "providers.localai.asrApiModelPlaceholder": {
     "en": "e.g. whisper-1, whisper-large-v3",
     "text": "cth. whisper-1, whisper-large-v3"
-  },
-  "providers.localai.asrApiNeedsKey": {
-    "en": "The API asks for a key",
-    "text": "API ini memerlukan kunci"
   },
   "providers.localai.asrFixedNote": {
     "en": "That device is reached as a plain LocalAI, which always hears with its own default recognizer when the translation or the feedback uses a model chosen here. Through the Kotomimi on that device, the recognizer can be chosen here.",
@@ -2415,14 +2419,6 @@
     "en": "{{device}} does not answer. Check that it is sharing, on the same Wi-Fi as this computer.",
     "text": "{{device}} tidak memberi respons. Pastikan ia berkongsi dan menggunakan Wi-Fi yang sama dengan komputer ini."
   },
-  "providers.localai.pipelineModel": {
-    "en": "Setup name on that device",
-    "text": "Nama konfigurasi pada peranti itu"
-  },
-  "providers.localai.pipelineNote": {
-    "en": "Normally left alone. Change it only when that device is a LocalAI set up with more than one combination of recognition and translation.",
-    "text": "Biasanya tidak perlu diubah. Ubah hanya jika peranti itu menggunakan LocalAI dengan lebih daripada satu gabungan pengecaman dan terjemahan."
-  },
   "providers.localai.placeDevice": {
     "en": "This computer",
     "text": "Komputer ini"
@@ -2812,8 +2808,8 @@
     "text": "Glosari penuh"
   },
   "settings.glossaryHeard": {
-    "en": "Misheard as",
-    "text": "Tersalah dengar sebagai"
+    "en": "Recognized as",
+    "text": "Dikenal pasti sebagai"
   },
   "settings.glossaryOptional": {
     "en": "Only if misheard",
@@ -2832,8 +2828,8 @@
     "text": "Tentang glosari peribadi"
   },
   "settings.glossaryWritten": {
-    "en": "Word",
-    "text": "Perkataan"
+    "en": "Correct spelling",
+    "text": "Ejaan yang betul"
   },
   "settings.model": {
     "en": "Model",
@@ -2920,8 +2916,8 @@
     "text": "Bahasa"
   },
   "tour.steps.models.content_kotomimi": {
-    "en": "At the top, Plans pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
-    "text": "Di bahagian atas, \"Pelan\" menyediakan tiga pilihan gabungan model yang sesuai untuk komputer ini. Pilih satu dan tekan \"Guna pelan ini\" untuk memuat turun dan bertukar model secara automatik. Kedua-dua bahagian boleh menggunakan model berbeza, satu pada pemproses dan satu lagi pada kad grafik, untuk menjimatkan memori grafik. Untuk memilih sendiri, buka \"Pustaka model\" dalam kad peringkat. Setiap model menunjukkan sama ada komputer ini boleh menjalankannya dengan lancar."
+    "en": "At the top, Local presets pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
+    "text": "Di bahagian atas, \"Pratetap setempat\" menyediakan tiga pilihan gabungan model yang sesuai untuk komputer ini. Pilih satu dan tekan \"Guna pelan ini\" untuk memuat turun dan bertukar model secara automatik. Kedua-dua bahagian boleh menggunakan model berbeza, satu pada pemproses dan satu lagi pada kad grafik, untuk menjimatkan memori grafik. Untuk memilih sendiri, buka \"Pustaka model\" dalam kad peringkat. Setiap model menunjukkan sama ada komputer ini boleh menjalankannya dengan lancar."
   },
   "tour.steps.provider-settings.content_kotomimi": {
     "en": "Each stage has a card here: recognition, translation, grammar feedback. In its card you choose where it runs — another device on your network, an API model, or this computer — and, right under that, its model. Under Settings → Provider this computer's models can also be shared with another device.",

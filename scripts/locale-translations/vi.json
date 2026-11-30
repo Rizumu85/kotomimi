@@ -1,4 +1,8 @@
 {
+  "audioPanel.systemAudioAll": {
+    "en": "System audio (all apps)",
+    "text": "Âm thanh hệ thống (mọi ứng dụng)"
+  },
   "audioSystem.installCommand": {
     "en": "sudo apt install pulseaudio-utils",
     "text": "sudo apt install pulseaudio-utils"
@@ -86,6 +90,10 @@
   "fork.audio.gateTest": {
     "en": "Test the microphone: the bar shows its level",
     "text": "Thử mic: thanh hiển thị âm lượng hiện tại"
+  },
+  "fork.audio.gateTesting": {
+    "en": "Speak: set the mark under where the bar reaches, and above where it sits while only your speakers play.",
+    "text": "Nói vài câu. Đặt vạch thấp hơn mức thanh âm lượng đạt tới khi bạn nói và cao hơn mức khi chỉ có tiếng loa."
   },
   "fork.audio.gateTestStop": {
     "en": "Stop the test",
@@ -740,8 +748,8 @@
     "text": "Tải xong sẽ tự chuyển: {{percent}}%"
   },
   "fork.plans.title": {
-    "en": "Plans",
-    "text": "Cấu hình"
+    "en": "Local presets",
+    "text": "Cài đặt sẵn cục bộ"
   },
   "fork.plans.translation": {
     "en": "Translation",
@@ -1496,8 +1504,8 @@
     "text": "Bảng cổ tay"
   },
   "fork.vrchat.chatbox": {
-    "en": "Above my avatar",
-    "text": "Hiện trên đầu nhân vật"
+    "en": "Chatbox",
+    "text": "Hộp chat"
   },
   "fork.vrchat.chatboxHearBoth": {
     "en": "Switch to Both",
@@ -1763,17 +1771,17 @@
     "en": "No other device is chosen yet. In Settings, under \"Another device\", search for it or type its address.",
     "text": "Chưa chọn thiết bị khác. Hãy tìm hoặc nhập địa chỉ của thiết bị trong mục “Thiết bị khác” ở phần Cài đặt."
   },
-  "providers.localai.advanced": {
-    "en": "Advanced",
-    "text": "Nâng cao"
-  },
   "providers.localai.apiKey": {
     "en": "API key",
     "text": "Khóa API"
   },
   "providers.localai.apiKeyNeeded": {
-    "en": "The API at {{address}} asks for a key. In its card, turn on \"The API asks for a key\" and enter it.",
-    "text": "API tại {{address}} yêu cầu khóa. Trong thẻ tương ứng, bật “API này yêu cầu khóa” rồi nhập khóa."
+    "en": "The API at {{address}} asks for a key. Enter it in its card.",
+    "text": "API tại {{address}} cần khóa. Nhập khóa API vào thẻ tương ứng."
+  },
+  "providers.localai.apiKeyOptional": {
+    "en": "Leave empty if it needs none",
+    "text": "Không cần thì để trống"
   },
   "providers.localai.apiKeyRefused": {
     "en": "The API at {{address}} did not accept the key. Check the API key in its card.",
@@ -1830,10 +1838,6 @@
   "providers.localai.asrApiModelPlaceholder": {
     "en": "e.g. whisper-1, whisper-large-v3",
     "text": "Ví dụ: whisper-1, whisper-large-v3"
-  },
-  "providers.localai.asrApiNeedsKey": {
-    "en": "The API asks for a key",
-    "text": "API này yêu cầu khóa"
   },
   "providers.localai.asrFixedNote": {
     "en": "That device is reached as a plain LocalAI, which always hears with its own default recognizer when the translation or the feedback uses a model chosen here. Through the Kotomimi on that device, the recognizer can be chosen here.",
@@ -2403,14 +2407,6 @@
     "en": "{{device}} does not answer. Check that it is sharing, on the same Wi-Fi as this computer.",
     "text": "Không nhận được phản hồi từ {{device}}. Hãy kiểm tra thiết bị đang bật chia sẻ và dùng cùng Wi-Fi với máy tính này."
   },
-  "providers.localai.pipelineModel": {
-    "en": "Setup name on that device",
-    "text": "Tên cấu hình trên thiết bị đó"
-  },
-  "providers.localai.pipelineNote": {
-    "en": "Normally left alone. Change it only when that device is a LocalAI set up with more than one combination of recognition and translation.",
-    "text": "Thường không cần đổi. Chỉ cần đổi khi thiết bị đó dùng LocalAI với nhiều bộ mô hình nhận dạng và dịch khác nhau."
-  },
   "providers.localai.placeDevice": {
     "en": "This computer",
     "text": "Máy tính này"
@@ -2812,8 +2808,8 @@
     "text": "Từ điển đã đầy"
   },
   "settings.glossaryHeard": {
-    "en": "Misheard as",
-    "text": "Nghe nhầm thành"
+    "en": "Recognized as",
+    "text": "Nhận dạng thành"
   },
   "settings.glossaryOptional": {
     "en": "Only if misheard",
@@ -2832,8 +2828,8 @@
     "text": "Về từ điển cá nhân"
   },
   "settings.glossaryWritten": {
-    "en": "Word",
-    "text": "Từ ngữ"
+    "en": "Correct spelling",
+    "text": "Cách viết đúng"
   },
   "settings.noiseSuppressionTooltip.off": {
     "en": "Off — no noise suppression: the microphone as it is. Best in a quiet room.",
@@ -2916,8 +2912,8 @@
     "text": "Ngôn ngữ"
   },
   "tour.steps.models.content_kotomimi": {
-    "en": "At the top, Plans pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
-    "text": "Mục “Phương án” ở trên cùng có sẵn ba mức kết hợp mô hình phù hợp với máy này. Chọn một mức rồi nhấn “Dùng phương án này” để tự động tải xuống và chuyển đổi. Hai bên có thể dùng mô hình khác nhau, một chạy trên bộ xử lý, một chạy trên card đồ họa, giúp tiết kiệm bộ nhớ đồ họa. Muốn tự chọn, hãy mở “Thư viện mô hình” trong thẻ của từng công đoạn: mỗi mô hình đều ghi rõ máy này có chạy mượt được hay không."
+    "en": "At the top, Local presets pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
+    "text": "Mục “Cài đặt sẵn cục bộ” ở trên cùng có sẵn ba mức kết hợp mô hình phù hợp với máy này. Chọn một mức rồi nhấn “Dùng phương án này” để tự động tải xuống và chuyển đổi. Hai bên có thể dùng mô hình khác nhau, một chạy trên bộ xử lý, một chạy trên card đồ họa, giúp tiết kiệm bộ nhớ đồ họa. Muốn tự chọn, hãy mở “Thư viện mô hình” trong thẻ của từng công đoạn: mỗi mô hình đều ghi rõ máy này có chạy mượt được hay không."
   },
   "tour.steps.provider-settings.content_kotomimi": {
     "en": "Each stage has a card here: recognition, translation, grammar feedback. In its card you choose where it runs — another device on your network, an API model, or this computer — and, right under that, its model. Under Settings → Provider this computer's models can also be shared with another device.",

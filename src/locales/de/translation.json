@@ -91,8 +91,8 @@
     "regionNotSupported": "Der Dienst ist in Ihrer Region nicht verfügbar. Bitte überprüfen Sie Ihre Netzwerkumgebung oder versuchen Sie einen anderen Anbieter.",
     "sessionActiveNotice": "Die Einstellungen sind gesperrt, während die Sitzung aktiv ist. Beenden Sie die Sitzung, um die Einstellungen zu ändern.",
     "glossaryTitle": "Persönliches Wörterbuch",
-    "glossaryWritten": "Wort",
-    "glossaryHeard": "Falsch erkannt als",
+    "glossaryWritten": "Richtige Schreibweise",
+    "glossaryHeard": "Erkannt als",
     "glossaryOptional": "Nur bei falscher Erkennung ausfüllen",
     "glossarySearch": "Suchen",
     "glossaryTooltip": "Trage Namen und Fachbegriffe in der Sprache ein, in der sie gesprochen werden. Wurde ein Wort falsch erkannt, trage rechts die falsche Form ein. Sie wird künftig automatisch korrigiert. Manche Erkennungsmodelle berücksichtigen nur die rechte Spalte. Du kannst auch im Gespräch ein falsch erkanntes Wort markieren und direkt korrigieren.",
@@ -322,7 +322,9 @@
       "theySpeak": "sie sprechen",
       "mirror": "Sie sprechen {{their}} → ich lese {{mine}}"
     },
-    "noiseSuppressionFallback": "Derzeit wird {{mode}} verwendet. Die gewählte Rauschunterdrückung ist nicht verfügbar."
+    "noiseSuppressionFallback": "Derzeit wird {{mode}} verwendet. Die gewählte Rauschunterdrückung ist nicht verfügbar.",
+    "glossaryExampleWritten": "z. B. Kotomimi",
+    "glossaryExampleHeard": "z. B. Koto Mimi"
   },
   "simpleSettings": {
     "autoAuthenticated": "Automatisch über Ihr Konto authentifiziert",
@@ -335,7 +337,7 @@
     "recommendedOption": "{{name}} ({{label}})"
   },
   "audioPanel": {
-    "title": "Audio-Einstellungen",
+    "systemAudioAll": "Systemton (alle Apps)",
     "virtualMicrophone": "Virtuelles Mikrofon",
     "virtualSpeaker": "Virtueller Lautsprecher",
     "virtualMicrophoneNotice": "Hinweis zum virtuellen Mikrofon",
@@ -363,16 +365,11 @@
     "screenRecordingDeniedText1": "Für das Audio des Gegenübers ist die Berechtigung zur Bildschirmaufnahme erforderlich, um System-Audio zu erfassen.",
     "screenRecordingDeniedText2": "Bitte gehen Sie zu Systemeinstellungen > Datenschutz & Sicherheit > Bildschirmaufnahme und aktivieren Sie Sokuji.",
     "screenRecordingDeniedText3": "Starten Sie die App nach dem Aktivieren der Berechtigung bitte neu.",
-    "turnOnMicrophone": "Mikrofon einschalten",
-    "turnOffMicrophone": "Mikrofon ausschalten",
-    "turnOnMonitor": "Lautsprecher-Überwachung einschalten",
-    "turnOffMonitor": "Lautsprecher-Überwachung ausschalten",
     "monitorLockedByMode": "Lautsprecher-Überwachung ist nur im Modus \"{{mode}}\" verfügbar — zusammen mit dem Audio des Gegenübers würde sie ein Echo verursachen. Wechseln Sie den Übersetzungsmodus zu \"{{mode}}\", um sie wieder zu aktivieren.",
     "refreshDevices": "Geräte aktualisieren",
     "unknownDevice": "Unbekanntes Gerät",
     "participantSource": "Audioquelle des Gegenübers",
     "participantSourceDesc": "Wählen Sie, welche Anwendung übersetzt werden soll. „System-Audio“ erfasst alles, was Sie hören, einschließlich Spiele und Musik.",
-    "turnOffParticipant": "Audio des Gegenübers ausschalten",
     "openSystemSettings": "Systemeinstellungen öffnen",
     "screenRecordingDeniedText2Named": "Bitte gehen Sie zu Systemeinstellungen > Datenschutz & Sicherheit > Bildschirmaufnahme und aktivieren Sie „{{app}}“.",
     "audioCaptureDeniedText2Named": "Öffnen Sie Systemeinstellungen > Datenschutz & Sicherheit > Nur Systemaudioaufnahme und aktivieren Sie „{{app}}“.",
@@ -558,7 +555,6 @@
       "choiceDevice": "Diesen Computer verwenden",
       "endpoint": "Adresse",
       "endpointPlaceholder": "e.g. 192.168.1.10:8790",
-      "serverNeedsKey": "Zugriffsschlüssel erforderlich",
       "bySentence": "Satzweise übersetzen",
       "bySentenceTooltip": "Ein: Jeder Satz wird direkt nach seinem Ende übersetzt. Die Übersetzung erscheint früher, aber der Kontext fehlt. Aus: Erst bei einer Sprechpause wird der ganze Abschnitt übersetzt. Der Kontext bleibt erhalten, aber du wartest länger.",
       "speedTesting": "Geschwindigkeit wird getestet: Eine etwa 10 Sekunden lange Aufnahme wird in normalem Sprechtempo durch alle Schritte geleitet. Das Mikrofon wird nicht verwendet und kein Ton abgespielt.",
@@ -585,7 +581,6 @@
       "speedVerdictSlow": "Einige Schritte halten mit dem Sprechtempo nicht mit. Mehr dazu in den Hinweisen oben.",
       "speedFailed": "Der Test konnte nicht abgeschlossen werden: {{reason}}",
       "speedNoClip": "Für diese Sprache gibt es noch keine Testaufnahme.",
-      "serverNeedsKeyTooltip": "Aktiviere diese Option, wenn auf dem anderen Gerät ein Zugriffsschlüssel eingerichtet wurde, etwa in den Freigabeoptionen von Kotomimi.",
       "serverKey": "Zugriffsschlüssel",
       "phoneKey": "Zugriffsschlüssel für {{name}}",
       "phoneKeyNote": "Dieses Gerät verwendet einen Zugriffsschlüssel. Du findest ihn auf dem Gerät unter „Geräteverbindung“.",
@@ -602,10 +597,8 @@
       "auto": "Automatisch · {{name}}",
       "modelGone": "{{name}} (auf dem Gerät nicht mehr vorhanden)",
       "deviceDefault": "Das Gerät entscheidet",
-      "advanced": "Erweitert",
       "apiKey": "API-Schlüssel",
       "asrApiBaseUrl": "API-Adresse",
-      "asrApiNeedsKey": "Diese API benötigt einen Schlüssel",
       "apiService": "Dienst",
       "apiServiceCustom": "Eigene Adresse",
       "apiServiceArk": "Doubao (Volcengine Ark)",
@@ -643,8 +636,6 @@
       "kotomimiThere": "Mit Kotomimi auf dem Gerät verbinden",
       "kotomimiThereLooking": "Wird gesucht…",
       "kotomimiThereNone": "Auf dem Gerät gibt kein Kotomimi seine Modelle frei. Öffne dort Kotomimi, aktiviere „Für andere Geräte freigeben“ und versuche es erneut.",
-      "pipelineModel": "Konfigurationsname auf dem Gerät",
-      "pipelineNote": "Muss normalerweise nicht geändert werden. Nur nötig, wenn auf dem anderen Gerät LocalAI mit mehreren Kombinationen aus Spracherkennung und Übersetzung eingerichtet ist.",
       "asrApiBaseUrlPlaceholder": "z. B. https://api.openai.com/v1",
       "asrApiModelPlaceholder": "z. B. whisper-1, whisper-large-v3",
       "hearApiNote": "Jeder Dienst mit der Transkriptions-API von OpenAI funktioniert, etwa OpenAI, Groq oder LocalAI. Dieser Computer erkennt die Satzgrenzen und lädt jeden fertigen Satz zur Erkennung hoch. Der Text erscheint deshalb erst nach dem Satzende.",
@@ -677,7 +668,7 @@
       "phoneNoMemory": "Das andere Gerät hat derzeit nicht genug Speicher für dieses Modell. Wähle in der Karte ein kleineres Modell oder schließe andere Apps auf dem Gerät.",
       "phoneModelTooBig": "{{name}} (dort nicht genug Speicher)",
       "phoneModelGone": "{{device}} stellt {{name}} derzeit nicht zur Verfügung. Wähle in der Karte ein anderes Modell.",
-      "apiKeyNeeded": "Die API unter {{address}} benötigt einen Schlüssel. Aktiviere im zugehörigen Bereich „API-Schlüssel erforderlich“ und gib ihn ein.",
+      "apiKeyNeeded": "Die API ({{address}}) benötigt einen Schlüssel. Bitte den API-Schlüssel in der zugehörigen Karte eingeben.",
       "apiKeyRefused": "Die API unter {{address}} akzeptiert den Schlüssel nicht. Prüfe den API-Schlüssel im zugehörigen Bereich.",
       "serverNoAsr": "Auf dem anderen Gerät gibt es kein Spracherkennungsmodell für {{source}}. Über die Freigabekarte dort kannst du eines herunterladen oder stattdessen diesen Computer zuhören lassen.",
       "serverNoDetect": "Auf dem anderen Gerät fehlt ein Spracherkennungsmodell, das Sprachen automatisch unterscheiden kann. Es wird benötigt, wenn du unter „Ich spreche“ weitere Sprachen hinzufügst oder die Sprache deines Gegenübers automatisch erkennen lässt. Lade dort zuerst eines herunter, etwa Qwen3-ASR, oder entferne diese Sprachen.",
@@ -788,7 +779,8 @@
       "noteQwen3Tts": "Klingt am natürlichsten und spricht sofort los. In Tests mit Japanisch, Chinesisch und Englisch keine Aussprachefehler. Benötigt etwa 3 GB Grafikspeicher, unterstützt 10 Sprachen.",
       "noteIrodori": "Nur Japanisch. In Tests keine Aussprachefehler, etwa eine halbe Sekunde pro Satz. Benötigt etwa 1.7 GB Grafikspeicher.",
       "noteQwen3TtsBase": "Liest mit deiner eigenen Stimme vor. Zum Klonen reicht eine Aufnahme von etwa zehn Sekunden. Beim ersten Einsatz jeder Stimme dauert es ein paar Sekunden bis knapp eine halbe Minute, bis sie zu sprechen beginnt. Danach spricht sie sofort. Benötigt etwa 3 GB Grafikspeicher und unterstützt 10 Sprachen.",
-      "noteQwen3TtsBaseSmall": "Liest wie das 1.7B-Modell mit deiner eigenen Stimme vor, braucht aber weniger Ressourcen und ist schneller. Im Test klang die Stimme genauso ähnlich wie beim 1.7B-Modell. Benötigt etwa 2 GB Grafikspeicher und unterstützt 10 Sprachen."
+      "noteQwen3TtsBaseSmall": "Liest wie das 1.7B-Modell mit deiner eigenen Stimme vor, braucht aber weniger Ressourcen und ist schneller. Im Test klang die Stimme genauso ähnlich wie beim 1.7B-Modell. Benötigt etwa 2 GB Grafikspeicher und unterstützt 10 Sprachen.",
+      "apiKeyOptional": "Bei Bedarf ausfüllen"
     }
   },
   "logsPanel": {
@@ -1551,7 +1543,7 @@
       "models": {
         "title": "Modelle",
         "content": "Laden Sie hier Modelle herunter — eines pro Stufe. Probieren Sie ein paar aus; die erste Wahl ist nicht die einzig gute.",
-        "content_kotomimi": "Oben unter „Modellpläne“ findest du drei auf diesen Computer abgestimmte Kombinationen. Wähle eine aus und klicke auf „Diesen Plan verwenden“. Die Modelle werden automatisch heruntergeladen und aktiviert. Beide Seiten können unterschiedliche Modelle nutzen: eines auf dem Prozessor, eines auf der Grafikkarte. Das spart Grafikspeicher. Wenn du selbst wählen möchtest, öffne die „Modellbibliothek“ in der Karte des jeweiligen Schritts. Bei jedem Modell steht, ob es auf diesem Computer flüssig läuft."
+        "content_kotomimi": "Oben unter „Lokale Voreinstellungen“ findest du drei auf diesen Computer abgestimmte Kombinationen. Wähle eine aus und klicke auf „Diesen Plan verwenden“. Die Modelle werden automatisch heruntergeladen und aktiviert. Beide Seiten können unterschiedliche Modelle nutzen: eines auf dem Prozessor, eines auf der Grafikkarte. Das spart Grafikspeicher. Wenn du selbst wählen möchtest, öffne die „Modellbibliothek“ in der Karte des jeweiligen Schritts. Bei jedem Modell steht, ob es auf diesem Computer flüssig läuft."
       },
       "start": {
         "title": "Starten",
@@ -1783,7 +1775,7 @@
       "notConnected": "Nicht verbunden",
       "turnOnOsc": "OSC im VRChat-Schnellmenü aktivieren",
       "muteGate": "Mich bei Stummschaltung in VRChat nicht erkennen",
-      "chatbox": "Über meinem Avatar anzeigen",
+      "chatbox": "Chatbox",
       "chatboxOff": "Aus",
       "chatboxSource": "Original",
       "chatboxTranslation": "Übersetzung",
@@ -1952,7 +1944,8 @@
       "gateTestStop": "Test beenden",
       "gateHint": "Klicke auf das Mikrofonsymbol und sprich ein paar Sätze. Setze die Markierung unter den Pegel beim Sprechen, aber über den Pegel, wenn nur deine Lautsprecher zu hören sind.",
       "gateQuiet": "Noch kein Ton vom Mikrofon.",
-      "echoAction": "Mit Kopfhörern lässt sich die Rückkopplung unterbrechen. Alternativ kannst du unter Einstellungen → Mikrofon die Mikrofon-Aktivierungsschwelle erhöhen."
+      "echoAction": "Mit Kopfhörern lässt sich die Rückkopplung unterbrechen. Alternativ kannst du unter Einstellungen → Mikrofon die Mikrofon-Aktivierungsschwelle erhöhen.",
+      "gateTesting": "Sag ein paar Sätze. Setz die Markierung unter den Pegel beim Sprechen, aber über den Pegel, den der Balken anzeigt, wenn nur die Lautsprecher zu hören sind."
     },
     "lan": {
       "title": "Für andere Geräte freigeben",
@@ -2020,7 +2013,7 @@
       "muted": "In VRChat stummgeschaltet",
       "title": "VR-Headset",
       "help": "In SteamVR werden die Worte der anderen unterhalb deines Sichtfelds eingeblendet. Das Handgelenkfenster ist ein kleines Fenster auf dem Desktop. Füge es in XSOverlay als Fenster hinzu, um es am Handgelenk zu tragen, die Sprache zu wechseln, zu pausieren, die Anzeige über dem Kopf ein- oder auszuschalten oder ein anderes Modell auszuprobieren.",
-      "chatbox": "Anzeige über dem Kopf",
+      "chatbox": "Chatbox",
       "panelTitle": "Kotomimi-Handgelenkpanel",
       "strip": "Untertitel",
       "wrist": "Handgelenk-Panel",
@@ -2065,7 +2058,7 @@
       }
     },
     "plans": {
-      "title": "Profile",
+      "title": "Lokale Voreinstellungen",
       "light": "Leicht",
       "balanced": "Ausgewogen",
       "accurate": "Präzise",

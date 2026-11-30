@@ -1409,8 +1409,11 @@ export function buildLocalAI(asked: SessionContext, all: LocalAISettings, shared
   const askedServerModel = serverModel || (kotomimi && pipeline ? pipeline : translationDefault(models));
 
   // OpenAI Realtime's builder for the instructions and the detection, with the model pinned so it picks no other.
+  // Always its template, filled for each direction asked: a prompt of the user's own names one direction, and a
+  // sentence here goes into several (the setting is no longer offered; an old profile may still hold it).
   const pinned = model || LOCALAI_DEFAULT_MODEL;
-  const base = buildRealtime(context, { ...s, model: pinned }, { ...shared, models: [{ id: pinned }] });
+  const realtime = { ...s, model: pinned, useTemplateMode: true };
+  const base = buildRealtime(context, realtime, { ...shared, models: [{ id: pinned }] });
   if ('refused' in base) return base;
   const { voice: _voice, reasoningEffort: _reasoning, ...config } = base;
 
@@ -1516,7 +1519,7 @@ export function buildLocalAI(asked: SessionContext, all: LocalAISettings, shared
   if (translate && backFrom.length > 0) {
     // Out of the one language they speak besides their own, or — where they speak more — whichever it was.
     const from = backFrom.length === 1 ? backFrom[0] : AUTO;
-    const reversed = buildRealtime({ ...context, direction: { source: from, target: told } }, { ...s, model: pinned }, { ...shared, models: [{ id: pinned }] });
+    const reversed = buildRealtime({ ...context, direction: { source: from, target: told } }, realtime, { ...shared, models: [{ id: pinned }] });
     const chosen = translatorFor(from, told, 'refused' in reversed ? base.instructions : reversed.instructions);
     if (chosen && 'refused' in chosen) return chosen;
     // Its answers are in the speaker's own language; this computer's engine is loaded for that direction.
@@ -1526,7 +1529,7 @@ export function buildLocalAI(asked: SessionContext, all: LocalAISettings, shared
   const cross: Array<{ language: string; stage: AnswerStage }> = [];
   if (both && translate) {
     for (const c of crossed) {
-      const across = buildRealtime({ ...context, direction: { source: c.source, target: c.target } }, { ...s, model: pinned }, { ...shared, models: [{ id: pinned }] });
+      const across = buildRealtime({ ...context, direction: { source: c.source, target: c.target } }, realtime, { ...shared, models: [{ id: pinned }] });
       const chosen = translatorFor(c.source, c.target, 'refused' in across ? base.instructions : across.instructions);
       if (chosen && 'refused' in chosen) return chosen;
       if (chosen) cross.push({ language: c.source, stage: { ...chosen, language: c.target } });
@@ -1537,7 +1540,7 @@ export function buildLocalAI(asked: SessionContext, all: LocalAISettings, shared
   let into: AnswerStage | undefined;
   const lit = shared.reversed(asked.direction) || soloCoach ? undefined : alsoInto(s, asked.direction);
   if (translate && lit) {
-    const forward = buildRealtime({ ...context, direction: { source, target: lit } }, { ...s, model: pinned }, { ...shared, models: [{ id: pinned }] });
+    const forward = buildRealtime({ ...context, direction: { source, target: lit } }, realtime, { ...shared, models: [{ id: pinned }] });
     const chosen = translatorFor(source, lit, 'refused' in forward ? base.instructions : forward.instructions);
     if (chosen && 'refused' in chosen) return chosen;
     if (chosen) into = { ...chosen, language: lit };

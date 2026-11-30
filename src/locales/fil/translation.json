@@ -91,8 +91,8 @@
     "regionNotSupported": "Hindi available ang serbisyo sa iyong rehiyon. Suriin ang iyong network environment o subukan ang ibang provider.",
     "sessionActiveNotice": "Nakalock ang mga setting habang aktibo ang session. Tapusin ang session para mabago ang mga setting.",
     "glossaryTitle": "Personal na diksyunaryo",
-    "glossaryWritten": "Salita",
-    "glossaryHeard": "Maling dinig",
+    "glossaryWritten": "Tamang baybay",
+    "glossaryHeard": "Nakilala bilang",
     "glossaryOptional": "Punan lang kung mali ang dinig",
     "glossarySearch": "Maghanap",
     "glossaryTooltip": "Ilagay ang mga pangalan at espesyal na salita sa wikang ginagamit sa pagsasalita. Kung may maling dinig, ilagay ito sa kanan para awtomatikong maitama sa susunod. May mga modelo ng pagkilala na sa kanang hanay lang sumusunod. Puwede ring piliin ang salitang mali ang dinig sa usapan at itama roon.",
@@ -322,7 +322,9 @@
       "theySpeak": "nagsasalita sila ng",
       "mirror": "Nagsasalita sila ng {{their}} → binabasa ko sa {{mine}}"
     },
-    "noiseSuppressionFallback": "Ginagamit ngayon ang {{mode}}. Hindi available ang napiling noise suppression."
+    "noiseSuppressionFallback": "Ginagamit ngayon ang {{mode}}. Hindi available ang napiling noise suppression.",
+    "glossaryExampleWritten": "Hal. Kotomimi",
+    "glossaryExampleHeard": "Hal. Koto Mimi"
   },
   "simpleSettings": {
     "autoAuthenticated": "Awtomatikong na-authenticate sa pamamagitan ng iyong account",
@@ -335,7 +337,7 @@
     "recommendedOption": "{{name}} ({{label}})"
   },
   "audioPanel": {
-    "title": "Mga Setting ng Audio",
+    "systemAudioAll": "Tunog ng system (lahat ng app)",
     "virtualMicrophone": "Virtual na mikropono",
     "virtualSpeaker": "Virtual na speaker",
     "virtualMicrophoneNotice": "Paalala sa Virtual Microphone",
@@ -363,16 +365,11 @@
     "screenRecordingDeniedText1": "Kailangan ng Audio ng kausap ang pahintulot sa Screen Recording para makuha ang system audio.",
     "screenRecordingDeniedText2": "Pumunta sa System Preferences > Privacy & Security > Screen Recording at paganahin ang Sokuji.",
     "screenRecordingDeniedText3": "Pagkatapos paganahin ang pahintulot, pakirestart ang app.",
-    "turnOnMicrophone": "I-on ang mikropono",
-    "turnOffMicrophone": "I-off ang mikropono",
-    "turnOnMonitor": "I-on ang monitor ng speaker",
-    "turnOffMonitor": "I-off ang monitor ng speaker",
     "monitorLockedByMode": "Available lang ang speaker monitoring sa mode na \"{{mode}}\" — hindi ito puwedeng tumakbo kasabay ng Audio ng kausap dahil magkakaroon ng echo. Palitan ang translation mode sa \"{{mode}}\" para i-enable itong muli.",
     "refreshDevices": "I-refresh ang mga device",
     "unknownDevice": "Hindi kilalang device",
     "participantSource": "Pinagmulan ng audio ng kausap",
     "participantSourceDesc": "Piliin kung aling application ang isasalin. Kinukuha ng \"System Audio\" ang lahat ng inyong naririnig, kasama ang mga laro at musika.",
-    "turnOffParticipant": "Patayin ang audio ng kausap",
     "openSystemSettings": "Buksan ang System Settings",
     "screenRecordingDeniedText2Named": "Pumunta sa System Settings > Privacy & Security > Screen Recording at paganahin ang \"{{app}}\".",
     "audioCaptureDeniedText2Named": "Buksan ang System Settings > Privacy & Security > System Audio Recording Only at paganahin ang \"{{app}}\".",
@@ -558,7 +555,6 @@
       "choiceDevice": "Gamitin ang computer na ito",
       "endpoint": "Address",
       "endpointPlaceholder": "e.g. 192.168.1.10:8790",
-      "serverNeedsKey": "Kailangan nito ng susi sa pag-access",
       "bySentence": "Isalin bawat pangungusap",
       "bySentenceTooltip": "Naka-on: isinasalin agad ang bawat pangungusap pagkasabi nito. Mas maagang lalabas ang salin, pero kulang sa konteksto. Naka-off: isinasalin ang buong bahagi kapag huminto sandali ang kausap. Kumpleto ang konteksto, pero mas matagal ang hintay.",
       "speedTesting": "Sinusubukan ang bilis: ipinapasa sa bawat hakbang ang isang recording na humigit-kumulang 10 segundo sa normal na bilis ng pagsasalita. Hindi gagamitin ang mikropono at walang tutugtog na tunog.",
@@ -585,7 +581,6 @@
       "speedVerdictSlow": "May mga hakbang na hindi makasabay sa pagsasalita. Tingnan ang mga paliwanag sa itaas.",
       "speedFailed": "Hindi makumpleto ang pagsubok: {{reason}}",
       "speedNoClip": "Wala pang recording para sa pagsubok sa wikang ito.",
-      "serverNeedsKeyTooltip": "I-on ito kung may nakatakdang susi sa pag-access ang ibang device, halimbawa, kung nagtakda ng susi sa mga opsyon sa pagbabahagi ng Kotomimi nito.",
       "serverKey": "Susi sa pag-access",
       "phoneKey": "Susi sa pag-access ng {{name}}",
       "phoneKeyNote": "Humihingi ang device na ito ng access key. Makikita ito sa device, sa ilalim ng Koneksyon ng device.",
@@ -602,10 +597,8 @@
       "auto": "Awtomatiko · {{name}}",
       "modelGone": "{{name}} (wala na sa device na iyon)",
       "deviceDefault": "Ang device ang pipili",
-      "advanced": "Mga advanced na setting",
       "apiKey": "Susi ng API",
       "asrApiBaseUrl": "Address ng API",
-      "asrApiNeedsKey": "Kailangan ng susi ang API na ito",
       "apiService": "Serbisyo",
       "apiServiceCustom": "Sariling address",
       "apiServiceArk": "Doubao (Volcengine Ark)",
@@ -643,8 +636,6 @@
       "kotomimiThere": "Kumonekta sa Kotomimi ng device na iyon",
       "kotomimiThereLooking": "Hinahanap…",
       "kotomimiThereNone": "Walang Kotomimi na nagbabahagi sa device na iyon. Buksan ang Kotomimi roon, i-on ang \"Ibahagi sa ibang device\", at subukan muli.",
-      "pipelineModel": "Pangalan ng pagsasaayos sa device na iyon",
-      "pipelineNote": "Karaniwang hindi ito kailangang baguhin. Baguhin lang kung LocalAI ang nasa device na iyon at may higit sa isang kombinasyon ng pagkilala ng pananalita at pagsasalin.",
       "asrApiBaseUrlPlaceholder": "Hal. https://api.openai.com/v1",
       "asrApiModelPlaceholder": "Hal. whisper-1, whisper-large-v3",
       "hearApiNote": "Puwede ang anumang serbisyong may API ng OpenAI para sa transkripsiyon (OpenAI, Groq, LocalAI, at iba pa). Ang computer na ito ang naghahati sa mga pangungusap at nag-a-upload ng bawat isa matapos itong sabihin, kaya saka lang lumalabas ang teksto.",
@@ -677,7 +668,7 @@
       "phoneNoMemory": "Kulang ngayon ang memory ng kabilang device para sa modelong ito. Pumili ng mas maliit na modelo sa card nito, o isara ang ibang app dito.",
       "phoneModelTooBig": "{{name}} (kulang ang memory doon)",
       "phoneModelGone": "Hindi ipinapahiram ngayon ng {{device}} ang {{name}}. Pumili ng ibang modelo sa card nito.",
-      "apiKeyNeeded": "Kailangan ng API ({{address}}) ng key. Sa card nito, i-on ang \"Kailangan ng key ng API na ito\" at ilagay ang key.",
+      "apiKeyNeeded": "Kailangan ng API key para sa API sa {{address}}. Ilagay ito sa kaukulang card.",
       "apiKeyRefused": "Hindi tinanggap ng API ({{address}}) ang key. Suriin ang API key sa card nito.",
       "serverNoAsr": "Walang modelo sa pagkilala ng pagsasalita ang kabilang device para sa {{source}}. Sa sharing card nito, puwedeng mag-download ng isa, o hayaan ang computer na ito ang kumilala.",
       "serverNoDetect": "Walang modelo sa kabilang device na kayang kumilala ng wika mula sa boses. Kailangan ito kapag may dagdag na wika sa \"Wika ko\" o awtomatikong kinikilala ang wika ng kausap. Mag-download muna roon ng modelo gaya ng Qwen3-ASR, o alisin ang mga wikang iyon.",
@@ -788,7 +779,8 @@
       "noteQwen3Tts": "Pinakanatural, at agad nagsasalita. Sa pagsubok sa Japanese, Chinese at English, walang maling bigkas. Gumagamit ng humigit-kumulang 3 GB ng video memory at may suporta sa 10 wika.",
       "noteIrodori": "Japanese lang. Sa pagsubok, walang maling bigkas at humigit-kumulang kalahating segundo bawat pangungusap. Gumagamit ng humigit-kumulang 1.7 GB ng video memory.",
       "noteQwen3TtsBase": "Nagbabasa gamit ang sarili mong boses. Mag-record lang ng mga sampung segundo ng pagsasalita para makopya ang boses mo. Sa unang gamit ng bawat boses, maghintay ng ilang segundo hanggang mahigit dalawampung segundo. Sa mga susunod, magsasalita ito agad. Gumagamit ng humigit-kumulang 3 GB ng memory ng video card at sumusuporta sa 10 wika.",
-      "noteQwen3TtsBaseSmall": "Gaya ng 1.7B, nagbabasa ito gamit ang sarili mong boses. Mas magaan at mas mabilis ito, at sa pagsubok, kasinglapit din ng 1.7B ang tunog sa boses mo. Gumagamit ng humigit-kumulang 2 GB ng video memory at sumusuporta sa 10 wika."
+      "noteQwen3TtsBaseSmall": "Gaya ng 1.7B, nagbabasa ito gamit ang sarili mong boses. Mas magaan at mas mabilis ito, at sa pagsubok, kasinglapit din ng 1.7B ang tunog sa boses mo. Gumagamit ng humigit-kumulang 2 GB ng video memory at sumusuporta sa 10 wika.",
+      "apiKeyOptional": "Iwang blangko kung hindi kailangan"
     }
   },
   "logsPanel": {
@@ -1551,7 +1543,7 @@
       "models": {
         "title": "Mga Modelo",
         "content": "I-download ang mga modelo dito — isa kada stage. Sumubok ng ilan; hindi lang ang unang pinili ang mabuti.",
-        "content_kotomimi": "Sa itaas, may tatlong antas ng plano na may mga modelong bagay sa computer na ito. Pumili at pindutin ang \"Gamitin ang planong ito\" para awtomatikong i-download at gamitin ang mga modelo. Puwedeng magkaiba ang modelo sa magkabilang panig: isa sa processor at isa sa graphics card para makatipid sa memory ng graphics card. Para ikaw ang pumili, buksan ang \"Mga modelo\" sa card ng bawat yugto. Nakalagay sa bawat modelo kung kaya itong patakbuhin nang maayos ng computer na ito."
+        "content_kotomimi": "Sa itaas, sa \"Mga lokal na preset\", may tatlong antas ng plano na may mga modelong bagay sa computer na ito. Pumili at pindutin ang \"Gamitin ang planong ito\" para awtomatikong i-download at gamitin ang mga modelo. Puwedeng magkaiba ang modelo sa magkabilang panig: isa sa processor at isa sa graphics card para makatipid sa memory ng graphics card. Para ikaw ang pumili, buksan ang \"Mga modelo\" sa card ng bawat yugto. Nakalagay sa bawat modelo kung kaya itong patakbuhin nang maayos ng computer na ito."
       },
       "start": {
         "title": "Simulan",
@@ -1783,7 +1775,7 @@
       "notConnected": "Hindi nakakonekta",
       "turnOnOsc": "I-on ang OSC sa mabilisang menu ng VRChat",
       "muteGate": "Huwag kilalanin ang sinasabi ko kapag naka-mute sa VRChat",
-      "chatbox": "Sa itaas ng ulo ng avatar ko",
+      "chatbox": "Kahon ng chat",
       "chatboxOff": "Naka-off",
       "chatboxSource": "Orihinal",
       "chatboxTranslation": "Salin",
@@ -1952,7 +1944,8 @@
       "gateTestStop": "Itigil ang pagsubok",
       "gateHint": "Pindutin ang icon ng mikropono at magsalita. Ilagay ang marka sa ibaba ng naaabot ng bar kapag nagsasalita ka, at sa itaas ng naaabot nito kapag speaker lang ang tumutunog.",
       "gateQuiet": "Wala pang tunog mula sa mikropono.",
-      "echoAction": "Gumamit ng headphone para maputol ang pag-ikot ng tunog; o itaas ang antas ng tunog para ma-activate ang mikropono sa Mga setting → Mikropono."
+      "echoAction": "Gumamit ng headphone para maputol ang pag-ikot ng tunog; o itaas ang antas ng tunog para ma-activate ang mikropono sa Mga setting → Mikropono.",
+      "gateTesting": "Magsalita nang kaunti. Ilagay ang marka sa ibaba ng inaabot ng bar kapag nagsasalita ka, at sa itaas ng antas nito kapag speaker lang ang tumutunog."
     },
     "lan": {
       "title": "Ibahagi sa ibang device",
@@ -2065,7 +2058,7 @@
       }
     },
     "plans": {
-      "title": "Mga opsyon",
+      "title": "Mga lokal na preset",
       "light": "Magaan",
       "balanced": "Balanse",
       "accurate": "Tumpak",

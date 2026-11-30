@@ -77,14 +77,13 @@ describe('MicGateControl — the meter', () => {
     const frame = () => act(() => { for (const callback of frames.splice(0)) callback(0); });
     store.threshold = 50;
     render(<MicGateControl isSessionActive={false} />);
-    // Nothing reporting: the hint says how to see a level.
-    expect(screen.getByText(/press the microphone/i)).toBeInTheDocument();
+    // Nothing reporting and no test on: no line under it (how to set it is in its help).
+    expect(screen.queryByText(/press the microphone/i)).not.toBeInTheDocument();
     micLevel.set(70);
     frame();
     const fill = screen.getByTestId('mic-gate-fill');
     expect(fill.style.width).toBe('70%');
     expect(fill.classList.contains('is-over')).toBe(true);
-    expect(screen.queryByText(/press the microphone/i)).not.toBeInTheDocument();
     micLevel.set(30);
     frame();
     expect(fill.style.width).toBe('30%');

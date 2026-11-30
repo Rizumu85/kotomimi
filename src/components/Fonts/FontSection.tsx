@@ -10,6 +10,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { CircleHelp, Type, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { FoldChevron, useFold } from '../Settings/shared/fold';
 import { languageNameFor } from '../Settings/engine/languageName';
 import Tooltip from '../Tooltip/Tooltip';
 import { fontLanguage, scriptSample, TEXT_MARK } from '../../lib/fonts/fontCss';
@@ -90,6 +91,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
 
 export function FontSection() {
   const { t } = useTranslation();
+  const fold = useFold('fonts');
   const ui = useFontStore((s) => s.ui);
   const latin = useFontStore((s) => s.latin);
   const roman = useFontStore((s) => s.roman);
@@ -114,67 +116,72 @@ export function FontSection() {
 
   return (
     <div className="config-section kt-fonts" id="fonts-section">
-      <h3>
+      <h3 className="kt-fold__head" {...fold.head}>
         <Type size={18} />
         <span>{t('fork.fonts.title')}</span>
         <Tooltip content={t('fork.fonts.tooltip')} position="top">
           <CircleHelp className="tooltip-trigger" size={14} style={{ marginLeft: '4px' }} />
         </Tooltip>
+        {/* The interface's own font, where one is chosen: what changes the most, said folded. */}
+        {ui && !fold.open && <span className="kt-fold__state kt-fold__note">{ui}</span>}
+        <FoldChevron fold={fold} label={t('fork.fonts.title')} />
       </h3>
+      <div className="kt-fold__body" {...fold.body}>
 
-      <Row label={t('fork.fonts.ui')} hint={t('fork.fonts.uiHint')}>
-        <FontPicker value={ui} onChange={setUi} label={t('fork.fonts.ui')} sample="Ag" />
-      </Row>
-      <Row label={t('fork.fonts.latin')} hint={t('fork.fonts.latinHint')}>
-        <FontPicker value={latin} onChange={setLatin} label={t('fork.fonts.latin')} sample="Ag" />
-      </Row>
-      <Row label={t('fork.fonts.roman')} hint={t('fork.fonts.romanHint')}>
-        <FontPicker value={roman} onChange={setRoman} label={t('fork.fonts.roman')} sample="Ag" />
-      </Row>
+        <Row label={t('fork.fonts.ui')} hint={t('fork.fonts.uiHint')}>
+          <FontPicker value={ui} onChange={setUi} label={t('fork.fonts.ui')} sample="Ag" />
+        </Row>
+        <Row label={t('fork.fonts.latin')} hint={t('fork.fonts.latinHint')}>
+          <FontPicker value={latin} onChange={setLatin} label={t('fork.fonts.latin')} sample="Ag" />
+        </Row>
+        <Row label={t('fork.fonts.roman')} hint={t('fork.fonts.romanHint')}>
+          <FontPicker value={roman} onChange={setRoman} label={t('fork.fonts.roman')} sample="Ag" />
+        </Row>
 
-      <div className="kt-fonts__subhead">{t('fork.fonts.languages')}</div>
-      {languages.map((language) => {
-        const name = nameOf(language);
-        const hasChoice = Boolean(text[language] || ruby[language]);
-        const readings = READINGS[language.split('-')[0]];
-        return (
-          <div className="kt-fonts__language" key={language}>
-            <div className="kt-fonts__language-head">
-              <span className="kt-fonts__language-name">{name}</span>
-              {(hasChoice || !ofPair.has(language)) && (
-                <button type="button" className="kt-fonts__remove" aria-label={t('fork.fonts.remove', { language: name })} title={t('fork.fonts.remove', { language: name })} onClick={() => remove(language)}>
-                  <X size={13} />
-                </button>
-              )}
-            </div>
-            <div className="kt-fonts__pickers">
-              <label className="kt-fonts__picker">
-                <span>{t('fork.fonts.text')}</span>
-                <FontPicker value={text[language] ?? ''} onChange={(family) => setText(language, family)} label={`${name} · ${t('fork.fonts.text')}`} sample={scriptSample(language)} />
-              </label>
-              {readings && (
+        <div className="kt-fonts__subhead">{t('fork.fonts.languages')}</div>
+        {languages.map((language) => {
+          const name = nameOf(language);
+          const hasChoice = Boolean(text[language] || ruby[language]);
+          const readings = READINGS[language.split('-')[0]];
+          return (
+            <div className="kt-fonts__language" key={language}>
+              <div className="kt-fonts__language-head">
+                <span className="kt-fonts__language-name">{name}</span>
+                {(hasChoice || !ofPair.has(language)) && (
+                  <button type="button" className="kt-fonts__remove" aria-label={t('fork.fonts.remove', { language: name })} title={t('fork.fonts.remove', { language: name })} onClick={() => remove(language)}>
+                    <X size={13} />
+                  </button>
+                )}
+              </div>
+              <div className="kt-fonts__pickers">
                 <label className="kt-fonts__picker">
-                  <span>{t(`fork.fonts.${readings.words}`)}</span>
-                  <FontPicker value={ruby[language] ?? ''} onChange={(family) => setRuby(language, family)} label={`${name} · ${t(`fork.fonts.${readings.words}`)}`} sample={readings.sample ?? scriptSample(language)} />
+                  <span>{t('fork.fonts.text')}</span>
+                  <FontPicker value={text[language] ?? ''} onChange={(family) => setText(language, family)} label={`${name} · ${t('fork.fonts.text')}`} sample={scriptSample(language)} />
                 </label>
-              )}
+                {readings && (
+                  <label className="kt-fonts__picker">
+                    <span>{t(`fork.fonts.${readings.words}`)}</span>
+                    <FontPicker value={ruby[language] ?? ''} onChange={(family) => setRuby(language, family)} label={`${name} · ${t(`fork.fonts.${readings.words}`)}`} sample={readings.sample ?? scriptSample(language)} />
+                  </label>
+                )}
+              </div>
+              <Preview language={language} />
             </div>
-            <Preview language={language} />
-          </div>
-        );
-      })}
+          );
+        })}
 
-      {addable.length > 0 && (
-        <select
-          className="select-dropdown kt-fonts__add"
-          aria-label={t('fork.fonts.add')}
-          value=""
-          onChange={(e) => { if (e.target.value) setAdded((list) => [...list, e.target.value]); }}
-        >
-          <option value="">{t('fork.fonts.add')}</option>
-          {addable.map((key) => <option key={key} value={key}>{nameOf(key)}</option>)}
-        </select>
-      )}
+        {addable.length > 0 && (
+          <select
+            className="select-dropdown kt-fonts__add"
+            aria-label={t('fork.fonts.add')}
+            value=""
+            onChange={(e) => { if (e.target.value) setAdded((list) => [...list, e.target.value]); }}
+          >
+            <option value="">{t('fork.fonts.add')}</option>
+            {addable.map((key) => <option key={key} value={key}>{nameOf(key)}</option>)}
+          </select>
+        )}
+      </div>
     </div>
   );
 }

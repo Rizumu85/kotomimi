@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback, memo } from 'react';
-import { Terminal, Trash2, ArrowUp, ArrowDown, FastForward, Mic, Users, ClipboardCopy, Download } from 'lucide-react';
+import { Terminal, Trash2, ArrowUp, ArrowDown, FastForward, Mic, Users, Download } from 'lucide-react';
 import { downloadFile, formatTimestampForFilename } from '../../utils/conversationExport';
 import PanelBar from '../Settings/shared/PanelBar';
 import type { Tab } from '../Settings/shared/TabBar';
@@ -8,6 +8,7 @@ import { useLogData, useLogActions } from '../../stores/logStore';
 import type { LogEntry, ClientId } from '../../stores/logStore';
 import { useProviderStore } from '../../stores/providerStore';
 import { useTranslation } from 'react-i18next';
+import { useFoldLevel } from '../../lib/view/useFoldLevel';
 
 interface LogsPanelProps {
   toggleLogs: () => void;
@@ -130,12 +131,15 @@ const LOG_TABS: Tab[] = [
 ];
 
 const LogsPanel: React.FC<LogsPanelProps> = ({ toggleLogs }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const logs = useLogData();
   const { clearLogs } = useLogActions();
   const [autoScroll, setAutoScroll] = useState(true);
   const [visibleRange, setVisibleRange] = useState({ start: 0, end: 50 });
   const logsContentRef = useRef<HTMLDivElement>(null);
+  // Fork: words go only when the bar does not fit, the buttons' first, then the tabs': they were cut off part-way.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const fold = useFoldLevel(panelRef, 2, `${i18n?.language}:${autoScroll}`);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
   // One leg running: its tab opens, and follows a switch to the other one. With
   // both, the user's tab stands. The app-scope rows show under either tab, so
@@ -146,7 +150,6 @@ const LogsPanel: React.FC<LogsPanelProps> = ({ toggleLogs }) => {
   useEffect(() => {
     if (onlyLeg) setActiveTab(onlyLeg);
   }, [onlyLeg]);
-  const [copyLabel, setCopyLabel] = useState<string | null>(null);
 
   // Filter logs based on active tab
   const filteredLogs = useMemo(() => {
@@ -250,13 +253,8 @@ const LogsPanel: React.FC<LogsPanelProps> = ({ toggleLogs }) => {
     }
     return lines.join('\n');
   }, [filteredLogs]);
-  const handleCopyLogs = useCallback(() => {
-    navigator.clipboard.writeText(logsText()).then(() => {
-      setCopyLabel(t('logsPanel.logsCopied'));
-      setTimeout(() => setCopyLabel(null), 1500);
-    });
-  }, [logsText, t]);
-  // Fork: the same lines as a file, for a report too long to paste.
+  // Fork: the lines as a file, and only as a file: copied, a long log was more than a message takes, and had to be
+  // pasted into a text file to be sent.
   const handleExportLogs = useCallback(() => {
     downloadFile(logsText(), `kotomimi-logs-${formatTimestampForFilename(Date.now())}.jsonl`, 'application/x-ndjson');
   }, [logsText]);
@@ -317,7 +315,7 @@ const LogsPanel: React.FC<LogsPanelProps> = ({ toggleLogs }) => {
   }, [filteredLogs.length, visibleRange.end]);
 
   return (
-    <div className="logs-panel">
+    <div className={`logs-panel${fold > 0 ? ' is-folded' : ''}${fold > 1 ? ' is-folded-tabs' : ''}`} ref={panelRef}>
       <PanelBar
         tabs={LOG_TABS}
         activeTab={activeTab}
@@ -334,17 +332,6 @@ const LogsPanel: React.FC<LogsPanelProps> = ({ toggleLogs }) => {
               <FastForward size={16} />
               <span>{autoScroll ? t('logsPanel.autoScrollOn') : t('logsPanel.autoScrollOff')}</span>
             </button>
-            {filteredLogs.length > 0 && (
-              <button
-                className="copy-logs-button"
-                onClick={handleCopyLogs}
-                title={copyLabel || t('logsPanel.copyLogs')}
-                aria-label={t('logsPanel.copyLogs')}
-              >
-                <ClipboardCopy size={16} />
-                <span>{copyLabel || t('logsPanel.copyLogs')}</span>
-              </button>
-            )}
             {filteredLogs.length > 0 && (
               <button
                 className="copy-logs-button export-logs-button"

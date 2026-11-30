@@ -91,8 +91,8 @@
     "regionNotSupported": "Service niet beschikbaar in uw regio. Controleer uw netwerkomgeving of probeer een andere provider.",
     "sessionActiveNotice": "Instellingen zijn vergrendeld tijdens een actieve sessie. Beëindig de sessie om instellingen te wijzigen.",
     "glossaryTitle": "Persoonlijke woordenlijst",
-    "glossaryWritten": "Woord",
-    "glossaryHeard": "Verstaan als",
+    "glossaryWritten": "Juiste spelling",
+    "glossaryHeard": "Herkend als",
     "glossaryOptional": "Alleen invullen bij verkeerde herkenning",
     "glossarySearch": "Zoeken",
     "glossaryTooltip": "Voeg namen en vaktermen toe in de taal waarin je ze uitspreekt. Is een woord verkeerd herkend? Vul dan rechts in wat er werd verstaan. Het wordt voortaan automatisch verbeterd. Sommige spraakmodellen gebruiken alleen de rechterkolom. Je kunt ook een verkeerd herkend woord in het gesprek selecteren en daar verbeteren.",
@@ -322,7 +322,9 @@
       "theySpeak": "spreken zij",
       "mirror": "Zij spreken {{their}} → ik lees {{mine}}"
     },
-    "noiseSuppressionFallback": "Momenteel wordt {{mode}} gebruikt. De gekozen ruisonderdrukking is niet beschikbaar."
+    "noiseSuppressionFallback": "Momenteel wordt {{mode}} gebruikt. De gekozen ruisonderdrukking is niet beschikbaar.",
+    "glossaryExampleWritten": "Bijv. Kotomimi",
+    "glossaryExampleHeard": "Bijv. Koto Mimi"
   },
   "simpleSettings": {
     "autoAuthenticated": "Automatisch geauthenticeerd via uw account",
@@ -335,7 +337,7 @@
     "recommendedOption": "{{name}} ({{label}})"
   },
   "audioPanel": {
-    "title": "Audio instellingen",
+    "systemAudioAll": "Systeemgeluid (alle apps)",
     "virtualMicrophone": "Virtuele microfoon",
     "virtualSpeaker": "Virtuele luidspreker",
     "virtualMicrophoneNotice": "Virtuele microfoon kennisgeving",
@@ -363,16 +365,11 @@
     "screenRecordingDeniedText1": "Audio van de ander vereist toestemming voor schermopname om systeemaudio vast te leggen.",
     "screenRecordingDeniedText2": "Ga naar Systeemvoorkeuren > Privacy en beveiliging > Schermopname en schakel Sokuji in.",
     "screenRecordingDeniedText3": "Start de app opnieuw op nadat u de toestemming hebt ingeschakeld.",
-    "turnOnMicrophone": "Microfoon inschakelen",
-    "turnOffMicrophone": "Microfoon uitschakelen",
-    "turnOnMonitor": "Luidsprekermonitor inschakelen",
-    "turnOffMonitor": "Luidsprekermonitor uitschakelen",
     "monitorLockedByMode": "Luidsprekermonitoring is alleen beschikbaar in de modus \"{{mode}}\" — samen met Audio van de ander zou het echo veroorzaken. Schakel de vertaalmodus naar \"{{mode}}\" om het weer in te schakelen.",
     "refreshDevices": "Apparaten vernieuwen",
     "unknownDevice": "Onbekend apparaat",
     "participantSource": "Audiobron van de ander",
     "participantSourceDesc": "Kies welke applicatie vertaald moet worden. 'Systeemaudio' legt alles vast wat je hoort, inclusief games en muziek.",
-    "turnOffParticipant": "Audio van de ander uitschakelen",
     "openSystemSettings": "Systeeminstellingen openen",
     "screenRecordingDeniedText2Named": "Ga naar Systeeminstellingen > Privacy en beveiliging > Schermopname en schakel '{{app}}' in.",
     "audioCaptureDeniedText2Named": "Open Systeeminstellingen > Privacy en beveiliging > Alleen systeemaudio-opname en schakel '{{app}}' in.",
@@ -558,7 +555,6 @@
       "choiceDevice": "Deze computer gebruiken",
       "endpoint": "Adres",
       "endpointPlaceholder": "e.g. 192.168.1.10:8790",
-      "serverNeedsKey": "Toegangssleutel vereist",
       "bySentence": "Zin voor zin vertalen",
       "bySentenceTooltip": "Aan: elke zin wordt meteen vertaald zodra de spreker die afmaakt. De vertaling verschijnt eerder, maar mist de context van de omliggende zinnen. Uit: het hele stuk wordt vertaald zodra de spreker pauzeert. De context is volledig, maar je wacht langer.",
       "speedTesting": "Snelheid wordt getest: een opname van ongeveer 10 seconden wordt op normaal spreektempo door alle stappen geleid. De microfoon wordt niet gebruikt en er wordt geen geluid afgespeeld.",
@@ -585,7 +581,6 @@
       "speedVerdictSlow": "Sommige stappen houden het spreektempo niet bij. Zie de toelichting hierboven.",
       "speedFailed": "De test kon niet worden voltooid: {{reason}}",
       "speedNoClip": "Er is nog geen testopname voor deze taal.",
-      "serverNeedsKeyTooltip": "Schakel dit in als het andere apparaat een toegangssleutel heeft. Bijvoorbeeld als die in Kotomimi is ingesteld bij de opties voor delen.",
       "serverKey": "Toegangssleutel",
       "phoneKey": "Toegangssleutel van {{name}}",
       "phoneKeyNote": "Dit apparaat heeft een toegangssleutel nodig. Je vindt die op het apparaat onder Apparaatverbinding.",
@@ -602,10 +597,8 @@
       "auto": "Automatisch · {{name}}",
       "modelGone": "{{name}} (niet meer op dat apparaat)",
       "deviceDefault": "Het apparaat laten kiezen",
-      "advanced": "Geavanceerd",
       "apiKey": "API-sleutel",
       "asrApiBaseUrl": "API-adres",
-      "asrApiNeedsKey": "Deze API vereist een sleutel",
       "apiService": "Dienst",
       "apiServiceCustom": "Eigen adres",
       "apiServiceArk": "Doubao (Volcengine Ark)",
@@ -643,8 +636,6 @@
       "kotomimiThere": "Verbind met Kotomimi op dat apparaat",
       "kotomimiThereLooking": "Zoeken…",
       "kotomimiThereNone": "Op dat apparaat deelt geen Kotomimi zijn modellen. Open Kotomimi daar, schakel 'Delen met andere apparaten' in en probeer het opnieuw.",
-      "pipelineModel": "Configuratienaam op dat apparaat",
-      "pipelineNote": "Meestal hoef je dit niet te wijzigen. Dit is alleen nodig als dat apparaat LocalAI gebruikt met meerdere combinaties van spraakherkenning en vertaling.",
       "asrApiBaseUrlPlaceholder": "Bijv. https://api.openai.com/v1",
       "asrApiModelPlaceholder": "Bijv. whisper-1, whisper-large-v3",
       "hearApiNote": "Elke dienst met de transcriptie-API van OpenAI werkt, zoals OpenAI, Groq of LocalAI. Deze computer splitst de spraak in zinnen en uploadt elke zin zodra die klaar is. De tekst verschijnt dus pas na afloop van een zin.",
@@ -677,7 +668,7 @@
       "phoneNoMemory": "Het andere apparaat heeft nu niet genoeg geheugen voor dit model. Kies een kleiner model in de kaart of sluit daar andere apps.",
       "phoneModelTooBig": "{{name}} (onvoldoende geheugen op dat apparaat)",
       "phoneModelGone": "{{device}} leent {{name}} momenteel niet uit. Kies een ander model in de kaart.",
-      "apiKeyNeeded": "De API op {{address}} vraagt om een sleutel. Schakel in het bijbehorende paneel 'Deze API vraagt om een sleutel' in en vul de sleutel in.",
+      "apiKeyNeeded": "De API op {{address}} heeft een API-sleutel nodig. Vul die in op de bijbehorende kaart.",
       "apiKeyRefused": "De API op {{address}} accepteert deze sleutel niet. Controleer de API-sleutel in het bijbehorende paneel.",
       "serverNoAsr": "Het andere apparaat heeft geen spraakherkenningsmodel voor {{source}}. Op de deelkaart van dat apparaat kun je er een downloaden, of deze computer laten luisteren.",
       "serverNoDetect": "Op het andere apparaat staat geen spraakherkenningsmodel dat talen automatisch herkent. Dat is nodig voor extra talen onder \"Ik spreek\" en om de taal van de ander automatisch te herkennen. Download daar eerst een model, zoals Qwen3-ASR, of verwijder die talen.",
@@ -788,7 +779,8 @@
       "noteQwen3Tts": "Klinkt het natuurlijkst en begint meteen te spreken. Getest in het Japans, Chinees en Engels: alles correct uitgesproken. Gebruikt ongeveer 3 GB videogeheugen en ondersteunt 10 talen.",
       "noteIrodori": "Spreekt alleen Japans. Getest: alles correct uitgesproken, ongeveer een halve seconde per zin. Gebruikt ongeveer 1.7 GB videogeheugen.",
       "noteQwen3TtsBase": "Leest voor met je eigen stem. Een opname van ongeveer tien seconden is genoeg om je stem te klonen. De eerste keer dat je een stem gebruikt, duurt het een paar seconden tot bijna een halve minuut voordat je iets hoort. Daarna begint het voorlezen meteen. Gebruikt ongeveer 3 GB videogeheugen en ondersteunt 10 talen.",
-      "noteQwen3TtsBaseSmall": "Leest net als 1.7B voor met je eigen stem. Lichter en sneller, en klinkt in tests even goed als jouw stem. Gebruikt ongeveer 2 GB videogeheugen en ondersteunt 10 talen."
+      "noteQwen3TtsBaseSmall": "Leest net als 1.7B voor met je eigen stem. Lichter en sneller, en klinkt in tests even goed als jouw stem. Gebruikt ongeveer 2 GB videogeheugen en ondersteunt 10 talen.",
+      "apiKeyOptional": "Laat leeg als er geen sleutel nodig is"
     }
   },
   "logsPanel": {
@@ -1551,7 +1543,7 @@
       "models": {
         "title": "Modellen",
         "content": "Download hier modellen — één per fase. Probeer er een paar; de eerste keuze is niet de enige goede.",
-        "content_kotomimi": "Bovenaan staan onder ‘Plannen’ drie modelcombinaties die passen bij deze computer. Kies er een en klik op ‘Dit plan gebruiken’. De modellen worden automatisch gedownload en ingeschakeld. Beide kanten kunnen verschillende modellen gebruiken: één op de processor en één op de videokaart. Zo bespaar je videogeheugen. Wil je zelf kiezen? Klik dan op ‘Modelbibliotheek’ in de kaart van een stap. Bij elk model staat of het soepel draait op deze computer."
+        "content_kotomimi": "Bovenaan staan onder ‘Lokale presets’ drie modelcombinaties die passen bij deze computer. Kies er een en klik op ‘Dit plan gebruiken’. De modellen worden automatisch gedownload en ingeschakeld. Beide kanten kunnen verschillende modellen gebruiken: één op de processor en één op de videokaart. Zo bespaar je videogeheugen. Wil je zelf kiezen? Klik dan op ‘Modelbibliotheek’ in de kaart van een stap. Bij elk model staat of het soepel draait op deze computer."
       },
       "start": {
         "title": "Starten",
@@ -1783,7 +1775,7 @@
       "notConnected": "Niet verbonden",
       "turnOnOsc": "Schakel OSC in via het snelmenu van VRChat",
       "muteGate": "Mijn spraak niet herkennen als ik gedempt ben in VRChat",
-      "chatbox": "Boven mijn avatar",
+      "chatbox": "Chatbox",
       "chatboxOff": "Uit",
       "chatboxSource": "Origineel",
       "chatboxTranslation": "Vertaling",
@@ -1952,7 +1944,8 @@
       "gateTestStop": "Test stoppen",
       "gateHint": "Klik op het microfoonpictogram en zeg een paar zinnen. Zet de markering onder het niveau dat de balk bereikt als je praat, maar boven het niveau wanneer alleen je luidsprekers geluid geven.",
       "gateQuiet": "Nog geen geluid van de microfoon.",
-      "echoAction": "Gebruik een hoofdtelefoon om de geluidslus te doorbreken, of verhoog de activeringsdrempel bij Instellingen → Microfoon."
+      "echoAction": "Gebruik een hoofdtelefoon om de geluidslus te doorbreken, of verhoog de activeringsdrempel bij Instellingen → Microfoon.",
+      "gateTesting": "Zeg een paar woorden. Zet de markering onder het niveau dat de balk bereikt als je praat, maar boven het niveau met alleen geluid uit je luidsprekers."
     },
     "lan": {
       "title": "Delen met andere apparaten",
@@ -2065,7 +2058,7 @@
       }
     },
     "plans": {
-      "title": "Profielen",
+      "title": "Lokale presets",
       "light": "Licht",
       "balanced": "Gebalanceerd",
       "accurate": "Nauwkeurig",

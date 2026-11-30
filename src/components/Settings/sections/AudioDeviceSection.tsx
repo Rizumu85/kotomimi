@@ -1,8 +1,9 @@
 import React, { useEffect, useId, useState } from 'react';
-import { Mic, Volume2, RefreshCw } from 'lucide-react';
+import { Mic, Volume2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Tooltip from '../../Tooltip/Tooltip';
 import DeviceList from '../shared/DeviceList';
+import ToggleSwitch from '../shared/ToggleSwitch';
 import WarningModal from '../shared/WarningModal';
 import { useFilteredDevices, WarningType, AudioDevice, isVirtualMic } from '../shared/hooks';
 import { useAudioContext, useNoiseSuppressionMode, useNoiseSuppressionState, useSetNoiseSuppressionMode, useIsMonitorChannelInScope, NoiseSuppressionMode, useEchoCancellationMode, useSetEchoCancellationMode, EchoCancellationMode } from '../../../stores/audioStore';
@@ -183,14 +184,15 @@ const AudioDeviceSection: React.FC<AudioDeviceSectionProps> = ({
               icon="help"
               maxWidth={300}
             />
-            <button
-              className="section-refresh-button"
-              onClick={refreshDevices}
-              disabled={isLoading}
-              title={t('audioPanel.refreshDevices')}
-            >
-              <RefreshCw size={14} className={isLoading ? 'spinning' : ''} />
-            </button>
+            {/* Fork: whether the microphone is on, at the heading's end, as a stage's switch is. */}
+            <ToggleSwitch
+              bare
+              className="section-switch"
+              checked={!isMicMuted}
+              onChange={() => setMicMuted(!isMicMuted)}
+              label={t('simpleConfig.microphone')}
+              disabled={locked}
+            />
           </h3>
 
           {renderReason('mic')}
@@ -198,18 +200,14 @@ const AudioDeviceSection: React.FC<AudioDeviceSectionProps> = ({
           <DeviceList
             devices={filteredInputDevices}
             selectedDevice={selectedInputDevice}
-            isDeviceOn={!isMicMuted}
             onSelect={handleInputDeviceSelect}
-            onToggleOff={() => setMicMuted(!isMicMuted)}
             disabled={locked}
             deviceType="input"
-            filterVirtual={false}
             showVirtualIndicators={true}
             onVirtualDeviceClick={handleInputVirtualDeviceClick}
-            toggleAriaLabel={isMicMuted
-              ? t('audioPanel.turnOnMicrophone', 'Turn on microphone')
-              : t('audioPanel.turnOffMicrophone', 'Turn off microphone')}
             ariaDescribedBy={reasonIdFor('mic')}
+            onRefresh={refreshDevices}
+            refreshing={isLoading}
           />
 
           {/* Noise Suppression Mode */}
@@ -308,14 +306,14 @@ const AudioDeviceSection: React.FC<AudioDeviceSectionProps> = ({
               icon="help"
               maxWidth={300}
             />
-            <button
-              className="section-refresh-button"
-              onClick={refreshDevices}
-              disabled={isLoading || isSystemAudioEnabled}
-              title={t('audioPanel.refreshDevices')}
-            >
-              <RefreshCw size={14} className={isLoading ? 'spinning' : ''} />
-            </button>
+            <ToggleSwitch
+              bare
+              className="section-switch"
+              checked={!isMonitorMuted && monitorInScope}
+              onChange={() => setMonitorMuted(!isMonitorMuted)}
+              label={t('simpleConfig.speaker')}
+              disabled={locked}
+            />
           </h3>
 
           {renderReason('speaker')}
@@ -323,18 +321,14 @@ const AudioDeviceSection: React.FC<AudioDeviceSectionProps> = ({
           <DeviceList
             devices={filteredMonitorDevices}
             selectedDevice={selectedMonitorDevice}
-            isDeviceOn={!isMonitorMuted && monitorInScope}
             onSelect={handleMonitorDeviceSelect}
-            onToggleOff={() => setMonitorMuted(!isMonitorMuted)}
             disabled={locked}
             deviceType="output"
-            filterVirtual={false}
             showVirtualIndicators={true}
             onVirtualDeviceClick={handleOutputVirtualDeviceClick}
-            toggleAriaLabel={isMonitorMuted
-              ? t('audioPanel.turnOnMonitor', 'Turn on speaker monitor')
-              : t('audioPanel.turnOffMonitor', 'Turn off speaker monitor')}
             ariaDescribedBy={reasonIdFor('speaker')}
+            onRefresh={refreshDevices}
+            refreshing={isLoading}
           />
         </div>
       )}

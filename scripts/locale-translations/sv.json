@@ -1,4 +1,8 @@
 {
+  "audioPanel.systemAudioAll": {
+    "en": "System audio (all apps)",
+    "text": "Systemljud (alla appar)"
+  },
   "audioSystem.installCommand": {
     "en": "sudo apt install pulseaudio-utils",
     "text": "sudo apt install pulseaudio-utils"
@@ -86,6 +90,10 @@
   "fork.audio.gateTest": {
     "en": "Test the microphone: the bar shows its level",
     "text": "Testa mikrofonen: stapeln visar ljudnivån"
+  },
+  "fork.audio.gateTesting": {
+    "en": "Speak: set the mark under where the bar reaches, and above where it sits while only your speakers play.",
+    "text": "Säg några ord. Sätt markören under nivån som stapeln når när du pratar, men över nivån när det bara hörs ljud från högtalarna."
   },
   "fork.audio.gateTestStop": {
     "en": "Stop the test",
@@ -740,8 +748,8 @@
     "text": "Byter automatiskt när nedladdningen är klar: {{percent}}%"
   },
   "fork.plans.title": {
-    "en": "Plans",
-    "text": "Alternativ"
+    "en": "Local presets",
+    "text": "Lokala förinställningar"
   },
   "fork.plans.translation": {
     "en": "Translation",
@@ -1496,8 +1504,8 @@
     "text": "Handledspanel"
   },
   "fork.vrchat.chatbox": {
-    "en": "Above my avatar",
-    "text": "Ovanför min avatar"
+    "en": "Chatbox",
+    "text": "Chattruta"
   },
   "fork.vrchat.chatboxHearBoth": {
     "en": "Switch to Both",
@@ -1795,17 +1803,17 @@
     "en": "No other device is chosen yet. In Settings, under \"Another device\", search for it or type its address.",
     "text": "Ingen annan enhet har valts ännu. Sök efter den eller ange dess adress under ”Annan enhet” i inställningarna."
   },
-  "providers.localai.advanced": {
-    "en": "Advanced",
-    "text": "Avancerat"
-  },
   "providers.localai.apiKey": {
     "en": "API key",
     "text": "API-nyckel"
   },
   "providers.localai.apiKeyNeeded": {
-    "en": "The API at {{address}} asks for a key. In its card, turn on \"The API asks for a key\" and enter it.",
-    "text": "API på {{address}} kräver en nyckel. Slå på ”Detta API kräver en nyckel” i motsvarande kort och ange nyckeln."
+    "en": "The API at {{address}} asks for a key. Enter it in its card.",
+    "text": "API:t på {{address}} kräver en nyckel. Ange API-nyckeln i motsvarande kort."
+  },
+  "providers.localai.apiKeyOptional": {
+    "en": "Leave empty if it needs none",
+    "text": "Lämna tomt om ingen nyckel behövs"
   },
   "providers.localai.apiKeyRefused": {
     "en": "The API at {{address}} did not accept the key. Check the API key in its card.",
@@ -1862,10 +1870,6 @@
   "providers.localai.asrApiModelPlaceholder": {
     "en": "e.g. whisper-1, whisper-large-v3",
     "text": "T.ex. whisper-1, whisper-large-v3"
-  },
-  "providers.localai.asrApiNeedsKey": {
-    "en": "The API asks for a key",
-    "text": "Detta API kräver en nyckel"
   },
   "providers.localai.asrFixedNote": {
     "en": "That device is reached as a plain LocalAI, which always hears with its own default recognizer when the translation or the feedback uses a model chosen here. Through the Kotomimi on that device, the recognizer can be chosen here.",
@@ -2435,14 +2439,6 @@
     "en": "{{device}} does not answer. Check that it is sharing, on the same Wi-Fi as this computer.",
     "text": "{{device}} svarar inte. Kontrollera att den delar och är ansluten till samma Wi-Fi som den här datorn."
   },
-  "providers.localai.pipelineModel": {
-    "en": "Setup name on that device",
-    "text": "Konfigurationsnamn på enheten"
-  },
-  "providers.localai.pipelineNote": {
-    "en": "Normally left alone. Change it only when that device is a LocalAI set up with more than one combination of recognition and translation.",
-    "text": "Behöver oftast inte ändras. Ändra bara om enheten kör LocalAI med flera kombinationer av taligenkänning och översättning."
-  },
   "providers.localai.placeDevice": {
     "en": "This computer",
     "text": "Den här datorn"
@@ -2840,8 +2836,8 @@
     "text": "Ordlistan är full"
   },
   "settings.glossaryHeard": {
-    "en": "Misheard as",
-    "text": "Feltolkat som"
+    "en": "Recognized as",
+    "text": "Känns igen som"
   },
   "settings.glossaryOptional": {
     "en": "Only if misheard",
@@ -2860,8 +2856,8 @@
     "text": "Om personlig ordlista"
   },
   "settings.glossaryWritten": {
-    "en": "Word",
-    "text": "Ord"
+    "en": "Correct spelling",
+    "text": "Rätt stavning"
   },
   "settings.maxTokens": {
     "en": "Max tokens",
@@ -2976,8 +2972,8 @@
     "text": "Språk"
   },
   "tour.steps.models.content_kotomimi": {
-    "en": "At the top, Plans pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
-    "text": "Högst upp finns tre färdiga modellpaket anpassade för den här datorn. Välj ett och tryck på ”Använd det här paketet”, så laddas modellerna ner och aktiveras automatiskt. De två sidorna kan använda olika modeller, en på processorn och en på grafikkortet, vilket sparar grafikminne. Vill du välja själv öppnar du ”Modellbibliotek” i kortet för ett steg. Vid varje modell står det om den kan köras smidigt på den här datorn."
+    "en": "At the top, Local presets pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
+    "text": "Högst upp, under ”Lokala förinställningar”, finns tre färdiga modellpaket anpassade för den här datorn. Välj ett och tryck på ”Använd det här paketet”, så laddas modellerna ner och aktiveras automatiskt. De två sidorna kan använda olika modeller, en på processorn och en på grafikkortet, vilket sparar grafikminne. Vill du välja själv öppnar du ”Modellbibliotek” i kortet för ett steg. Vid varje modell står det om den kan köras smidigt på den här datorn."
   },
   "tour.steps.provider-settings.content_kotomimi": {
     "en": "Each stage has a card here: recognition, translation, grammar feedback. In its card you choose where it runs — another device on your network, an API model, or this computer — and, right under that, its model. Under Settings → Provider this computer's models can also be shared with another device.",

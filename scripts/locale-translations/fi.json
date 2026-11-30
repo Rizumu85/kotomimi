@@ -1,4 +1,8 @@
 {
+  "audioPanel.systemAudioAll": {
+    "en": "System audio (all apps)",
+    "text": "Järjestelmän ääni (kaikki sovellukset)"
+  },
   "audioSystem.installCommand": {
     "en": "sudo apt install pulseaudio-utils",
     "text": "sudo apt install pulseaudio-utils"
@@ -78,6 +82,10 @@
   "fork.audio.gateTest": {
     "en": "Test the microphone: the bar shows its level",
     "text": "Testaa mikrofonia: palkki näyttää äänenvoimakkuuden"
+  },
+  "fork.audio.gateTesting": {
+    "en": "Speak: set the mark under where the bar reaches, and above where it sits while only your speakers play.",
+    "text": "Sano muutama sana. Aseta merkki sen tason alle, johon palkki yltää puhuessasi, ja sen tason yläpuolelle, jolla palkki on, kun ääntä kuuluu vain kaiuttimista."
   },
   "fork.audio.gateTestStop": {
     "en": "Stop the test",
@@ -732,8 +740,8 @@
     "text": "Vaihtuu latauksen valmistuttua: {{percent}}%"
   },
   "fork.plans.title": {
-    "en": "Plans",
-    "text": "Vaihtoehdot"
+    "en": "Local presets",
+    "text": "Paikalliset esiasetukset"
   },
   "fork.plans.translation": {
     "en": "Translation",
@@ -1488,8 +1496,8 @@
     "text": "Rannepaneeli"
   },
   "fork.vrchat.chatbox": {
-    "en": "Above my avatar",
-    "text": "Avatarini yläpuolella"
+    "en": "Chatbox",
+    "text": "Chat-ruutu"
   },
   "fork.vrchat.chatboxHearBoth": {
     "en": "Switch to Both",
@@ -1763,17 +1771,17 @@
     "en": "No other device is chosen yet. In Settings, under \"Another device\", search for it or type its address.",
     "text": "Toista laitetta ei ole vielä valittu. Etsi se asetusten kohdasta ”Toinen laite” tai kirjoita sen osoite."
   },
-  "providers.localai.advanced": {
-    "en": "Advanced",
-    "text": "Lisäasetukset"
-  },
   "providers.localai.apiKey": {
     "en": "API key",
     "text": "API-avain"
   },
   "providers.localai.apiKeyNeeded": {
-    "en": "The API at {{address}} asks for a key. In its card, turn on \"The API asks for a key\" and enter it.",
-    "text": "API osoitteessa {{address}} vaatii avaimen. Ota sen kortista käyttöön ”API vaatii avaimen” ja syötä avain."
+    "en": "The API at {{address}} asks for a key. Enter it in its card.",
+    "text": "API ({{address}}) vaatii avaimen. Syötä API-avain kyseiseen korttiin."
+  },
+  "providers.localai.apiKeyOptional": {
+    "en": "Leave empty if it needs none",
+    "text": "Jätä tyhjäksi, jos avainta ei tarvita"
   },
   "providers.localai.apiKeyRefused": {
     "en": "The API at {{address}} did not accept the key. Check the API key in its card.",
@@ -1830,10 +1838,6 @@
   "providers.localai.asrApiModelPlaceholder": {
     "en": "e.g. whisper-1, whisper-large-v3",
     "text": "esim. whisper-1, whisper-large-v3"
-  },
-  "providers.localai.asrApiNeedsKey": {
-    "en": "The API asks for a key",
-    "text": "API vaatii avaimen"
   },
   "providers.localai.asrFixedNote": {
     "en": "That device is reached as a plain LocalAI, which always hears with its own default recognizer when the translation or the feedback uses a model chosen here. Through the Kotomimi on that device, the recognizer can be chosen here.",
@@ -2403,14 +2407,6 @@
     "en": "{{device}} does not answer. Check that it is sharing, on the same Wi-Fi as this computer.",
     "text": "{{device}} ei vastaa. Tarkista, että jakaminen on käytössä ja että laite on samassa Wi-Fi-verkossa tämän tietokoneen kanssa."
   },
-  "providers.localai.pipelineModel": {
-    "en": "Setup name on that device",
-    "text": "Kokoonpanon nimi toisessa laitteessa"
-  },
-  "providers.localai.pipelineNote": {
-    "en": "Normally left alone. Change it only when that device is a LocalAI set up with more than one combination of recognition and translation.",
-    "text": "Tätä ei yleensä tarvitse muuttaa. Muuta vain, jos toisessa laitteessa on LocalAI ja siihen on määritetty useita tunnistuksen ja käännöksen yhdistelmiä."
-  },
   "providers.localai.placeDevice": {
     "en": "This computer",
     "text": "Tämä tietokone"
@@ -2808,8 +2804,8 @@
     "text": "Sanasto on täynnä"
   },
   "settings.glossaryHeard": {
-    "en": "Misheard as",
-    "text": "Kuultu väärin"
+    "en": "Recognized as",
+    "text": "Tunnistettu muodossa"
   },
   "settings.glossaryOptional": {
     "en": "Only if misheard",
@@ -2828,8 +2824,8 @@
     "text": "Tietoja omasta sanastosta"
   },
   "settings.glossaryWritten": {
-    "en": "Word",
-    "text": "Sana"
+    "en": "Correct spelling",
+    "text": "Oikea kirjoitusasu"
   },
   "settings.noiseSuppressionTooltip.off": {
     "en": "Off — no noise suppression: the microphone as it is. Best in a quiet room.",
@@ -2912,8 +2908,8 @@
     "text": "Kielet"
   },
   "tour.steps.models.content_kotomimi": {
-    "en": "At the top, Plans pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
-    "text": "Ylhäällä kohdassa ”Kokoonpanot” on tälle tietokoneelle kolme eritasoista malliyhdistelmää. Valitse yksi ja paina ”Käytä tätä kokoonpanoa”, niin sovellus lataa mallit ja ottaa ne käyttöön automaattisesti. Kumpikin puoli voi käyttää eri mallia: toinen suorittimella ja toinen näytönohjaimella. Näin näytönohjaimen muistia säästyy. Jos haluat valita mallit itse, avaa vaiheen kortista ”Mallikirjasto”. Kunkin mallin kohdalla kerrotaan, toimiiko se sujuvasti tällä tietokoneella."
+    "en": "At the top, Local presets pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
+    "text": "Ylhäällä kohdassa ”Paikalliset esiasetukset” on tälle tietokoneelle kolme eritasoista malliyhdistelmää. Valitse yksi ja paina ”Käytä tätä kokoonpanoa”, niin sovellus lataa mallit ja ottaa ne käyttöön automaattisesti. Kumpikin puoli voi käyttää eri mallia: toinen suorittimella ja toinen näytönohjaimella. Näin näytönohjaimen muistia säästyy. Jos haluat valita mallit itse, avaa vaiheen kortista ”Mallikirjasto”. Kunkin mallin kohdalla kerrotaan, toimiiko se sujuvasti tällä tietokoneella."
   },
   "tour.steps.provider-settings.content_kotomimi": {
     "en": "Each stage has a card here: recognition, translation, grammar feedback. In its card you choose where it runs — another device on your network, an API model, or this computer — and, right under that, its model. Under Settings → Provider this computer's models can also be shared with another device.",

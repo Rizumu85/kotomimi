@@ -19,9 +19,9 @@
     color: vars.$text-secondary;
   }
 
-  // In a card: the card's heading, and searching again an icon at its end.
+  // In a card: the card's heading, and searching again an icon at its end; under it, the card's own gap.
   .kt-find__head--card {
-    margin-bottom: 0;
+    margin-bottom: vars.$space-3;
   }
 
   .kt-find__again {

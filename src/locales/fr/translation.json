@@ -91,8 +91,8 @@
     "regionNotSupported": "Le service n'est pas disponible dans votre région. Veuillez vérifier votre environnement réseau ou essayer un autre fournisseur.",
     "sessionActiveNotice": "Les paramètres sont verrouillés pendant que la session est active. Veuillez terminer la session pour modifier les paramètres.",
     "glossaryTitle": "Dictionnaire personnel",
-    "glossaryWritten": "Mot",
-    "glossaryHeard": "Compris à tort comme",
+    "glossaryWritten": "Orthographe correcte",
+    "glossaryHeard": "Reconnu comme",
     "glossaryOptional": "Seulement en cas d’erreur",
     "glossarySearch": "Rechercher",
     "glossaryTooltip": "Ajoutez les noms et les termes particuliers dans la langue parlée. Si un mot a été mal reconnu, indiquez à droite ce qui a été compris : il sera corrigé automatiquement par la suite. Certains modèles de reconnaissance ne tiennent compte que de la colonne de droite. Vous pouvez aussi sélectionner un mot mal reconnu dans la conversation pour le corriger directement.",
@@ -322,7 +322,9 @@
       "theySpeak": "ils parlent",
       "mirror": "Ils parlent {{their}} → je lis {{mine}}"
     },
-    "noiseSuppressionFallback": "{{mode}} est utilisé actuellement. La suppression du bruit choisie n’est pas disponible."
+    "noiseSuppressionFallback": "{{mode}} est utilisé actuellement. La suppression du bruit choisie n’est pas disponible.",
+    "glossaryExampleWritten": "Ex. : Kotomimi",
+    "glossaryExampleHeard": "Ex. : Koto Mimi"
   },
   "simpleSettings": {
     "autoAuthenticated": "Authentifié automatiquement via votre compte",
@@ -335,7 +337,7 @@
     "recommendedOption": "{{name}} ({{label}})"
   },
   "audioPanel": {
-    "title": "Paramètres audio",
+    "systemAudioAll": "Son du système (toutes les applis)",
     "virtualMicrophone": "Microphone virtuel",
     "virtualSpeaker": "Haut-parleur virtuel",
     "virtualMicrophoneNotice": "Avis sur le microphone virtuel",
@@ -363,16 +365,11 @@
     "screenRecordingDeniedText1": "L'Audio de l'autre nécessite l'autorisation d'enregistrement de l'écran pour capturer l'audio du système.",
     "screenRecordingDeniedText2": "Veuillez aller dans Préférences Système > Confidentialité et sécurité > Enregistrement de l'écran et activer Sokuji.",
     "screenRecordingDeniedText3": "Après avoir accordé l'autorisation, veuillez redémarrer l'application.",
-    "turnOnMicrophone": "Activer le microphone",
-    "turnOffMicrophone": "Désactiver le microphone",
-    "turnOnMonitor": "Activer la surveillance du haut-parleur",
-    "turnOffMonitor": "Désactiver la surveillance du haut-parleur",
     "monitorLockedByMode": "La surveillance par haut-parleur n'est disponible qu'en mode « {{mode}} » : elle ne peut pas fonctionner en même temps que l'Audio de l'autre sans provoquer d'écho. Passez le mode de traduction sur « {{mode}} » pour la réactiver.",
     "refreshDevices": "Actualiser les périphériques",
     "unknownDevice": "Périphérique inconnu",
     "participantSource": "Source audio de l'autre",
     "participantSourceDesc": "Choisissez l'application à traduire. « Audio système » capture tout ce que vous entendez, y compris les jeux et la musique.",
-    "turnOffParticipant": "Désactiver l'audio de l'autre",
     "openSystemSettings": "Ouvrir les Réglages Système",
     "screenRecordingDeniedText2Named": "Veuillez aller dans Réglages Système > Confidentialité et sécurité > Enregistrement de l'écran et activer « {{app}} ».",
     "audioCaptureDeniedText2Named": "Ouvrez Réglages Système > Confidentialité et sécurité > Enregistrement audio du système uniquement et activez « {{app}} ».",
@@ -558,7 +555,6 @@
       "choiceDevice": "Utiliser cet ordinateur",
       "endpoint": "Adresse",
       "endpointPlaceholder": "e.g. 192.168.1.10:8790",
-      "serverNeedsKey": "Une clé d’accès est requise",
       "bySentence": "Traduire phrase par phrase",
       "bySentenceTooltip": "Activé : chaque phrase est traduite dès qu’elle est terminée. La traduction apparaît plus tôt, mais sans le contexte des autres phrases. Désactivé : le passage entier est traduit après une pause, avec tout son contexte, mais l’attente est plus longue.",
       "speedTesting": "Test de vitesse en cours : un enregistrement d’environ 10 secondes est envoyé à chaque étape au rythme normal de la parole. Le microphone n’est pas utilisé et aucun son n’est diffusé.",
@@ -585,7 +581,6 @@
       "speedVerdictSlow": "Certaines étapes ne suivent pas le rythme de la parole. Consultez les remarques ci-dessus.",
       "speedFailed": "Impossible de terminer le test : {{reason}}",
       "speedNoClip": "Aucun enregistrement de test n’est encore disponible pour cette langue.",
-      "serverNeedsKeyTooltip": "Activez cette option si l’autre appareil a une clé d’accès, par exemple si une clé a été définie dans les options de partage de Kotomimi sur cet appareil.",
       "serverKey": "Clé d’accès",
       "phoneKey": "Clé d’accès de {{name}}",
       "phoneKeyNote": "Cet appareil demande une clé d’accès. Elle s’affiche sur l’appareil, sous « 设备连接 ».",
@@ -602,10 +597,8 @@
       "auto": "Automatique · {{name}}",
       "modelGone": "{{name}} (n’est plus sur cet appareil)",
       "deviceDefault": "Laisser l’appareil choisir",
-      "advanced": "Avancé",
       "apiKey": "Clé API",
       "asrApiBaseUrl": "Adresse de l’API",
-      "asrApiNeedsKey": "Cette API demande une clé",
       "apiService": "Service",
       "apiServiceCustom": "Adresse personnalisée",
       "apiServiceArk": "Doubao (Volcengine Ark)",
@@ -643,8 +636,6 @@
       "kotomimiThere": "Se connecter au Kotomimi de cet appareil",
       "kotomimiThereLooking": "Recherche en cours…",
       "kotomimiThereNone": "Aucun Kotomimi ne partage ses modèles sur cet appareil. Ouvrez-y Kotomimi, activez « Partager avec d'autres appareils », puis réessayez.",
-      "pipelineModel": "Nom de la configuration sur cet appareil",
-      "pipelineNote": "Vous n'avez généralement rien à modifier. Changez ce réglage uniquement si cet appareil utilise LocalAI avec plusieurs combinaisons de reconnaissance et de traduction.",
       "asrApiBaseUrlPlaceholder": "Ex. : https://api.openai.com/v1",
       "asrApiModelPlaceholder": "Ex. : whisper-1, whisper-large-v3",
       "hearApiNote": "Tout service compatible avec l'API de transcription d'OpenAI convient (OpenAI, Groq, LocalAI…). Cet ordinateur découpe les phrases et les envoie une fois terminées. Le texte n'apparaît donc qu'à la fin de chaque phrase.",
@@ -677,7 +668,7 @@
       "phoneNoMemory": "L’autre appareil n’a pas assez de mémoire pour ce modèle actuellement. Choisissez un modèle plus petit dans sa carte ou fermez d’autres applications dessus.",
       "phoneModelTooBig": "{{name}} (mémoire insuffisante sur cet appareil)",
       "phoneModelGone": "{{device}} ne prête pas {{name}} actuellement. Choisissez un autre modèle dans sa carte.",
-      "apiKeyNeeded": "L'API à l'adresse {{address}} demande une clé. Dans son panneau, activez « Cette API demande une clé » et saisissez-la.",
+      "apiKeyNeeded": "L’API ({{address}}) nécessite une clé. Saisissez la clé API dans la carte correspondante.",
       "apiKeyRefused": "L'API à l'adresse {{address}} a refusé la clé. Vérifiez la clé API dans son panneau.",
       "serverNoAsr": "L’autre appareil n’a pas de modèle de reconnaissance vocale pour {{source}}. Sa carte de partage en propose un à télécharger, ou vous pouvez laisser cet ordinateur écouter.",
       "serverNoDetect": "L’autre appareil n’a aucun modèle de reconnaissance vocale capable de distinguer les langues. Il en faut un pour ajouter d’autres langues dans « Je parle » ou détecter automatiquement la langue de l’autre personne. Téléchargez-en un sur cet appareil, comme Qwen3-ASR, ou retirez ces langues.",
@@ -788,7 +779,8 @@
       "noteQwen3Tts": "Le plus naturel, avec une voix qui démarre immédiatement. Aucun mot mal lu lors des essais en japonais, chinois et anglais. Environ 3 GB de mémoire vidéo, 10 langues prises en charge.",
       "noteIrodori": "Uniquement en japonais. Aucun mot mal lu lors des essais, environ une demi-seconde par phrase. Environ 1.7 GB de mémoire vidéo.",
       "noteQwen3TtsBase": "Lit à voix haute avec votre propre voix. Un enregistrement d’environ dix secondes suffit pour la cloner. À la première utilisation de chaque voix, comptez quelques secondes à un peu moins de trente secondes d’attente. Ensuite, la lecture démarre aussitôt. Utilise environ 3 Go de mémoire vidéo et prend en charge 10 langues.",
-      "noteQwen3TtsBaseSmall": "Lit le texte à voix haute avec votre propre voix, comme le 1.7B. Plus léger et plus rapide, il reproduit votre voix avec la même fidélité lors des tests. Environ 2 Go de mémoire vidéo. Compatible avec 10 langues."
+      "noteQwen3TtsBaseSmall": "Lit le texte à voix haute avec votre propre voix, comme le 1.7B. Plus léger et plus rapide, il reproduit votre voix avec la même fidélité lors des tests. Environ 2 Go de mémoire vidéo. Compatible avec 10 langues.",
+      "apiKeyOptional": "Laissez vide si aucune clé n’est requise"
     }
   },
   "logsPanel": {
@@ -1551,7 +1543,7 @@
       "models": {
         "title": "Modèles",
         "content": "Téléchargez des modèles ici — un par étape. Essayez-en plusieurs ; le premier choix n'est pas forcément le seul bon.",
-        "content_kotomimi": "Tout en haut, les « Configurations » proposent trois combinaisons de modèles adaptées à cet ordinateur. Choisissez-en une et cliquez sur « Utiliser cette configuration » : les modèles sont téléchargés et activés automatiquement. Les deux côtés peuvent utiliser des modèles différents, l’un sur le processeur et l’autre sur la carte graphique, pour économiser la mémoire vidéo. Pour choisir vous-même, ouvrez la « Bibliothèque de modèles » dans la fiche d’une étape : chaque modèle indique si cet ordinateur peut le faire fonctionner de manière fluide."
+        "content_kotomimi": "Tout en haut, les « Préréglages locaux » proposent trois combinaisons de modèles adaptées à cet ordinateur. Choisissez-en une et cliquez sur « Utiliser cette configuration » : les modèles sont téléchargés et activés automatiquement. Les deux côtés peuvent utiliser des modèles différents, l’un sur le processeur et l’autre sur la carte graphique, pour économiser la mémoire vidéo. Pour choisir vous-même, ouvrez la « Bibliothèque de modèles » dans la fiche d’une étape : chaque modèle indique si cet ordinateur peut le faire fonctionner de manière fluide."
       },
       "start": {
         "title": "Démarrer",
@@ -1783,7 +1775,7 @@
       "notConnected": "Non connecté",
       "turnOnOsc": "Activez OSC dans le menu rapide de VRChat",
       "muteGate": "Ne pas reconnaître ma voix quand mon micro est coupé dans VRChat",
-      "chatbox": "Au-dessus de mon avatar",
+      "chatbox": "Boîte de chat",
       "chatboxOff": "Désactivé",
       "chatboxSource": "Original",
       "chatboxTranslation": "Traduction",
@@ -1952,7 +1944,8 @@
       "gateTestStop": "Arrêter le test",
       "gateHint": "Cliquez sur l’icône du micro et dites quelques phrases. Placez le repère sous le niveau atteint quand vous parlez, mais au-dessus du niveau atteint quand seuls les haut-parleurs émettent du son.",
       "gateQuiet": "Aucun son du micro pour le moment.",
-      "echoAction": "Utilisez un casque pour couper la boucle, ou augmentez le seuil d’activation du micro dans Paramètres → Microphone."
+      "echoAction": "Utilisez un casque pour couper la boucle, ou augmentez le seuil d’activation du micro dans Paramètres → Microphone.",
+      "gateTesting": "Dites quelques mots. Placez le repère sous le niveau atteint par la barre quand vous parlez, mais au-dessus du niveau atteint quand seuls les haut-parleurs émettent du son."
     },
     "lan": {
       "title": "Partager avec d’autres appareils",
@@ -2020,7 +2013,7 @@
       "muted": "Micro coupé dans VRChat",
       "title": "Casque VR",
       "help": "Dans SteamVR, les paroles de l’autre personne s’affichent sous votre ligne de regard. Le panneau au poignet est une petite fenêtre sur le bureau : ajoutez-la comme fenêtre dans XSOverlay pour l’avoir au poignet et changer de langue, mettre en pause, activer ou désactiver l’affichage au-dessus de la tête, ou essayer un autre modèle.",
-      "chatbox": "Affichage au-dessus de la tête",
+      "chatbox": "Chatbox",
       "panelTitle": "Panneau au poignet Kotomimi",
       "strip": "Sous-titres",
       "wrist": "Panneau au poignet",
@@ -2065,7 +2058,7 @@
       }
     },
     "plans": {
-      "title": "Configurations",
+      "title": "Préréglages locaux",
       "light": "Légère",
       "balanced": "Équilibrée",
       "accurate": "Précise",

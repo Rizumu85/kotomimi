@@ -11,6 +11,8 @@ interface ToggleSwitchProps {
   tooltipMaxWidth?: number;
   description?: string;
   className?: string;
+  /** Fork: the switch alone, its label kept for a screen reader: where what it switches is named beside it already. */
+  bare?: boolean;
 }
 
 const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
@@ -21,7 +23,8 @@ const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
   tooltip,
   tooltipMaxWidth = 300,
   description,
-  className = ''
+  className = '',
+  bare = false,
 }) => {
   const descriptionId = useId();
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -32,7 +35,7 @@ const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
   };
 
   return (
-    <div className={`toggle-switch-component ${description ? 'has-description' : ''} ${className}`}>
+    <div className={`toggle-switch-component ${description ? 'has-description' : ''} ${bare ? 'is-bare' : ''} ${className}`}>
       <div
         className={`toggle-switch-label ${disabled ? 'disabled' : ''}`}
         onClick={disabled ? undefined : onChange}

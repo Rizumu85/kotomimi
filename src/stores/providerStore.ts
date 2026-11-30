@@ -114,6 +114,8 @@ function legacyStorageKey(p: AnyProvider, key: string): string {
 const checkSeq = new Map<string, number>();
 /** The last answer per network provider, with the inputs it answered. */
 const lastAnswer = new Map<string, { inputs: string; readiness: Readiness }>();
+/** Fork: why each provider's check last threw, as recorded in the log: the same failure is not recorded again. */
+const failingAs = new Map<string, string>();
 /** The definition each entry was loaded from: what a language context change derives its pair with. */
 const loadedProviders = new Map<string, AnyProvider>();
 
@@ -362,14 +364,22 @@ export const useProviderStore = create<ProviderStore>()((set, get) => {
           ? { state: 'ready', models: result.models?.length ? result.models : NO_MODELS }
           : { state: 'not-ready', reason: result.reason, ...(result.code ? { code: result.code } : {}), ...(result.params ? { params: result.params } : {}), ...(result.models?.length ? { models: result.models } : {}) };
         if (p.kind !== 'local' && result.ok) lastAnswer.set(p.id, { inputs: key, readiness: answer });
+        // It answered: a failure after this is a new one, and is recorded again.
+        failingAs.delete(p.id);
       } catch (error) {
         if (signal?.aborted) return cancelled();
         threw = true;
-        // A check that threw did not find out; show it, never keep it.
-        reportError('ProviderStore', `The readiness check for ${p.id} failed: ${describeCause(error)}`, {
-          cause: error,
-          dedupeKey: `readiness:${p.id}`,
-        });
+        // A check that threw did not find out; show it, never keep it. Fork: recorded when it starts failing, or fails
+        // otherwise, not at every check: the app asks again every few seconds, and a device left off wrote the same
+        // line into the log every 15 s.
+        const why = describeCause(error);
+        if (failingAs.get(p.id) !== why) {
+          failingAs.set(p.id, why);
+          reportError('ProviderStore', `The readiness check for ${p.id} failed: ${why}`, {
+            cause: error,
+            dedupeKey: `readiness:${p.id}`,
+          });
+        }
         // Fork: one that says what went wrong in a code of its own (`CheckError`) is worded by it, as a refusal is.
         answer = { state: 'not-ready', reason: describeCause(error), ...(checkErrorWords(error) ?? {}), unsure: true };
       }

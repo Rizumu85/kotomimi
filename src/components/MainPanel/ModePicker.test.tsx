@@ -37,18 +37,12 @@ describe('ModePicker', () => {
     expect(onSegmentClick).not.toHaveBeenCalled();
   });
 
-  it('renders one side icon per segment, Me and Other in their both form', () => {
+  it('draws the microphone, the other people, and the two together: three shapes, one each', () => {
     render(<ModePicker mode="both" locked={false} missingDeviceForMode={null} onSegmentClick={() => {}} />);
-    const iconIn = (name: RegExp) => screen.getByRole('button', { name }).querySelector('svg')!;
-    expect(iconIn(/Me|我/).getAttribute('data-icon')).toBe('side-me');
-    expect(iconIn(/Other|对方/).getAttribute('data-icon')).toBe('side-other');
-    expect(iconIn(/Both|双向/).getAttribute('data-icon')).toBe('side-both');
-    for (const name of [/Me|我/, /Other|对方/]) {
-      for (const p of Array.from(iconIn(name).querySelectorAll('path'))) {
-        expect(p).toHaveAttribute('fill', 'currentColor');
-      }
-      expect(iconIn(name).getAttribute('width')).toBe('14');
-    }
+    const icons = (name: RegExp) => Array.from(screen.getByRole('button', { name }).querySelectorAll('svg')).map((svg) => svg.getAttribute('class'));
+    expect(icons(/Me|我/)).toEqual([expect.stringContaining('lucide-mic')]);
+    expect(icons(/Other|对方/)).toEqual([expect.stringContaining('lucide-users')]);
+    expect(screen.getByRole('button', { name: /Both|双向/ }).querySelector('svg')?.getAttribute('data-icon')).toBe('mic-and-person');
   });
 
   it('adds a warn class on the segment indicated by missingDeviceForMode', () => {

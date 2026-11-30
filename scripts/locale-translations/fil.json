@@ -7,6 +7,10 @@
     "en": "Original Audio Volume",
     "text": "Lakas ng orihinal na boses"
   },
+  "audioPanel.systemAudioAll": {
+    "en": "System audio (all apps)",
+    "text": "Tunog ng system (lahat ng app)"
+  },
   "audioSystem.installCommand": {
     "en": "sudo apt install pulseaudio-utils",
     "text": "sudo apt install pulseaudio-utils"
@@ -134,6 +138,10 @@
   "fork.audio.gateTest": {
     "en": "Test the microphone: the bar shows its level",
     "text": "Subukan ang mikropono: ipinapakita ng bar ang kasalukuyang lakas ng tunog"
+  },
+  "fork.audio.gateTesting": {
+    "en": "Speak: set the mark under where the bar reaches, and above where it sits while only your speakers play.",
+    "text": "Magsalita nang kaunti. Ilagay ang marka sa ibaba ng inaabot ng bar kapag nagsasalita ka, at sa itaas ng antas nito kapag speaker lang ang tumutunog."
   },
   "fork.audio.gateTestStop": {
     "en": "Stop the test",
@@ -788,8 +796,8 @@
     "text": "Kusang lilipat pagkaraang ma-download: {{percent}}%"
   },
   "fork.plans.title": {
-    "en": "Plans",
-    "text": "Mga opsyon"
+    "en": "Local presets",
+    "text": "Mga lokal na preset"
   },
   "fork.plans.translation": {
     "en": "Translation",
@@ -1544,8 +1552,8 @@
     "text": "Panel sa pulso"
   },
   "fork.vrchat.chatbox": {
-    "en": "Above my avatar",
-    "text": "Sa itaas ng ulo ng avatar ko"
+    "en": "Chatbox",
+    "text": "Kahon ng chat"
   },
   "fork.vrchat.chatboxHearBoth": {
     "en": "Switch to Both",
@@ -1887,17 +1895,17 @@
     "en": "No other device is chosen yet. In Settings, under \"Another device\", search for it or type its address.",
     "text": "Wala pang napiling ibang device. Sa Mga Setting, hanapin ito sa \"Ibang device\" o ilagay ang address nito."
   },
-  "providers.localai.advanced": {
-    "en": "Advanced",
-    "text": "Mga advanced na setting"
-  },
   "providers.localai.apiKey": {
     "en": "API key",
     "text": "Susi ng API"
   },
   "providers.localai.apiKeyNeeded": {
-    "en": "The API at {{address}} asks for a key. In its card, turn on \"The API asks for a key\" and enter it.",
-    "text": "Kailangan ng API ({{address}}) ng key. Sa card nito, i-on ang \"Kailangan ng key ng API na ito\" at ilagay ang key."
+    "en": "The API at {{address}} asks for a key. Enter it in its card.",
+    "text": "Kailangan ng API key para sa API sa {{address}}. Ilagay ito sa kaukulang card."
+  },
+  "providers.localai.apiKeyOptional": {
+    "en": "Leave empty if it needs none",
+    "text": "Iwang blangko kung hindi kailangan"
   },
   "providers.localai.apiKeyRefused": {
     "en": "The API at {{address}} did not accept the key. Check the API key in its card.",
@@ -1954,10 +1962,6 @@
   "providers.localai.asrApiModelPlaceholder": {
     "en": "e.g. whisper-1, whisper-large-v3",
     "text": "Hal. whisper-1, whisper-large-v3"
-  },
-  "providers.localai.asrApiNeedsKey": {
-    "en": "The API asks for a key",
-    "text": "Kailangan ng susi ang API na ito"
   },
   "providers.localai.asrFixedNote": {
     "en": "That device is reached as a plain LocalAI, which always hears with its own default recognizer when the translation or the feedback uses a model chosen here. Through the Kotomimi on that device, the recognizer can be chosen here.",
@@ -2527,14 +2531,6 @@
     "en": "{{device}} does not answer. Check that it is sharing, on the same Wi-Fi as this computer.",
     "text": "Hindi sumasagot ang {{device}}. Tiyaking naka-share ito at nasa parehong Wi-Fi ng computer na ito."
   },
-  "providers.localai.pipelineModel": {
-    "en": "Setup name on that device",
-    "text": "Pangalan ng pagsasaayos sa device na iyon"
-  },
-  "providers.localai.pipelineNote": {
-    "en": "Normally left alone. Change it only when that device is a LocalAI set up with more than one combination of recognition and translation.",
-    "text": "Karaniwang hindi ito kailangang baguhin. Baguhin lang kung LocalAI ang nasa device na iyon at may higit sa isang kombinasyon ng pagkilala ng pananalita at pagsasalin."
-  },
   "providers.localai.placeDevice": {
     "en": "This computer",
     "text": "Computer na ito"
@@ -2956,8 +2952,8 @@
     "text": "Puno na ang diksyunaryo"
   },
   "settings.glossaryHeard": {
-    "en": "Misheard as",
-    "text": "Maling dinig"
+    "en": "Recognized as",
+    "text": "Nakilala bilang"
   },
   "settings.glossaryOptional": {
     "en": "Only if misheard",
@@ -2976,8 +2972,8 @@
     "text": "Tungkol sa personal na diksyunaryo"
   },
   "settings.glossaryWritten": {
-    "en": "Word",
-    "text": "Salita"
+    "en": "Correct spelling",
+    "text": "Tamang baybay"
   },
   "settings.noiseSuppressionTooltip.off": {
     "en": "Off — no noise suppression: the microphone as it is. Best in a quiet room.",
@@ -3144,8 +3140,8 @@
     "text": "Mga wika"
   },
   "tour.steps.models.content_kotomimi": {
-    "en": "At the top, Plans pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
-    "text": "Sa itaas, may tatlong antas ng plano na may mga modelong bagay sa computer na ito. Pumili at pindutin ang \"Gamitin ang planong ito\" para awtomatikong i-download at gamitin ang mga modelo. Puwedeng magkaiba ang modelo sa magkabilang panig: isa sa processor at isa sa graphics card para makatipid sa memory ng graphics card. Para ikaw ang pumili, buksan ang \"Mga modelo\" sa card ng bawat yugto. Nakalagay sa bawat modelo kung kaya itong patakbuhin nang maayos ng computer na ito."
+    "en": "At the top, Local presets pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
+    "text": "Sa itaas, sa \"Mga lokal na preset\", may tatlong antas ng plano na may mga modelong bagay sa computer na ito. Pumili at pindutin ang \"Gamitin ang planong ito\" para awtomatikong i-download at gamitin ang mga modelo. Puwedeng magkaiba ang modelo sa magkabilang panig: isa sa processor at isa sa graphics card para makatipid sa memory ng graphics card. Para ikaw ang pumili, buksan ang \"Mga modelo\" sa card ng bawat yugto. Nakalagay sa bawat modelo kung kaya itong patakbuhin nang maayos ng computer na ito."
   },
   "tour.steps.provider-settings.content_kotomimi": {
     "en": "Each stage has a card here: recognition, translation, grammar feedback. In its card you choose where it runs — another device on your network, an API model, or this computer — and, right under that, its model. Under Settings → Provider this computer's models can also be shared with another device.",

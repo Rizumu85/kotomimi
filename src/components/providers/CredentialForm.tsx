@@ -66,7 +66,8 @@ export function CredentialForm({ fields, values, readiness, onChange, onCheck, d
           </div>
         ))
       )}
-      {readiness.state === 'not-ready' && (
+      {/* Fork: a provider's own view says why it is not ready on its own status line, beside its check. */}
+      {readiness.state === 'not-ready' && !assist && (
         <div className="validation-message error">{noticeText(t, { code: readiness.code, params: readiness.params, message: readiness.reason })}</div>
       )}
     </>

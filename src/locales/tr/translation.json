@@ -91,8 +91,8 @@
     "regionNotSupported": "Hizmet bölgenizde kullanılamıyor. Ağ ortamınızı kontrol edin veya başka bir sağlayıcı deneyin.",
     "sessionActiveNotice": "Oturum aktifken ayarlar kilitlenir. Ayarları değiştirmek için lütfen oturumu sonlandırın.",
     "glossaryTitle": "Kişisel sözlük",
-    "glossaryWritten": "Kelime",
-    "glossaryHeard": "Yanlış algılanan biçim",
+    "glossaryWritten": "Doğru yazım",
+    "glossaryHeard": "Algılanan metin",
     "glossaryOptional": "Yalnızca yanlış algılandıysa",
     "glossarySearch": "Ara",
     "glossaryTooltip": "İsimleri ve özel terimleri, konuşulduğu dilde yazın. Yanlış algılananları sağ sütuna algılandığı biçimiyle ekleyin; bundan sonra otomatik düzeltilir. Bazı konuşma tanıma modelleri yalnızca sağ sütunu kullanır. Sohbette yanlış algılanan bir kelimeyi seçip doğrudan da düzeltebilirsiniz.",
@@ -322,7 +322,9 @@
       "theySpeak": "onlar konuşuyor",
       "mirror": "Onlar {{their}} konuşuyor → ben {{mine}} okuyorum"
     },
-    "noiseSuppressionFallback": "Şu anda {{mode}} kullanılıyor. Seçilen gürültü azaltma kullanılamıyor."
+    "noiseSuppressionFallback": "Şu anda {{mode}} kullanılıyor. Seçilen gürültü azaltma kullanılamıyor.",
+    "glossaryExampleWritten": "Örn. Kotomimi",
+    "glossaryExampleHeard": "Örn. Koto Mimi"
   },
   "simpleSettings": {
     "autoAuthenticated": "Hesabınız üzerinden otomatik olarak doğrulandı",
@@ -335,7 +337,7 @@
     "recommendedOption": "{{name}} ({{label}})"
   },
   "audioPanel": {
-    "title": "Ses Ayarları",
+    "systemAudioAll": "Sistem sesi (tüm uygulamalar)",
     "virtualMicrophone": "Sanal mikrofon",
     "virtualSpeaker": "Sanal hoparlör",
     "virtualMicrophoneNotice": "Sanal Mikrofon Uyarısı",
@@ -363,16 +365,11 @@
     "screenRecordingDeniedText1": "Karşı tarafın sesi, sistem sesini yakalamak için Ekran Kaydı izni gerektirir.",
     "screenRecordingDeniedText2": "Lütfen Sistem Tercihleri > Gizlilik ve Güvenlik > Ekran Kaydı bölümüne gidip Sokuji'yi etkinleştirin.",
     "screenRecordingDeniedText3": "İzni etkinleştirdikten sonra lütfen uygulamayı yeniden başlatın.",
-    "turnOnMicrophone": "Mikrofonu aç",
-    "turnOffMicrophone": "Mikrofonu kapat",
-    "turnOnMonitor": "Hoparlör izlemeyi aç",
-    "turnOffMonitor": "Hoparlör izlemeyi kapat",
     "monitorLockedByMode": "Hoparlör izleme yalnızca \"{{mode}}\" modunda kullanılabilir — Karşı tarafın sesiyle aynı anda çalışırsa yankıya neden olur. Yeniden etkinleştirmek için çeviri modunu \"{{mode}}\" olarak değiştirin.",
     "refreshDevices": "Cihazları yenile",
     "unknownDevice": "Bilinmeyen cihaz",
     "participantSource": "Karşı tarafın ses kaynağı",
     "participantSourceDesc": "Hangi uygulamanın çevrileceğini seçin. \"Sistem sesi\", oyunlar ve müzik dahil duyduğunuz her şeyi yakalar.",
-    "turnOffParticipant": "Karşı tarafın sesini kapat",
     "openSystemSettings": "Sistem Ayarları'nı Aç",
     "screenRecordingDeniedText2Named": "Lütfen Sistem Ayarları > Gizlilik ve Güvenlik > Ekran Kaydı bölümüne gidip \"{{app}}\" uygulamasını etkinleştirin.",
     "audioCaptureDeniedText2Named": "Sistem Ayarları > Gizlilik ve Güvenlik > Yalnızca Sistem Sesi Kaydı bölümünü açın ve \"{{app}}\" uygulamasını etkinleştirin.",
@@ -558,7 +555,6 @@
       "choiceDevice": "Bu bilgisayarı kullan",
       "endpoint": "Adres",
       "endpointPlaceholder": "e.g. 192.168.1.10:8790",
-      "serverNeedsKey": "Erişim anahtarı gerekiyor",
       "bySentence": "Cümle cümle çevir",
       "bySentenceTooltip": "Açık: Her cümle biter bitmez çevrilir. Çeviri daha erken görünür, ancak çevredeki cümlelerin bağlamı eksik kalır. Kapalı: Konuşan kişi durakladığında tüm bölüm çevrilir. Bağlam korunur, ancak daha uzun beklersiniz.",
       "speedTesting": "Hız test ediliyor: Yaklaşık 10 saniyelik bir kayıt, normal konuşma hızında her aşamaya gönderiliyor. Mikrofon kullanılmaz ve ses çalınmaz.",
@@ -585,7 +581,6 @@
       "speedVerdictSlow": "Bazı aşamalar konuşma hızına yetişemiyor. Yukarıdaki açıklamalara bakın.",
       "speedFailed": "Test tamamlanamadı: {{reason}}",
       "speedNoClip": "Bu dil için henüz test kaydı yok.",
-      "serverNeedsKeyTooltip": "Diğer cihazda bir erişim anahtarı ayarlandıysa bunu açın. Örneğin, diğer Kotomimi uygulamasının paylaşım seçeneklerinde bir anahtar ayarlanmış olabilir.",
       "serverKey": "Erişim anahtarı",
       "phoneKey": "{{name}} erişim anahtarı",
       "phoneKeyNote": "Bu cihaz bir erişim anahtarı istiyor. Anahtarı cihazdaki「设备连接」bölümünde bulabilirsiniz.",
@@ -602,10 +597,8 @@
       "auto": "Otomatik · {{name}}",
       "modelGone": "{{name}} (artık o cihazda yok)",
       "deviceDefault": "Cihaz seçsin",
-      "advanced": "Gelişmiş",
       "apiKey": "API anahtarı",
       "asrApiBaseUrl": "API adresi",
-      "asrApiNeedsKey": "Bu API için anahtar gerekiyor",
       "apiService": "Hizmet",
       "apiServiceCustom": "Özel adres",
       "apiServiceArk": "Doubao (Volcengine Ark)",
@@ -643,8 +636,6 @@
       "kotomimiThere": "O cihazdaki Kotomimi'ye bağlan",
       "kotomimiThereLooking": "Aranıyor…",
       "kotomimiThereNone": "O cihazda paylaşım yapan bir Kotomimi yok. Cihazda Kotomimi'yi açın, \"Diğer cihazlarla paylaş\" seçeneğini etkinleştirip tekrar deneyin.",
-      "pipelineModel": "O cihazdaki yapılandırmanın adı",
-      "pipelineNote": "Genellikle değiştirmeniz gerekmez. Yalnızca o cihazda LocalAI kullanılıyorsa ve birden fazla tanıma ve çeviri birleşimi ayarlanmışsa değiştirin.",
       "asrApiBaseUrlPlaceholder": "Örn. https://api.openai.com/v1",
       "asrApiModelPlaceholder": "Örn. whisper-1, whisper-large-v3",
       "hearApiNote": "OpenAI'ın yazıya dökme API'sini sunan her hizmet kullanılabilir (OpenAI, Groq, LocalAI gibi). Bu bilgisayar cümleleri ayırır ve her cümle bittiğinde tanınması için gönderir. Bu yüzden metin ancak cümle bitince görünür.",
@@ -677,7 +668,7 @@
       "phoneNoMemory": "Diğer cihaz şu anda bu modeli çalıştırmak için yeterli belleğe sahip değil. Kartından daha küçük bir model seçin veya cihazdaki diğer uygulamaları kapatın.",
       "phoneModelTooBig": "{{name}} (cihazda yeterli bellek yok)",
       "phoneModelGone": "{{device}} şu anda {{name}} modelini paylaşmıyor. Kartından başka bir model seçin.",
-      "apiKeyNeeded": "{{address}} adresindeki API bir anahtar istiyor. İlgili kartta \"Bu API anahtar istiyor\" seçeneğini açıp anahtarı girin.",
+      "apiKeyNeeded": "{{address}} adresindeki API anahtar gerektiriyor. API anahtarını ilgili karta girin.",
       "apiKeyRefused": "{{address}} adresindeki API anahtarı kabul etmedi. İlgili karttaki API anahtarını kontrol edin.",
       "serverNoAsr": "Diğer cihazda {{source}} için konuşma tanıma modeli yok. Paylaşım kartından bir model indirebilir veya bu bilgisayarın dinlemesini sağlayabilirsiniz.",
       "serverNoDetect": "Diğer cihazda dilleri otomatik ayırt edebilen bir konuşma tanıma modeli yok. \"Konuştuğum diller\" bölümüne başka diller eklediğinizde veya karşı tarafın dilini otomatik algılarken böyle bir model gerekir. Önce o cihaza bir model (örneğin Qwen3-ASR) indirin ya da bu dilleri kaldırın.",
@@ -788,7 +779,8 @@
       "noteQwen3Tts": "En doğal ses, anında konuşmaya başlar. Japonca, Çince ve İngilizce testlerinde hiç okuma hatası yapmadı. Yaklaşık 3 GB ekran kartı belleği kullanır, 10 dili destekler.",
       "noteIrodori": "Yalnızca Japonca konuşur. Testlerde hiç okuma hatası yapmadı, cümle başına yaklaşık yarım saniye sürdü. Yaklaşık 1.7 GB ekran kartı belleği kullanır.",
       "noteQwen3TtsBase": "Yaklaşık on saniyelik bir kayıtla sesini klonlar ve metni senin sesinle okur. Her ses ilk kullanımda birkaç saniye ile otuz saniyeye yakın bir süre arasında bekletebilir. Sonraki kullanımlarda hemen okumaya başlar. Yaklaşık 3 GB ekran kartı belleği kullanır ve 10 dili destekler.",
-      "noteQwen3TtsBaseSmall": "1.7B gibi kendi sesinizle okur. Daha hafif ve daha hızlı, testlerde de sesinize 1.7B kadar yakın. Yaklaşık 2 GB ekran kartı belleği kullanır ve 10 dili destekler."
+      "noteQwen3TtsBaseSmall": "1.7B gibi kendi sesinizle okur. Daha hafif ve daha hızlı, testlerde de sesinize 1.7B kadar yakın. Yaklaşık 2 GB ekran kartı belleği kullanır ve 10 dili destekler.",
+      "apiKeyOptional": "Gerekmiyorsa boş bırakın"
     }
   },
   "logsPanel": {
@@ -1551,7 +1543,7 @@
       "models": {
         "title": "Modeller",
         "content": "Modelleri buradan indirin — her aşama için bir tane. Birkaçını deneyin; ilk seçtiğiniz tek iyi seçenek olmak zorunda değil.",
-        "content_kotomimi": "En üstteki \"Planlar\", bu bilgisayara uygun modelleri üç düzeyde eşleştirir. Birini seçip \"Bu planı kullan\" düğmesine basın; modeller otomatik indirilir ve devreye girer. İki tarafta farklı modeller kullanılabilir: biri işlemcide, diğeri ekran kartında çalışarak ekran kartı belleğinden tasarruf sağlar. Kendiniz seçmek için aşama kartındaki \"Model kitaplığı\"nı açın. Her modelin yanında bu bilgisayarda akıcı çalışıp çalışmayacağı belirtilir."
+        "content_kotomimi": "En üstteki \"Yerel hazır ayarlar\", bu bilgisayara uygun modelleri üç düzeyde eşleştirir. Birini seçip \"Bu planı kullan\" düğmesine basın; modeller otomatik indirilir ve devreye girer. İki tarafta farklı modeller kullanılabilir: biri işlemcide, diğeri ekran kartında çalışarak ekran kartı belleğinden tasarruf sağlar. Kendiniz seçmek için aşama kartındaki \"Model kitaplığı\"nı açın. Her modelin yanında bu bilgisayarda akıcı çalışıp çalışmayacağı belirtilir."
       },
       "start": {
         "title": "Başlat",
@@ -1783,7 +1775,7 @@
       "notConnected": "Bağlı değil",
       "turnOnOsc": "VRChat hızlı menüsünden OSC'yi açın",
       "muteGate": "VRChat'te sessizken beni duymaz",
-      "chatbox": "Avatarımın üstünde",
+      "chatbox": "Sohbet kutusu",
       "chatboxOff": "Kapalı",
       "chatboxSource": "Orijinal",
       "chatboxTranslation": "Çeviri",
@@ -1952,7 +1944,8 @@
       "gateTestStop": "Testi durdur",
       "gateHint": "Mikrofon simgesine basıp birkaç cümle söyleyin. İşareti, konuşurken çubuğun ulaştığı seviyenin altına, yalnızca hoparlörden ses gelirken ulaştığı seviyenin üstüne ayarlayın.",
       "gateQuiet": "Mikrofondan henüz ses gelmiyor.",
-      "echoAction": "Kulaklık kullanmak ses döngüsünü keser. Alternatif olarak Ayarlar → Mikrofon bölümünden mikrofon etkinleşme eşiğini yükseltin."
+      "echoAction": "Kulaklık kullanmak ses döngüsünü keser. Alternatif olarak Ayarlar → Mikrofon bölümünden mikrofon etkinleşme eşiğini yükseltin.",
+      "gateTesting": "Birkaç cümle söyleyin. İşareti, siz konuşurken çubuğun ulaştığı seviyenin altına ve yalnızca hoparlörlerden ses gelirken gösterdiği seviyenin üstüne ayarlayın."
     },
     "lan": {
       "title": "Diğer cihazlarla paylaş",
@@ -2020,7 +2013,7 @@
       "muted": "VRChat'te sessize alındı",
       "title": "VR başlığı",
       "help": "SteamVR'da karşı tarafın sözleri görüş alanınızın altında görünür. Bilek paneli, masaüstündeki küçük bir penceredir: XSOverlay'de pencere olarak ekleyip bileğinizde kullanabilir, dili değiştirebilir, duraklatabilir, baş üstü gösterimini açıp kapatabilir veya başka bir model deneyebilirsiniz.",
-      "chatbox": "Baş üstü gösterimi",
+      "chatbox": "Chatbox",
       "panelTitle": "Kotomimi bilek paneli",
       "strip": "Altyazılar",
       "wrist": "Bilek paneli",
@@ -2065,7 +2058,7 @@
       }
     },
     "plans": {
-      "title": "Seçenekler",
+      "title": "Yerel hazır ayarlar",
       "light": "Hafif",
       "balanced": "Dengeli",
       "accurate": "Hassas",

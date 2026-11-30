@@ -11,6 +11,16 @@ interface LabeledDevice {
   label: string;
 }
 
+/** Fork: the whole-system capture's id, the sentinel every platform module returns for "capture everything". */
+export const WHOLE_SYSTEM_SOURCE = 'desktop-audio-loopback';
+
+/**
+ * Fork: a device's name as shown. The whole-system capture is named in the UI's language: its label is the platform
+ * modules' English, which every other language showed as it is. `t` is the caller's, so this stays UI-free.
+ */
+export const shownDeviceName = (device: { deviceId: string; label: string }, t: (key: string, fallback: string) => string): string =>
+  device.deviceId === WHOLE_SYSTEM_SOURCE ? t('audioPanel.systemAudioAll', 'System audio (all apps)') : device.label;
+
 interface HoverableDevice {
   label: string;
   windowTitles?: string[];

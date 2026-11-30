@@ -1,4 +1,8 @@
 {
+  "audioPanel.systemAudioAll": {
+    "en": "System audio (all apps)",
+    "text": "קול המערכת (כל האפליקציות)"
+  },
   "audioSystem.installCommand": {
     "en": "sudo apt install pulseaudio-utils",
     "text": "sudo apt install pulseaudio-utils"
@@ -82,6 +86,10 @@
   "fork.audio.gateTest": {
     "en": "Test the microphone: the bar shows its level",
     "text": "בדיקת מיקרופון: המד מציג את עוצמת הקול הנוכחית"
+  },
+  "fork.audio.gateTesting": {
+    "en": "Speak: set the mark under where the bar reaches, and above where it sits while only your speakers play.",
+    "text": "אמרו כמה מילים. מקמו את הסמן מתחת לנקודה שאליה הפס מגיע בזמן הדיבור, ומעל לנקודה שבה הוא נמצא כשרק הרמקולים משמיעים קול."
   },
   "fork.audio.gateTestStop": {
     "en": "Stop the test",
@@ -736,8 +744,8 @@
     "text": "המעבר יתבצע בסיום ההורדה: {{percent}}%"
   },
   "fork.plans.title": {
-    "en": "Plans",
-    "text": "תצורות"
+    "en": "Local presets",
+    "text": "הגדרות מקומיות מוכנות"
   },
   "fork.plans.translation": {
     "en": "Translation",
@@ -1492,8 +1500,8 @@
     "text": "לוח על פרק היד"
   },
   "fork.vrchat.chatbox": {
-    "en": "Above my avatar",
-    "text": "מעל הראש שלי"
+    "en": "Chatbox",
+    "text": "תיבת צ'אט"
   },
   "fork.vrchat.chatboxHearBoth": {
     "en": "Switch to Both",
@@ -1759,17 +1767,17 @@
     "en": "No other device is chosen yet. In Settings, under \"Another device\", search for it or type its address.",
     "text": "עדיין לא נבחר מכשיר אחר. בהגדרות, תחת \"מכשיר אחר\", אפשר לחפש אותו או להזין את הכתובת שלו."
   },
-  "providers.localai.advanced": {
-    "en": "Advanced",
-    "text": "מתקדם"
-  },
   "providers.localai.apiKey": {
     "en": "API key",
     "text": "מפתח API"
   },
   "providers.localai.apiKeyNeeded": {
-    "en": "The API at {{address}} asks for a key. In its card, turn on \"The API asks for a key\" and enter it.",
-    "text": "ה-API בכתובת {{address}} דורש מפתח. בכרטיס המתאים, יש להפעיל את \"ה-API הזה דורש מפתח\" ולהזין אותו."
+    "en": "The API at {{address}} asks for a key. Enter it in its card.",
+    "text": "ה־API בכתובת {{address}} דורש מפתח. יש להזין את מפתח ה־API בכרטיס המתאים."
+  },
+  "providers.localai.apiKeyOptional": {
+    "en": "Leave empty if it needs none",
+    "text": "אפשר להשאיר ריק אם אין צורך במפתח"
   },
   "providers.localai.apiKeyRefused": {
     "en": "The API at {{address}} did not accept the key. Check the API key in its card.",
@@ -1826,10 +1834,6 @@
   "providers.localai.asrApiModelPlaceholder": {
     "en": "e.g. whisper-1, whisper-large-v3",
     "text": "למשל whisper-1, whisper-large-v3"
-  },
-  "providers.localai.asrApiNeedsKey": {
-    "en": "The API asks for a key",
-    "text": "ה־API הזה דורש מפתח"
   },
   "providers.localai.asrFixedNote": {
     "en": "That device is reached as a plain LocalAI, which always hears with its own default recognizer when the translation or the feedback uses a model chosen here. Through the Kotomimi on that device, the recognizer can be chosen here.",
@@ -2399,14 +2403,6 @@
     "en": "{{device}} does not answer. Check that it is sharing, on the same Wi-Fi as this computer.",
     "text": "לא ניתן להתחבר אל {{device}}. ודא שהשיתוף מופעל ושהוא מחובר לאותה רשת Wi‑Fi כמו המחשב הזה."
   },
-  "providers.localai.pipelineModel": {
-    "en": "Setup name on that device",
-    "text": "שם התצורה במכשיר ההוא"
-  },
-  "providers.localai.pipelineNote": {
-    "en": "Normally left alone. Change it only when that device is a LocalAI set up with more than one combination of recognition and translation.",
-    "text": "בדרך כלל אין צורך לשנות. נדרש שינוי רק אם המכשיר ההוא מפעיל LocalAI עם יותר משילוב אחד של זיהוי דיבור ותרגום."
-  },
   "providers.localai.placeDevice": {
     "en": "This computer",
     "text": "המחשב הזה"
@@ -2800,8 +2796,8 @@
     "text": "המילון מלא"
   },
   "settings.glossaryHeard": {
-    "en": "Misheard as",
-    "text": "זוהתה בטעות בתור"
+    "en": "Recognized as",
+    "text": "זוהה בתור"
   },
   "settings.glossaryOptional": {
     "en": "Only if misheard",
@@ -2820,8 +2816,8 @@
     "text": "על המילון האישי"
   },
   "settings.glossaryWritten": {
-    "en": "Word",
-    "text": "מילה"
+    "en": "Correct spelling",
+    "text": "כתיב נכון"
   },
   "settings.noiseSuppressionTooltip.off": {
     "en": "Off — no noise suppression: the microphone as it is. Best in a quiet room.",
@@ -2900,8 +2896,8 @@
     "text": "שפות"
   },
   "tour.steps.models.content_kotomimi": {
-    "en": "At the top, Plans pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
-    "text": "בחלק העליון, תחת „תוכניות”, יש שלוש רמות של שילובי מודלים שהותאמו למחשב הזה. בוחרים תוכנית ולוחצים על „שימוש בתוכנית הזו”, והמודלים יורדים ומתחלפים אוטומטית. שני הצדדים יכולים להשתמש במודלים שונים, אחד על המעבד ואחד על כרטיס המסך, וכך לחסוך בזיכרון של כרטיס המסך. לבחירה ידנית, פותחים את „ספריית המודלים” בכרטיס של השלב הרצוי. ליד כל מודל מצוין אם הוא יפעל בצורה חלקה במחשב הזה."
+    "en": "At the top, Local presets pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
+    "text": "בחלק העליון, תחת „הגדרות מקומיות מוכנות”, יש שלוש רמות של שילובי מודלים שהותאמו למחשב הזה. בוחרים תוכנית ולוחצים על „שימוש בתוכנית הזו”, והמודלים יורדים ומתחלפים אוטומטית. שני הצדדים יכולים להשתמש במודלים שונים, אחד על המעבד ואחד על כרטיס המסך, וכך לחסוך בזיכרון של כרטיס המסך. לבחירה ידנית, פותחים את „ספריית המודלים” בכרטיס של השלב הרצוי. ליד כל מודל מצוין אם הוא יפעל בצורה חלקה במחשב הזה."
   },
   "tour.steps.provider-settings.content_kotomimi": {
     "en": "Each stage has a card here: recognition, translation, grammar feedback. In its card you choose where it runs — another device on your network, an API model, or this computer — and, right under that, its model. Under Settings → Provider this computer's models can also be shared with another device.",

@@ -1,4 +1,8 @@
 {
+  "audioPanel.systemAudioAll": {
+    "en": "System audio (all apps)",
+    "text": "Son du système (toutes les applis)"
+  },
   "audioSystem.installCommand": {
     "en": "sudo apt install pulseaudio-utils",
     "text": "sudo apt install pulseaudio-utils"
@@ -86,6 +90,10 @@
   "fork.audio.gateTest": {
     "en": "Test the microphone: the bar shows its level",
     "text": "Tester le micro : la barre indique le volume actuel"
+  },
+  "fork.audio.gateTesting": {
+    "en": "Speak: set the mark under where the bar reaches, and above where it sits while only your speakers play.",
+    "text": "Dites quelques mots. Placez le repère sous le niveau atteint par la barre quand vous parlez, mais au-dessus du niveau atteint quand seuls les haut-parleurs émettent du son."
   },
   "fork.audio.gateTestStop": {
     "en": "Stop the test",
@@ -740,8 +748,8 @@
     "text": "Activation après le téléchargement : {{percent}}%"
   },
   "fork.plans.title": {
-    "en": "Plans",
-    "text": "Configurations"
+    "en": "Local presets",
+    "text": "Préréglages locaux"
   },
   "fork.plans.translation": {
     "en": "Translation",
@@ -1496,8 +1504,8 @@
     "text": "Panneau au poignet"
   },
   "fork.vrchat.chatbox": {
-    "en": "Above my avatar",
-    "text": "Au-dessus de mon avatar"
+    "en": "Chatbox",
+    "text": "Boîte de chat"
   },
   "fork.vrchat.chatboxHearBoth": {
     "en": "Switch to Both",
@@ -1779,17 +1787,17 @@
     "en": "No other device is chosen yet. In Settings, under \"Another device\", search for it or type its address.",
     "text": "Aucun autre appareil sélectionné. Dans les paramètres, sous « Autre appareil », recherchez-le ou saisissez son adresse."
   },
-  "providers.localai.advanced": {
-    "en": "Advanced",
-    "text": "Avancé"
-  },
   "providers.localai.apiKey": {
     "en": "API key",
     "text": "Clé API"
   },
   "providers.localai.apiKeyNeeded": {
-    "en": "The API at {{address}} asks for a key. In its card, turn on \"The API asks for a key\" and enter it.",
-    "text": "L'API à l'adresse {{address}} demande une clé. Dans son panneau, activez « Cette API demande une clé » et saisissez-la."
+    "en": "The API at {{address}} asks for a key. Enter it in its card.",
+    "text": "L’API ({{address}}) nécessite une clé. Saisissez la clé API dans la carte correspondante."
+  },
+  "providers.localai.apiKeyOptional": {
+    "en": "Leave empty if it needs none",
+    "text": "Laissez vide si aucune clé n’est requise"
   },
   "providers.localai.apiKeyRefused": {
     "en": "The API at {{address}} did not accept the key. Check the API key in its card.",
@@ -1846,10 +1854,6 @@
   "providers.localai.asrApiModelPlaceholder": {
     "en": "e.g. whisper-1, whisper-large-v3",
     "text": "Ex. : whisper-1, whisper-large-v3"
-  },
-  "providers.localai.asrApiNeedsKey": {
-    "en": "The API asks for a key",
-    "text": "Cette API demande une clé"
   },
   "providers.localai.asrFixedNote": {
     "en": "That device is reached as a plain LocalAI, which always hears with its own default recognizer when the translation or the feedback uses a model chosen here. Through the Kotomimi on that device, the recognizer can be chosen here.",
@@ -2419,14 +2423,6 @@
     "en": "{{device}} does not answer. Check that it is sharing, on the same Wi-Fi as this computer.",
     "text": "{{device}} ne répond pas. Vérifiez qu’il est en mode partage et connecté au même Wi-Fi que cet ordinateur."
   },
-  "providers.localai.pipelineModel": {
-    "en": "Setup name on that device",
-    "text": "Nom de la configuration sur cet appareil"
-  },
-  "providers.localai.pipelineNote": {
-    "en": "Normally left alone. Change it only when that device is a LocalAI set up with more than one combination of recognition and translation.",
-    "text": "Vous n'avez généralement rien à modifier. Changez ce réglage uniquement si cet appareil utilise LocalAI avec plusieurs combinaisons de reconnaissance et de traduction."
-  },
   "providers.localai.placeDevice": {
     "en": "This computer",
     "text": "Cet ordinateur"
@@ -2824,8 +2820,8 @@
     "text": "Le dictionnaire est plein"
   },
   "settings.glossaryHeard": {
-    "en": "Misheard as",
-    "text": "Compris à tort comme"
+    "en": "Recognized as",
+    "text": "Reconnu comme"
   },
   "settings.glossaryOptional": {
     "en": "Only if misheard",
@@ -2844,8 +2840,8 @@
     "text": "À propos du dictionnaire personnel"
   },
   "settings.glossaryWritten": {
-    "en": "Word",
-    "text": "Mot"
+    "en": "Correct spelling",
+    "text": "Orthographe correcte"
   },
   "settings.helpDiscussions": {
     "en": "Discussions",
@@ -2964,8 +2960,8 @@
     "text": "Langues"
   },
   "tour.steps.models.content_kotomimi": {
-    "en": "At the top, Plans pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
-    "text": "Tout en haut, les « Configurations » proposent trois combinaisons de modèles adaptées à cet ordinateur. Choisissez-en une et cliquez sur « Utiliser cette configuration » : les modèles sont téléchargés et activés automatiquement. Les deux côtés peuvent utiliser des modèles différents, l’un sur le processeur et l’autre sur la carte graphique, pour économiser la mémoire vidéo. Pour choisir vous-même, ouvrez la « Bibliothèque de modèles » dans la fiche d’une étape : chaque modèle indique si cet ordinateur peut le faire fonctionner de manière fluide."
+    "en": "At the top, Local presets pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
+    "text": "Tout en haut, les « Préréglages locaux » proposent trois combinaisons de modèles adaptées à cet ordinateur. Choisissez-en une et cliquez sur « Utiliser cette configuration » : les modèles sont téléchargés et activés automatiquement. Les deux côtés peuvent utiliser des modèles différents, l’un sur le processeur et l’autre sur la carte graphique, pour économiser la mémoire vidéo. Pour choisir vous-même, ouvrez la « Bibliothèque de modèles » dans la fiche d’une étape : chaque modèle indique si cet ordinateur peut le faire fonctionner de manière fluide."
   },
   "tour.steps.provider-settings.content_kotomimi": {
     "en": "Each stage has a card here: recognition, translation, grammar feedback. In its card you choose where it runs — another device on your network, an API model, or this computer — and, right under that, its model. Under Settings → Provider this computer's models can also be shared with another device.",

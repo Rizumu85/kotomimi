@@ -93,6 +93,35 @@ beforeEach(() => {
   // Nothing downloaded; the online translator is always there.
   useModelStore.setState({ initialized: true, webgpuAvailable: true, deviceFeatures: [], modelStatuses: {}, downloads: {} });
   saved.keys = {};
+  // What is in a stage is tested open; folding has tests of its own (below).
+  localStorage.clear();
+  for (const fold of ['hear', 'hear-mine', 'translate', 'voice', 'coach']) localStorage.setItem(`kotomimi.fold.stage.${fold}`, '1');
+});
+
+describe('stage cards fold to their head (fork)', () => {
+  const head = (name: string) => screen.getByRole('button', { name, expanded: false });
+  beforeEach(() => localStorage.clear());
+
+  it('fold a ready setup, say where each stage runs, and open from the head, remembered', () => {
+    draw({ readiness: { state: 'ready', models: [] }, settings: { asrVia: 'device', translateAt: 'api', translateModel: 'gpt-4o-mini' } as never });
+    expect(screen.getByRole('region', { name: 'providers.localai.translateStage' }).querySelector('.kt-card__summary')?.textContent).toBe('providers.localai.viaModel · gpt-4o-mini');
+    fireEvent.click(head('providers.localai.translateStage'));
+    expect(screen.getByRole('button', { name: 'providers.localai.translateStage', expanded: true })).toBeTruthy();
+    expect(localStorage.getItem('kotomimi.fold.stage.translate')).toBe('1');
+  });
+
+  it('open a setup that cannot start yet, until the user folds a stage', () => {
+    localStorage.setItem('kotomimi.fold.stage.translate', '0');
+    draw({ readiness: { state: 'not-ready', reason: 'no' } });
+    expect(screen.getByRole('button', { name: 'providers.localai.hearStage', expanded: true })).toBeTruthy();
+    expect(head('providers.localai.translateStage')).toBeTruthy();
+  });
+
+  it('put feedback after the voice', () => {
+    const { container } = draw();
+    const names = [...container.querySelectorAll('.kt-card--fold')].map((card) => card.getAttribute('aria-label'));
+    expect(names.indexOf('providers.localai.coachStage')).toBe(names.indexOf('fork.voice.stage') + 1);
+  });
 });
 
 describe('the user’s own side heard in a place of its own (fork)', () => {
@@ -141,6 +170,16 @@ describe('the user’s own side heard in a place of its own (fork)', () => {
     expect(update.mock.calls[update.mock.calls.length - 1][0]).toMatchObject({ asrMine: null });
   });
 
+  it('asks the user’s own device for its recognizers where no search has found it since', async () => {
+    asked.node = { model: 'apple-speech', hears: ['apple-speech', 'r2t2-q8'] };
+    try {
+      const { card } = draw({ settings: { asrVia: 'device', asrMine: { ...HERE, asrVia: 'server', asrOther: '192.168.4.28:8792' } }, legs: BOTH, models: LISTED });
+      await waitFor(() => expect(options(card(MINE).getByRole('combobox', { name: 'providers.localai.model' }))).toEqual(['', 'apple-speech', 'r2t2-q8']));
+    } finally {
+      asked.node = null;
+    }
+  });
+
   it('writes its API where it is heard by one', () => {
     const { card, update } = draw({ settings: { asrVia: 'server', asrMine: { ...HERE, asrVia: 'api' } }, legs: BOTH, models: LISTED });
     const address = card(MINE).getByPlaceholderText('providers.localai.asrApiBaseUrlPlaceholder');
@@ -178,7 +217,7 @@ describe('the stage cards: where each stage runs', () => {
   it('asks where the feedback runs only once it is switched on', () => {
     const off = draw();
     expect(screen.queryByRole('group', { name: COACH })).toBeNull();
-    fireEvent.click(off.card(COACH).getByText('providers.localai.coach'));
+    fireEvent.click(off.card(COACH).getByRole('switch', { name: 'providers.localai.coach' }));
     expect(off.update).toHaveBeenLastCalledWith(expect.objectContaining({ coach: true }));
     off.unmount();
     draw({ settings: { coach: true } });
@@ -188,7 +227,9 @@ describe('the stage cards: where each stage runs', () => {
   it('toggles feedback without changing the speaker\'s bilingual choice', () => {
     for (const coach of [false, true]) {
       const view = draw({ settings: { asrVia: 'api', speakBoth: true, coach } });
-      fireEvent.click(view.card(COACH).getByText('providers.localai.coach'));
+      // The stage's icon is its switch.
+      fireEvent.click(view.card(COACH).getByRole('switch', { name: 'providers.localai.coach' }));
+      expect(view.card(COACH).getByRole('switch', { name: 'providers.localai.coach' }).getAttribute('aria-checked')).toBe(String(coach));
       expect(view.update).toHaveBeenLastCalledWith(expect.objectContaining({ coach: !coach }));
       const patch = view.update.mock.calls[view.update.mock.calls.length - 1][0];
       expect(patch).not.toHaveProperty('speakBoth');
@@ -249,6 +290,39 @@ describe('the stage cards: on the other device', () => {
     expect(hear.disabled).toBe(true);
     expect(hear.value).toBe('');
     expect(card(HEAR).getByText('providers.localai.asrFixedNote')).toBeTruthy();
+  });
+
+  // A pick is "use this one instead" (the user, 2026-11-29).
+  it('replaces the one other device in use wherever it is used, a stage’s own included', () => {
+    const { update, fill } = draw({ settings: { asrVia: 'server', asrOther: '192.168.4.40:8792' } });
+    fireEvent.click(screen.getByText('finder'));
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ asrOther: '', asrOtherModel: '' }));
+    expect(fill).toHaveBeenCalledWith('endpoint', '192.168.1.9:8790');
+  });
+
+  it('with several in use, changes only the stages that follow the card', () => {
+    const several = { asrVia: 'server', asrOther: '192.168.4.40:8792', translateAt: 'server' } as const;
+    const computer = draw({ settings: several, values: { endpoint: '192.168.1.10:8790' } });
+    fireEvent.click(screen.getByText('finder'));
+    expect(computer.fill).toHaveBeenCalledWith('endpoint', '192.168.1.9:8790');
+    expect(computer.update).not.toHaveBeenCalledWith(expect.objectContaining({ asrOther: '' }));
+    computer.unmount();
+    const phone = draw({ settings: several, values: { endpoint: '192.168.1.10:8790' } });
+    fireEvent.click(screen.getByText('the phone, picked'));
+    // The hearing named a device of its own: it keeps it.
+    expect(phone.update).not.toHaveBeenCalledWith(expect.objectContaining({ asrOther: '192.168.4.28:8792' }));
+  });
+
+  it('asks for the other device’s key only where it asks for one', () => {
+    const KEY = { name: 'providers.localai.serverKey' };
+    const plain = draw({ values: { endpoint: '192.168.1.10:8790' } });
+    expect(screen.queryByRole('textbox', KEY) ?? screen.queryByLabelText('providers.localai.serverKey')).toBeNull();
+    plain.unmount();
+    const found = draw({ settings: { serverNeedsKey: true }, values: { endpoint: '192.168.1.10:8790' } });
+    expect(screen.getByLabelText('providers.localai.serverKey')).toBeTruthy();
+    found.unmount();
+    draw({ values: { endpoint: '192.168.1.10:8790' }, readiness: { state: 'not-ready', reason: 'refused', code: 'server_key_needed' } });
+    expect(screen.getByLabelText('providers.localai.serverKey')).toBeTruthy();
   });
 
   it('offers the way out of a recognizer that cannot be chosen: the Kotomimi on the same device, one press away', async () => {
@@ -320,7 +394,7 @@ describe('the stage cards: on the other device', () => {
 });
 
 describe('the stage cards: at an API', () => {
-  it('asks for the address, the model and the key in the stage that uses them', () => {
+  it('asks for the address, the key and the model in the stage that uses them', () => {
     const { card, update, set } = draw({ settings: { asrVia: 'api', translateAt: 'api', translateNeedsKey: false } });
     const hear = card(HEAR);
     fireEvent.change(hear.getByRole('textbox', { name: 'providers.localai.asrApiBaseUrl' }), { target: { value: 'https://api.example.com/v1' } });
@@ -330,8 +404,14 @@ describe('the stage cards: at an API', () => {
     // The key is a credential, written as typing writes one: no check at every letter.
     fireEvent.change(hear.getByLabelText('providers.localai.apiKey', { selector: 'input' }), { target: { value: 'sk-1' } });
     expect(set).toHaveBeenLastCalledWith('asrKey', 'sk-1');
-    // An API that wants no key shows no field for one.
-    expect(card(TRANSLATE).queryByLabelText('providers.localai.apiKey', { selector: 'input' })).toBeNull();
+    // A custom address is not asked whether it wants a key: one typed is sent, and none is left empty.
+    expect(update).toHaveBeenLastCalledWith({ asrApiNeedsKey: true });
+    const translate = card(TRANSLATE);
+    expect(translate.getAllByRole('textbox').concat(translate.getByLabelText('providers.localai.apiKey', { selector: 'input' })).map((f) => f.getAttribute('aria-label')))
+      .toEqual(['providers.localai.asrApiBaseUrl', 'providers.localai.apiKey']);
+    expect(translate.getByLabelText('providers.localai.apiKey', { selector: 'input' }).getAttribute('placeholder')).toBe('providers.localai.apiKeyOptional');
+    fireEvent.change(translate.getByLabelText('providers.localai.apiKey', { selector: 'input' }), { target: { value: 'k' } });
+    expect(update).toHaveBeenLastCalledWith({ translateNeedsKey: true });
   });
 });
 
@@ -476,6 +556,8 @@ describe('the stage cards: whether it can all start', () => {
     expect(screen.queryByRole('button', { name: 'providers.localai.recheck' })).toBeNull();
     checking.unmount();
     const notReady = draw({ readiness: { state: 'not-ready', reason: 'no' } });
+    // Why not, on the same line as the check.
+    expect(screen.getByText('no').closest('.kt-ready')).toBe(screen.getByRole('button', { name: 'providers.localai.checkNow' }).closest('.kt-ready'));
     fireEvent.click(screen.getByRole('button', { name: 'providers.localai.checkNow' }));
     expect(notReady.check).toHaveBeenCalledTimes(1);
   });
@@ -603,6 +685,19 @@ describe('one menu for a stage of this computer, whoever runs it', () => {
       expect(separate.card(HEAR).queryByText(/providers\.localai\.nativeTwoModels/)).toBeNull();
     } finally {
       separate.unmount();
+    }
+  });
+
+  it('draws each side its own row, both heard here with the user’s own in a card of its own', () => {
+    useNativeEngineStore.setState({ status: engineOf({ 'qwen3-asr-1.7b-q8': 'downloaded' }) });
+    const mine = { asrVia: 'device' as const, asrModel: '', asrApiBaseUrl: '', asrApiModel: '', asrApiNeedsKey: false, asrOther: '', asrOtherModel: '' };
+    const settings = { asrVia: 'device' as const, asrHere: 'native' as const, asrNativeModel: 'qwen3-asr-1.7b-q8', asrNativeByLanguage: { zh: 'qwen3-asr-1.7b-q8', ja: 'qwen3-asr-1.7b-q8' }, translateAt: 'device' as const, asrMine: mine };
+    const { card } = draw({ legs: ['speaker', 'participant'], pair: { source: 'zh-CN', target: 'ja' }, settings });
+    // One engine reads both rows; each card draws its own side's, rather than both in one and none in the other.
+    for (const side of ['providers.localai.hearStage · fork.languageMenu.iSay', 'providers.localai.hearStage · fork.languageMenu.theySay']) {
+      const menus = card(side).getAllByRole('combobox') as HTMLSelectElement[];
+      expect(menus).toHaveLength(1);
+      expect(menus[0].value).toBe(' native:qwen3-asr-1.7b-q8');
     }
   });
 

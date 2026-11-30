@@ -103,3 +103,13 @@
     }
   }
 }
+
+// Fork: the switch alone (`bare`): the label stays in the accessibility tree, out of sight.
+.toggle-switch-component.is-bare .toggle-label-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

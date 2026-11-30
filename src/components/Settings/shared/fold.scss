@@ -1,0 +1,67 @@
+@use 'variables' as vars;
+
+// Fork: a folding head's chevron (`fold.tsx`), at the head's end: right while folded, down while open.
+.kt-fold__chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  padding: 0;
+  color: vars.$text-tertiary;
+  background: transparent;
+  border: none;
+  border-radius: vars.$radius-sm;
+  cursor: pointer;
+
+  svg {
+    transform: rotate(-90deg);
+    transition: transform 0.28s vars.$ease-fold;
+  }
+
+  &[aria-expanded='true'] svg { transform: none; }
+  *:hover > & { color: vars.$text-primary; background: vars.$bg-hover; }
+  &:focus-visible { @include vars.focus-ring; }
+
+  @media (prefers-reduced-motion: reduce) {
+    svg { transition: none; }
+  }
+}
+
+// A settings section's folding head: all of it opens the section; folded, nothing is under it to keep a margin for.
+.kt-fold__head {
+  cursor: pointer;
+  user-select: none;
+
+  // The room under the head is the body's own, so that it grows and shrinks with it (`useFold`).
+  &:has(+ .kt-fold__body) { margin-bottom: 0; }
+  + .kt-fold__body { padding-top: vars.$space-3; }
+}
+
+// Its children's margins kept inside it, so that the height `useFold` measures is all of it: a first child's margin-top
+// slipped out above it once its padding reached 0 in a fold, the section grew 8 px, then dropped as it was hidden.
+.kt-fold__body {
+  display: flow-root;
+
+  &[hidden] { display: none; }
+}
+
+// What the section is set to, at the head's end before the chevron (a count, a connection, a font): placed here, its
+// look its own. `kt-fold__note` is the plain one.
+.kt-fold__state {
+  margin-left: auto;
+  min-width: 0;
+
+  + .kt-fold__chevron { margin-left: 0; }
+}
+
+.kt-fold__note {
+  overflow: hidden;
+  font-size: vars.$font-caption;
+  font-weight: vars.$weight-normal;
+  color: vars.$text-tertiary;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

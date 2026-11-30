@@ -88,7 +88,7 @@ describe('ModeDevicePopover participant row', () => {
     mount();
     // The row was previously hardcoded as non-expandable for participant.
     fireEvent.click(screen.getByRole('button', { expanded: false }));
-    fireEvent.click(screen.getByText('System Audio (All Applications)'));
+    fireEvent.click(screen.getByText('System audio (all apps)'));
 
     expect(store.select).toHaveBeenCalledWith(SYSTEM);
     expect(store.setParticipantMuted).toHaveBeenCalledWith(false);

@@ -1,4 +1,5 @@
 import React from 'react';
+import { MicVocal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Tooltip from '../../Tooltip/Tooltip';
 import ToggleSwitch from '../shared/ToggleSwitch';
@@ -60,20 +61,24 @@ const VoicePassthroughSection: React.FC<VoicePassthroughSectionProps> = ({
       title={disabled ? disabledReason : undefined}
     >
       <h3>
-        {t('audioPanel.realVoicePassthrough')}
+        <MicVocal size={18} />
+        <span>{t('audioPanel.realVoicePassthrough')}</span>
         <Tooltip
           content={disabled && disabledReason ? disabledReason : t('audioPanel.realVoicePassthroughDescription')}
           position="top"
           icon="help"
           maxWidth={300}
         />
+        {/* Fork: the switch at the heading's end, as every audio section's is. */}
+        <ToggleSwitch
+          bare
+          className="section-switch"
+          checked={displayChecked}
+          onChange={() => handleToggle(!isRealVoicePassthroughEnabled)}
+          label={t('audioPanel.realVoicePassthrough')}
+          disabled={disabled}
+        />
       </h3>
-      <ToggleSwitch
-        checked={displayChecked}
-        onChange={() => handleToggle(!isRealVoicePassthroughEnabled)}
-        label={displayChecked ? t('common.on', 'On') : t('common.off', 'Off')}
-        disabled={disabled}
-      />
       {/* Volume slider - shown only when the user controls passthrough */}
       {showVolumeSlider && (
         <div className="volume-control">

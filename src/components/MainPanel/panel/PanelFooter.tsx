@@ -1,5 +1,7 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X, Zap, Mic, Loader, Wrench } from 'lucide-react';
+import { useFoldLevel } from '../../../lib/view/useFoldLevel';
+import { Play, Square, Mic, Loader, Wrench } from 'lucide-react';
 import ModePicker from '../ModePicker';
 import SessionCountdown from '../SessionCountdown';
 import { ChatboxToggle } from '../../VRChat/ChatboxToggle';
@@ -51,7 +53,7 @@ export interface PanelFooterProps {
  * §3), not this footer's: the button carries no reason, the dot only pulses.
  */
 export function PanelFooter(props: PanelFooterProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const label = useLanguageLabel();
   const {
     site,
@@ -91,11 +93,16 @@ export function PanelFooter(props: PanelFooterProps) {
   // Fork: the other side's second language, lit by hand: the user's speech goes into it too.
   const languagePairText = !pair ? '' : pair.source === pair.target ? label(pair.source) : `${label(pair.source)} → ${label(pair.target)}${lit ? ` · ${label(lit)}` : ''}`;
   const handleActionClick = isIdle ? onStart : onStop;
+  // Fork: what the footer drops to fit, only when it does not fit, and in this order: the Chatbox switch's label, the
+  // language pair, the modes' labels, then the buttons' words. A fixed width had dropped them all with the row half empty.
+  const row = useRef<HTMLDivElement>(null);
+  const fold = useFoldLevel(row, 4, `${site}|${i18n?.language}|${languagePairText}|${run.phase}|${holdToTalk}`);
+  const folds = ['', ' fold-chatbox', ' fold-chatbox fold-pair', ' fold-chatbox fold-pair fold-modes', ' fold-chatbox fold-pair fold-modes fold-actions'][fold];
   const actionDisabled = (isIdle && !canStart) || run.phase === 'stopping';
 
   if (site === 'basic') {
     return (
-      <div className="control-footer basic">
+      <div className={`control-footer basic${folds}`} ref={row}>
         <span className={statusDotClass} />
         <ModePicker
           mode={mode}
@@ -135,12 +142,12 @@ export function PanelFooter(props: PanelFooterProps) {
               </>
             ) : isRunningOrStopping ? (
               <>
-                <span className="stop-icon">■</span>
+                <Square size={12} fill="currentColor" />
                 <span className="btn-text">{t('simplePanel.stop', 'Stop')}</span>
               </>
             ) : (
               <>
-                <span className="play-icon">▶</span>
+                <Play size={13} fill="currentColor" />
                 <span className="btn-text">{t('simplePanel.start', 'Start')}</span>
               </>
             )}
@@ -167,7 +174,7 @@ export function PanelFooter(props: PanelFooterProps) {
   }
 
   return (
-    <div className="control-footer advanced">
+    <div className={`control-footer advanced${folds}`} ref={row}>
       <span className={statusDotClass} />
 
       <ModePicker
@@ -209,12 +216,12 @@ export function PanelFooter(props: PanelFooterProps) {
             </>
           ) : isRunningOrStopping ? (
             <>
-              <X size={14} />
+              <Square size={12} fill="currentColor" />
               <span>{t('mainPanel.endSession')}</span>
             </>
           ) : (
             <>
-              <Zap size={14} />
+              <Play size={13} fill="currentColor" />
               <span>{t('mainPanel.startSession')}</span>
             </>
           )}

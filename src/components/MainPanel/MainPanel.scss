@@ -532,7 +532,6 @@
     }
 
     .spinning { animation: spin 1s linear infinite; }
-    .play-icon, .stop-icon { font-size: 12px; }
   }
 
   .session-button {
@@ -573,6 +572,10 @@
     .spinner { animation: spin 1s linear infinite; }
   }
 
+  // Fork: a play triangle's weight sits left of its box; a pixel to the right, it reads centred.
+  .main-action-btn .lucide-play,
+  .session-button .lucide-play { translate: 1px 0; }
+
   .debug-button {
     background: transparent;
     border: 1px solid vars.$border-strong;
@@ -595,15 +598,18 @@
   }
 
   // ── Responsive ──
+  // Fork: what goes, only once the row does not fit (`useFoldLevel` in PanelFooter.tsx), in this order. Each control
+  // keeps its name for the pointer and a screen reader.
 
-  @container (max-width: 768px) {
+  &.fold-chatbox .kt-chatbox-toggle > span { display: none; }
+  &.fold-pair .footer-metadata .language-pair { display: none; }
+  &.fold-modes .mode-picker__label { display: none; }
+  &.fold-modes .mode-picker__segment { padding: 0 10px; gap: 0; }
+
+  &.fold-actions {
     &.advanced {
       gap: 6px;
       .action-cluster { gap: 6px; }
-    }
-
-    &.basic {
-      .status-info .language-pair { font-size: 12px; }
     }
 
     .push-to-talk-btn,
@@ -614,7 +620,7 @@
       min-width: auto;
 
       .btn-text,
-      > span:not(.stop-icon):not(.play-icon):not(.status-dot) {
+      > span:not(.status-dot) {
         display: none;
       }
     }

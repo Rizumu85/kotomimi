@@ -1,4 +1,8 @@
 {
+  "audioPanel.systemAudioAll": {
+    "en": "System audio (all apps)",
+    "text": "सिस्टम की आवाज़ (सभी ऐप)"
+  },
   "audioSystem.installCommand": {
     "en": "sudo apt install pulseaudio-utils",
     "text": "sudo apt install pulseaudio-utils"
@@ -82,6 +86,10 @@
   "fork.audio.gateTest": {
     "en": "Test the microphone: the bar shows its level",
     "text": "माइक जाँचें: पट्टी मौजूदा आवाज़ स्तर दिखाती है"
+  },
+  "fork.audio.gateTesting": {
+    "en": "Speak: set the mark under where the bar reaches, and above where it sits while only your speakers play.",
+    "text": "कुछ बोलें। निशान वहाँ से नीचे रखें जहाँ आपके बोलने पर बार पहुँचता है, और वहाँ से ऊपर जहाँ वह रहता है जब सिर्फ़ स्पीकर से आवाज़ आती है।"
   },
   "fork.audio.gateTestStop": {
     "en": "Stop the test",
@@ -736,8 +744,8 @@
     "text": "डाउनलोड के बाद अपने आप बदल जाएगा: {{percent}}%"
   },
   "fork.plans.title": {
-    "en": "Plans",
-    "text": "विकल्प"
+    "en": "Local presets",
+    "text": "लोकल प्रीसेट"
   },
   "fork.plans.translation": {
     "en": "Translation",
@@ -1492,8 +1500,8 @@
     "text": "कलाई पैनल"
   },
   "fork.vrchat.chatbox": {
-    "en": "Above my avatar",
-    "text": "अवतार के सिर के ऊपर"
+    "en": "Chatbox",
+    "text": "चैट बॉक्स"
   },
   "fork.vrchat.chatboxHearBoth": {
     "en": "Switch to Both",
@@ -1759,17 +1767,17 @@
     "en": "No other device is chosen yet. In Settings, under \"Another device\", search for it or type its address.",
     "text": "अभी कोई दूसरा डिवाइस नहीं चुना है। सेटिंग्स में \"दूसरा डिवाइस\" के तहत उसे खोजें या उसका पता भरें।"
   },
-  "providers.localai.advanced": {
-    "en": "Advanced",
-    "text": "उन्नत"
-  },
   "providers.localai.apiKey": {
     "en": "API key",
     "text": "API कुंजी"
   },
   "providers.localai.apiKeyNeeded": {
-    "en": "The API at {{address}} asks for a key. In its card, turn on \"The API asks for a key\" and enter it.",
-    "text": "{{address}} पर API को कुंजी चाहिए। उसके कार्ड में \"इस API को कुंजी चाहिए\" चालू करें और कुंजी भरें।"
+    "en": "The API at {{address}} asks for a key. Enter it in its card.",
+    "text": "API ({{address}}) के लिए कुंजी चाहिए। उसी कार्ड में API कुंजी डालें।"
+  },
+  "providers.localai.apiKeyOptional": {
+    "en": "Leave empty if it needs none",
+    "text": "ज़रूरत न हो तो खाली छोड़ें"
   },
   "providers.localai.apiKeyRefused": {
     "en": "The API at {{address}} did not accept the key. Check the API key in its card.",
@@ -1826,10 +1834,6 @@
   "providers.localai.asrApiModelPlaceholder": {
     "en": "e.g. whisper-1, whisper-large-v3",
     "text": "जैसे whisper-1, whisper-large-v3"
-  },
-  "providers.localai.asrApiNeedsKey": {
-    "en": "The API asks for a key",
-    "text": "इस API के लिए कुंजी चाहिए"
   },
   "providers.localai.asrFixedNote": {
     "en": "That device is reached as a plain LocalAI, which always hears with its own default recognizer when the translation or the feedback uses a model chosen here. Through the Kotomimi on that device, the recognizer can be chosen here.",
@@ -2399,14 +2403,6 @@
     "en": "{{device}} does not answer. Check that it is sharing, on the same Wi-Fi as this computer.",
     "text": "{{device}} जवाब नहीं दे रहा। जाँचें कि शेयरिंग चालू है और यह कंप्यूटर उसी Wi‑Fi से जुड़ा है।"
   },
-  "providers.localai.pipelineModel": {
-    "en": "Setup name on that device",
-    "text": "उस डिवाइस पर कॉन्फ़िगरेशन का नाम"
-  },
-  "providers.localai.pipelineNote": {
-    "en": "Normally left alone. Change it only when that device is a LocalAI set up with more than one combination of recognition and translation.",
-    "text": "आम तौर पर इसे बदलने की ज़रूरत नहीं है। केवल तभी बदलें जब उस डिवाइस पर LocalAI हो और उसमें आवाज़ पहचानने और अनुवाद करने के एक से ज़्यादा संयोजन सेट हों।"
-  },
   "providers.localai.placeDevice": {
     "en": "This computer",
     "text": "यह कंप्यूटर"
@@ -2796,8 +2792,8 @@
     "text": "शब्दकोश भर गया है"
   },
   "settings.glossaryHeard": {
-    "en": "Misheard as",
-    "text": "गलती से यह सुना"
+    "en": "Recognized as",
+    "text": "इस रूप में पहचाना गया"
   },
   "settings.glossaryOptional": {
     "en": "Only if misheard",
@@ -2816,8 +2812,8 @@
     "text": "निजी शब्दकोश के बारे में"
   },
   "settings.glossaryWritten": {
-    "en": "Word",
-    "text": "शब्द"
+    "en": "Correct spelling",
+    "text": "सही वर्तनी"
   },
   "settings.noiseSuppressionTooltip.off": {
     "en": "Off — no noise suppression: the microphone as it is. Best in a quiet room.",
@@ -2876,8 +2872,8 @@
     "text": "भाषाएँ"
   },
   "tour.steps.models.content_kotomimi": {
-    "en": "At the top, Plans pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
-    "text": "सबसे ऊपर \"योजनाएँ\" में इस कंप्यूटर के लिए तीन स्तरों पर मॉडल चुने गए हैं। कोई एक चुनकर \"यह योजना अपनाएँ\" दबाएँ। ज़रूरी मॉडल अपने आप डाउनलोड होकर चालू हो जाएँगे। दोनों ओर अलग-अलग मॉडल चल सकते हैं, एक प्रोसेसर पर और दूसरा ग्राफ़िक्स कार्ड पर। इससे ग्राफ़िक्स मेमोरी कम लगती है। खुद चुनने के लिए किसी चरण के कार्ड में \"मॉडल लाइब्रेरी\" खोलें। हर मॉडल के साथ बताया गया है कि वह इस कंप्यूटर पर सुचारु रूप से चलेगा या नहीं।"
+    "en": "At the top, Local presets pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
+    "text": "सबसे ऊपर \"लोकल प्रीसेट\" में इस कंप्यूटर के लिए तीन स्तरों पर मॉडल चुने गए हैं। कोई एक चुनकर \"यह योजना अपनाएँ\" दबाएँ। ज़रूरी मॉडल अपने आप डाउनलोड होकर चालू हो जाएँगे। दोनों ओर अलग-अलग मॉडल चल सकते हैं, एक प्रोसेसर पर और दूसरा ग्राफ़िक्स कार्ड पर। इससे ग्राफ़िक्स मेमोरी कम लगती है। खुद चुनने के लिए किसी चरण के कार्ड में \"मॉडल लाइब्रेरी\" खोलें। हर मॉडल के साथ बताया गया है कि वह इस कंप्यूटर पर सुचारु रूप से चलेगा या नहीं।"
   },
   "tour.steps.provider-settings.content_kotomimi": {
     "en": "Each stage has a card here: recognition, translation, grammar feedback. In its card you choose where it runs — another device on your network, an API model, or this computer — and, right under that, its model. Under Settings → Provider this computer's models can also be shared with another device.",

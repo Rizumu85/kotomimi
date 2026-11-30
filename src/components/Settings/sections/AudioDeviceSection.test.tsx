@@ -36,7 +36,7 @@ vi.mock('../../../lib/analytics', () => ({
   useAnalytics: () => ({ trackEvent: vi.fn() }),
 }));
 
-const devices = [{ deviceId: 'spk-1', label: 'Headphones' }];
+const devices = [{ deviceId: 'spk-1', label: 'Headphones' }, { deviceId: 'spk-2', label: 'Speakers' }];
 
 vi.mock('../../../stores/audioStore', () => ({
   useIsMonitorChannelInScope: () => false,
@@ -132,36 +132,30 @@ describe('AudioDeviceSection lockedReason', () => {
     expect(container.querySelector('.section-locked-reason')).toBeNull();
   });
 
-  it('describes the locked device list with the reason', () => {
+  it('describes the locked device menu with the reason', () => {
     renderSpeaker({ isLocked: true, lockedReason: REASON });
-    const list = screen.getByRole('listbox');
-    const describedBy = list.getAttribute('aria-describedby');
+    const menu = screen.getByRole('combobox');
+    const describedBy = menu.getAttribute('aria-describedby');
     expect(describedBy).toBeTruthy();
     expect(document.getElementById(describedBy!)).toHaveTextContent(REASON);
   });
 
-  it('leaves an unlocked device list undescribed', () => {
+  it('leaves an unlocked device menu undescribed', () => {
     renderSpeaker({ isLocked: false, lockedReason: REASON });
-    expect(screen.getByRole('listbox')).not.toHaveAttribute('aria-describedby');
+    expect(screen.getByRole('combobox')).not.toHaveAttribute('aria-describedby');
   });
 
-  // Every option drops to tabIndex -1 while disabled, so unless the listbox
-  // itself takes focus there is nothing in the widget to land on — and an
-  // aria-describedby that never gets announced is decoration. Keeping a
-  // disabled control focusable is what lets a keyboard user discover why it
-  // won't respond.
-  it('keeps the locked list reachable by keyboard so the reason is announced', () => {
+  it('locks the menu and the heading’s switch together', () => {
     renderSpeaker({ isLocked: true, lockedReason: REASON });
-    const list = screen.getByRole('listbox');
-    expect(list).toHaveAttribute('tabindex', '0');
-    expect(list).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('combobox')).toBeDisabled();
+    expect(screen.getByRole('switch')).toHaveAttribute('aria-disabled', 'true');
   });
 
-  it('keeps the unlocked list out of the tab order — its options carry it', () => {
+  it('shows the chosen device in one menu, with its switch in the heading', () => {
     renderSpeaker({ isLocked: false });
-    const list = screen.getByRole('listbox');
-    expect(list).not.toHaveAttribute('tabindex');
-    expect(list).not.toHaveAttribute('aria-disabled');
+    expect(screen.getByRole('combobox')).toHaveValue('0');
+    expect(screen.getByRole('combobox')).not.toBeDisabled();
+    expect(screen.getByRole('switch').closest('h3')).not.toBeNull();
   });
 });
 
@@ -187,7 +181,7 @@ describe('AudioDeviceSection warning modal under Activity hide', () => {
 
     // Selecting a speaker while system audio is on triggers the
     // mutual-exclusivity warning modal.
-    fireEvent.click(screen.getByText('Headphones'));
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: '1' } });
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     rerender(ui('hidden'));

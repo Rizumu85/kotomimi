@@ -302,6 +302,27 @@ describe('refreshReadiness — a provider that declares what its check reads (St
     await store.useProviderStore.getState().refreshReadiness(q, noAuth);
     expect(thrown).toHaveBeenCalledTimes(2);
   });
+
+  it('records a failing check when it starts failing or fails otherwise, not at every check', async () => {
+    let why: string | null = 'offline';
+    const p = probe('local', async (): Promise<CheckResult> => { if (why) throw new Error(why); return { ok: true }; });
+    await loadedWithKey(p);
+    const check = () => store.useProviderStore.getState().refreshReadiness(p, noAuth);
+    const told = () => reportErrorSpy.mock.calls.map(([, message]) => message);
+    await check();
+    await check();
+    expect(told()).toEqual(['The readiness check for probe failed: offline']);
+    why = 'no answer';
+    await check();
+    await check();
+    expect(told()).toHaveLength(2);
+    // Answered: the same failure after it is a new one.
+    why = null;
+    await check();
+    why = 'no answer';
+    await check();
+    expect(told()).toEqual(['The readiness check for probe failed: offline', 'The readiness check for probe failed: no answer', 'The readiness check for probe failed: no answer']);
+  });
 });
 
 describe('forgetReadiness', () => {

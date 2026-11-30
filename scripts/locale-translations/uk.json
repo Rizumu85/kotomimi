@@ -1,4 +1,8 @@
 {
+  "audioPanel.systemAudioAll": {
+    "en": "System audio (all apps)",
+    "text": "Системний звук (усі застосунки)"
+  },
   "audioSystem.installCommand": {
     "en": "sudo apt install pulseaudio-utils",
     "text": "sudo apt install pulseaudio-utils"
@@ -78,6 +82,10 @@
   "fork.audio.gateTest": {
     "en": "Test the microphone: the bar shows its level",
     "text": "Перевірити мікрофон: смуга показує рівень звуку"
+  },
+  "fork.audio.gateTesting": {
+    "en": "Speak: set the mark under where the bar reaches, and above where it sits while only your speakers play.",
+    "text": "Скажіть кілька слів. Поставте позначку нижче рівня, до якого доходить смужка, коли ви говорите, і вище рівня, який вона показує, коли звук іде лише з динаміків."
   },
   "fork.audio.gateTestStop": {
     "en": "Stop the test",
@@ -732,8 +740,8 @@
     "text": "Після завантаження перемкнеться автоматично: {{percent}}%"
   },
   "fork.plans.title": {
-    "en": "Plans",
-    "text": "Варіанти"
+    "en": "Local presets",
+    "text": "Локальні пресети"
   },
   "fork.plans.translation": {
     "en": "Translation",
@@ -1488,8 +1496,8 @@
     "text": "Панель на зап’ясті"
   },
   "fork.vrchat.chatbox": {
-    "en": "Above my avatar",
-    "text": "Над головою"
+    "en": "Chatbox",
+    "text": "Вікно чату"
   },
   "fork.vrchat.chatboxHearBoth": {
     "en": "Switch to Both",
@@ -1755,17 +1763,17 @@
     "en": "No other device is chosen yet. In Settings, under \"Another device\", search for it or type its address.",
     "text": "Інший пристрій ще не вибрано. Знайдіть його або введіть адресу в розділі «Інший пристрій» у налаштуваннях."
   },
-  "providers.localai.advanced": {
-    "en": "Advanced",
-    "text": "Додатково"
-  },
   "providers.localai.apiKey": {
     "en": "API key",
     "text": "Ключ API"
   },
   "providers.localai.apiKeyNeeded": {
-    "en": "The API at {{address}} asks for a key. In its card, turn on \"The API asks for a key\" and enter it.",
-    "text": "API за адресою {{address}} вимагає ключ. У відповідній картці ввімкніть «Цей API потребує ключа» та введіть його."
+    "en": "The API at {{address}} asks for a key. Enter it in its card.",
+    "text": "API за адресою {{address}} вимагає ключ. Введіть ключ API у відповідній картці."
+  },
+  "providers.localai.apiKeyOptional": {
+    "en": "Leave empty if it needs none",
+    "text": "Залиште поле порожнім, якщо ключ не потрібен"
   },
   "providers.localai.apiKeyRefused": {
     "en": "The API at {{address}} did not accept the key. Check the API key in its card.",
@@ -1822,10 +1830,6 @@
   "providers.localai.asrApiModelPlaceholder": {
     "en": "e.g. whisper-1, whisper-large-v3",
     "text": "Наприклад, whisper-1, whisper-large-v3"
-  },
-  "providers.localai.asrApiNeedsKey": {
-    "en": "The API asks for a key",
-    "text": "Для цього API потрібен ключ"
   },
   "providers.localai.asrFixedNote": {
     "en": "That device is reached as a plain LocalAI, which always hears with its own default recognizer when the translation or the feedback uses a model chosen here. Through the Kotomimi on that device, the recognizer can be chosen here.",
@@ -2395,14 +2399,6 @@
     "en": "{{device}} does not answer. Check that it is sharing, on the same Wi-Fi as this computer.",
     "text": "{{device}} не відповідає. Переконайтеся, що на ньому ввімкнено спільний доступ і він підключений до тієї самої мережі Wi-Fi, що й цей комп’ютер."
   },
-  "providers.localai.pipelineModel": {
-    "en": "Setup name on that device",
-    "text": "Назва конфігурації на тому пристрої"
-  },
-  "providers.localai.pipelineNote": {
-    "en": "Normally left alone. Change it only when that device is a LocalAI set up with more than one combination of recognition and translation.",
-    "text": "Зазвичай змінювати не потрібно. Змінюйте лише тоді, коли на тому пристрої працює LocalAI з кількома комбінаціями розпізнавання та перекладу."
-  },
   "providers.localai.placeDevice": {
     "en": "This computer",
     "text": "Цей комп’ютер"
@@ -2796,8 +2792,8 @@
     "text": "Словник заповнений"
   },
   "settings.glossaryHeard": {
-    "en": "Misheard as",
-    "text": "Помилково розпізнано як"
+    "en": "Recognized as",
+    "text": "Розпізнано як"
   },
   "settings.glossaryOptional": {
     "en": "Only if misheard",
@@ -2816,8 +2812,8 @@
     "text": "Про особистий словник"
   },
   "settings.glossaryWritten": {
-    "en": "Word",
-    "text": "Слово"
+    "en": "Correct spelling",
+    "text": "Правильне написання"
   },
   "settings.noiseSuppressionTooltip.off": {
     "en": "Off — no noise suppression: the microphone as it is. Best in a quiet room.",
@@ -2896,8 +2892,8 @@
     "text": "Мови"
   },
   "tour.steps.models.content_kotomimi": {
-    "en": "At the top, Plans pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
-    "text": "Угорі в розділі «Варіанти» є три готові набори моделей для цього комп’ютера. Виберіть один і натисніть «Використати цей варіант» — моделі автоматично завантажаться й увімкнуться. Для двох етапів можна використовувати різні моделі: одну на процесорі, іншу на відеокарті. Це заощаджує відеопам’ять. Щоб вибрати моделі самостійно, відкрийте «Бібліотеку моделей» у картці етапу. Біля кожної моделі вказано, чи працюватиме вона плавно на цьому комп’ютері."
+    "en": "At the top, Local presets pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
+    "text": "Угорі в розділі «Локальні пресети» є три готові набори моделей для цього комп’ютера. Виберіть один і натисніть «Використати цей варіант» — моделі автоматично завантажаться й увімкнуться. Для двох етапів можна використовувати різні моделі: одну на процесорі, іншу на відеокарті. Це заощаджує відеопам’ять. Щоб вибрати моделі самостійно, відкрийте «Бібліотеку моделей» у картці етапу. Біля кожної моделі вказано, чи працюватиме вона плавно на цьому комп’ютері."
   },
   "tour.steps.provider-settings.content_kotomimi": {
     "en": "Each stage has a card here: recognition, translation, grammar feedback. In its card you choose where it runs — another device on your network, an API model, or this computer — and, right under that, its model. Under Settings → Provider this computer's models can also be shared with another device.",

@@ -91,8 +91,8 @@
     "regionNotSupported": "Dịch vụ không khả dụng trong khu vực của bạn. Vui lòng kiểm tra môi trường mạng hoặc thử nhà cung cấp khác.",
     "sessionActiveNotice": "Cài đặt bị khóa khi phiên đang hoạt động. Vui lòng kết thúc phiên để thay đổi cài đặt.",
     "glossaryTitle": "Từ điển cá nhân",
-    "glossaryWritten": "Từ ngữ",
-    "glossaryHeard": "Nghe nhầm thành",
+    "glossaryWritten": "Cách viết đúng",
+    "glossaryHeard": "Nhận dạng thành",
     "glossaryOptional": "Chỉ điền nếu bị nghe nhầm",
     "glossarySearch": "Tìm kiếm",
     "glossaryTooltip": "Nhập tên riêng và thuật ngữ bằng ngôn ngữ được dùng khi nói. Với từ từng bị nghe nhầm, điền cách nghe nhầm ở bên phải để tự động sửa đúng về sau; một số mô hình nhận dạng chỉ dùng cột bên phải. Bạn cũng có thể chọn từ bị nghe nhầm trong cuộc trò chuyện để sửa trực tiếp.",
@@ -322,7 +322,9 @@
       "theySpeak": "họ nói",
       "mirror": "Họ nói {{their}} → tôi đọc {{mine}}"
     },
-    "noiseSuppressionFallback": "Hiện đang dùng {{mode}}. Chế độ giảm ồn đã chọn không khả dụng."
+    "noiseSuppressionFallback": "Hiện đang dùng {{mode}}. Chế độ giảm ồn đã chọn không khả dụng.",
+    "glossaryExampleWritten": "Ví dụ: Kotomimi",
+    "glossaryExampleHeard": "Ví dụ: Koto Mimi"
   },
   "simpleSettings": {
     "autoAuthenticated": "Tự động xác thực qua tài khoản của bạn",
@@ -335,7 +337,7 @@
     "recommendedOption": "{{name}} ({{label}})"
   },
   "audioPanel": {
-    "title": "Cài đặt âm thanh",
+    "systemAudioAll": "Âm thanh hệ thống (mọi ứng dụng)",
     "virtualMicrophone": "Micro ảo",
     "virtualSpeaker": "Loa ảo",
     "virtualMicrophoneNotice": "Thông Báo Micro Ảo",
@@ -363,16 +365,11 @@
     "screenRecordingDeniedText1": "Âm thanh đối phương cần quyền Ghi Màn Hình để thu âm thanh hệ thống.",
     "screenRecordingDeniedText2": "Vui lòng vào System Preferences > Privacy & Security > Screen Recording và bật Sokuji.",
     "screenRecordingDeniedText3": "Sau khi cấp quyền, vui lòng khởi động lại ứng dụng.",
-    "turnOnMicrophone": "Bật micro",
-    "turnOffMicrophone": "Tắt micro",
-    "turnOnMonitor": "Bật giám sát loa",
-    "turnOffMonitor": "Tắt giám sát loa",
     "monitorLockedByMode": "Giám sát loa chỉ khả dụng ở chế độ \"{{mode}}\" — nó không thể chạy cùng lúc với Âm thanh đối phương mà không gây vọng âm. Hãy chuyển chế độ dịch sang \"{{mode}}\" để bật lại.",
     "refreshDevices": "Làm mới thiết bị",
     "unknownDevice": "Thiết bị không rõ",
     "participantSource": "Nguồn âm thanh đối phương",
     "participantSourceDesc": "Chọn ứng dụng cần dịch. \"Âm thanh hệ thống\" thu mọi thứ bạn nghe thấy, bao gồm cả trò chơi và nhạc.",
-    "turnOffParticipant": "Tắt âm thanh đối phương",
     "openSystemSettings": "Mở Cài đặt Hệ thống",
     "screenRecordingDeniedText2Named": "Vui lòng vào System Settings > Privacy & Security > Screen Recording và bật \"{{app}}\".",
     "audioCaptureDeniedText2Named": "Mở System Settings > Privacy & Security > System Audio Recording Only và bật \"{{app}}\".",
@@ -558,7 +555,6 @@
       "choiceDevice": "Dùng máy tính này",
       "endpoint": "Địa chỉ",
       "endpointPlaceholder": "e.g. 192.168.1.10:8790",
-      "serverNeedsKey": "Thiết bị yêu cầu khóa truy cập",
       "bySentence": "Dịch từng câu",
       "bySentenceTooltip": "Bật: dịch ngay khi người nói nói hết một câu, bản dịch hiện sớm hơn nhưng thiếu ngữ cảnh. Tắt: dịch cả đoạn khi người nói tạm dừng, có đầy đủ ngữ cảnh nhưng phải chờ lâu hơn.",
       "speedTesting": "Đang kiểm tra tốc độ: gửi bản ghi âm dài khoảng 10 giây qua từng bước theo tốc độ nói bình thường. Không dùng micrô hay phát âm thanh.",
@@ -585,7 +581,6 @@
       "speedVerdictSlow": "Một số bước không theo kịp tốc độ nói. Xem giải thích ở trên.",
       "speedFailed": "Không thể hoàn tất kiểm tra: {{reason}}",
       "speedNoClip": "Chưa có bản ghi âm thử cho ngôn ngữ này.",
-      "serverNeedsKeyTooltip": "Bật khi thiết bị kia đã đặt khóa truy cập, chẳng hạn khóa được đặt trong mục “Tùy chọn” chia sẻ của Kotomimi trên thiết bị đó.",
       "serverKey": "Khóa truy cập",
       "phoneKey": "Khóa truy cập của {{name}}",
       "phoneKeyNote": "Thiết bị này yêu cầu khóa truy cập. Bạn có thể xem khóa trong mục \"Kết nối thiết bị\" trên thiết bị.",
@@ -602,10 +597,8 @@
       "auto": "Tự động · {{name}}",
       "modelGone": "{{name}} (không còn trên thiết bị đó)",
       "deviceDefault": "Để thiết bị đó chọn",
-      "advanced": "Nâng cao",
       "apiKey": "Khóa API",
       "asrApiBaseUrl": "Địa chỉ API",
-      "asrApiNeedsKey": "API này yêu cầu khóa",
       "apiService": "Dịch vụ",
       "apiServiceCustom": "Địa chỉ tùy chỉnh",
       "apiServiceArk": "Doubao (Volcengine Ark)",
@@ -643,8 +636,6 @@
       "kotomimiThere": "Kết nối với Kotomimi trên thiết bị đó",
       "kotomimiThereLooking": "Đang tìm…",
       "kotomimiThereNone": "Không có Kotomimi nào đang chia sẻ trên thiết bị đó. Hãy mở Kotomimi trên đó, bật “Chia sẻ với thiết bị khác” rồi thử lại.",
-      "pipelineModel": "Tên cấu hình trên thiết bị đó",
-      "pipelineNote": "Thường không cần đổi. Chỉ cần đổi khi thiết bị đó dùng LocalAI với nhiều bộ mô hình nhận dạng và dịch khác nhau.",
       "asrApiBaseUrlPlaceholder": "Ví dụ: https://api.openai.com/v1",
       "asrApiModelPlaceholder": "Ví dụ: whisper-1, whisper-large-v3",
       "hearApiNote": "Dùng được mọi dịch vụ có API chuyển giọng nói thành văn bản của OpenAI (OpenAI, Groq, LocalAI…). Máy tính này tự tách câu rồi gửi từng câu để nhận dạng, nên văn bản chỉ xuất hiện sau khi nói xong một câu.",
@@ -677,7 +668,7 @@
       "phoneNoMemory": "Thiết bị kia hiện không đủ bộ nhớ để chạy model này. Hãy chọn model nhỏ hơn trong thẻ của model đó hoặc đóng các ứng dụng khác trên thiết bị.",
       "phoneModelTooBig": "{{name}} (thiết bị kia không đủ bộ nhớ)",
       "phoneModelGone": "{{device}} hiện không cung cấp {{name}}. Hãy chọn model khác trong thẻ của model đó.",
-      "apiKeyNeeded": "API tại {{address}} yêu cầu khóa. Trong thẻ tương ứng, bật “API này yêu cầu khóa” rồi nhập khóa.",
+      "apiKeyNeeded": "API tại {{address}} cần khóa. Nhập khóa API vào thẻ tương ứng.",
       "apiKeyRefused": "API tại {{address}} không chấp nhận khóa này. Hãy kiểm tra khóa API trong thẻ tương ứng.",
       "serverNoAsr": "Thiết bị kia không có mô hình nhận dạng giọng nói cho {{source}}. Thẻ chia sẻ trên thiết bị đó có tùy chọn tải xuống, hoặc để máy tính này nhận dạng.",
       "serverNoDetect": "Thiết bị kia chưa có mô hình nhận dạng giọng nói có thể tự phân biệt ngôn ngữ. Bạn cần mô hình này khi thêm ngôn ngữ khác vào \"Tôi nói\" hoặc tự nhận diện ngôn ngữ của đối phương. Hãy tải một mô hình trên thiết bị đó (như Qwen3-ASR), hoặc bỏ các ngôn ngữ này.",
@@ -788,7 +779,8 @@
       "noteQwen3Tts": "Tự nhiên nhất, phát giọng ngay khi bắt đầu. Thử nghiệm với tiếng Nhật, tiếng Trung và tiếng Anh đều không đọc sai. Dùng khoảng 3 GB bộ nhớ đồ họa, hỗ trợ 10 ngôn ngữ.",
       "noteIrodori": "Chỉ hỗ trợ tiếng Nhật. Thử nghiệm không đọc sai, mỗi câu mất khoảng nửa giây. Dùng khoảng 1.7 GB bộ nhớ đồ họa.",
       "noteQwen3TtsBase": "Chỉ cần ghi âm khoảng mười giây để tạo bản sao giọng của bạn và dùng giọng đó để đọc văn bản. Lần đầu dùng mỗi giọng, bạn cần chờ từ vài giây đến hơn hai mươi giây. Những lần sau, giọng sẽ phát ngay. Dùng khoảng 3 GB bộ nhớ đồ họa và hỗ trợ 10 ngôn ngữ.",
-      "noteQwen3TtsBaseSmall": "Đọc bằng chính giọng của bạn như bản 1.7B. Bản này nhẹ hơn, nhanh hơn và qua thử nghiệm vẫn giống giọng bạn như bản 1.7B. Dùng khoảng 2 GB bộ nhớ đồ họa, hỗ trợ 10 ngôn ngữ."
+      "noteQwen3TtsBaseSmall": "Đọc bằng chính giọng của bạn như bản 1.7B. Bản này nhẹ hơn, nhanh hơn và qua thử nghiệm vẫn giống giọng bạn như bản 1.7B. Dùng khoảng 2 GB bộ nhớ đồ họa, hỗ trợ 10 ngôn ngữ.",
+      "apiKeyOptional": "Không cần thì để trống"
     }
   },
   "logsPanel": {
@@ -1551,7 +1543,7 @@
       "models": {
         "title": "Mô hình",
         "content": "Tải mô hình xuống ở đây — mỗi mô hình cho một giai đoạn. Hãy thử vài mô hình; lựa chọn đầu tiên không phải là lựa chọn tốt duy nhất.",
-        "content_kotomimi": "Mục “Phương án” ở trên cùng có sẵn ba mức kết hợp mô hình phù hợp với máy này. Chọn một mức rồi nhấn “Dùng phương án này” để tự động tải xuống và chuyển đổi. Hai bên có thể dùng mô hình khác nhau, một chạy trên bộ xử lý, một chạy trên card đồ họa, giúp tiết kiệm bộ nhớ đồ họa. Muốn tự chọn, hãy mở “Thư viện mô hình” trong thẻ của từng công đoạn: mỗi mô hình đều ghi rõ máy này có chạy mượt được hay không."
+        "content_kotomimi": "Mục “Cài đặt sẵn cục bộ” ở trên cùng có sẵn ba mức kết hợp mô hình phù hợp với máy này. Chọn một mức rồi nhấn “Dùng phương án này” để tự động tải xuống và chuyển đổi. Hai bên có thể dùng mô hình khác nhau, một chạy trên bộ xử lý, một chạy trên card đồ họa, giúp tiết kiệm bộ nhớ đồ họa. Muốn tự chọn, hãy mở “Thư viện mô hình” trong thẻ của từng công đoạn: mỗi mô hình đều ghi rõ máy này có chạy mượt được hay không."
       },
       "start": {
         "title": "Bắt đầu",
@@ -1783,7 +1775,7 @@
       "notConnected": "Chưa kết nối",
       "turnOnOsc": "Bật OSC trong menu nhanh của VRChat",
       "muteGate": "Không nhận dạng giọng tôi khi tắt mic trong VRChat",
-      "chatbox": "Hiện trên đầu nhân vật",
+      "chatbox": "Hộp chat",
       "chatboxOff": "Tắt",
       "chatboxSource": "Bản gốc",
       "chatboxTranslation": "Bản dịch",
@@ -1952,7 +1944,8 @@
       "gateTestStop": "Dừng thử",
       "gateHint": "Nhấn biểu tượng mic rồi nói vài câu: đặt vạch dưới mức thanh đạt tới khi bạn nói và trên mức khi chỉ có âm thanh từ loa.",
       "gateQuiet": "Chưa có âm thanh từ mic.",
-      "echoAction": "Dùng tai nghe để ngắt vòng lặp; hoặc tăng ngưỡng kích hoạt mic trong Cài đặt → Mic."
+      "echoAction": "Dùng tai nghe để ngắt vòng lặp; hoặc tăng ngưỡng kích hoạt mic trong Cài đặt → Mic.",
+      "gateTesting": "Nói vài câu. Đặt vạch thấp hơn mức thanh âm lượng đạt tới khi bạn nói và cao hơn mức khi chỉ có tiếng loa."
     },
     "lan": {
       "title": "Chia sẻ với thiết bị khác",
@@ -2020,7 +2013,7 @@
       "muted": "Đã tắt mic trong VRChat",
       "title": "Kính VR",
       "help": "Trong SteamVR, lời của đối phương sẽ hiện bên dưới tầm nhìn của bạn. Bảng điều khiển cổ tay là một cửa sổ nhỏ trên máy tính để bàn; thêm cửa sổ này vào XSOverlay để đeo trên cổ tay, đổi ngôn ngữ, tạm dừng, bật hoặc tắt hiển thị trên đầu, hay thử model khác.",
-      "chatbox": "Hiển thị trên đầu",
+      "chatbox": "Chatbox",
       "panelTitle": "Bảng điều khiển cổ tay Kotomimi",
       "strip": "Phụ đề",
       "wrist": "Bảng cổ tay",
@@ -2065,7 +2058,7 @@
       }
     },
     "plans": {
-      "title": "Cấu hình",
+      "title": "Cài đặt sẵn cục bộ",
       "light": "Nhẹ",
       "balanced": "Cân bằng",
       "accurate": "Chính xác",

@@ -22,7 +22,7 @@ import {
 import { isExtension } from '../../utils/environment';
 import { useNavigateToSettings } from '../../stores/settingsStore';
 import { isVirtualDevice, type AudioDevice } from '../Settings/shared/hooks';
-import { describeDeviceOnHover } from '../../utils/audioDevices';
+import { describeDeviceOnHover, shownDeviceName } from '../../utils/audioDevices';
 import './ModeDevicePopover.scss';
 
 interface ModeDevicePopoverProps {
@@ -227,7 +227,7 @@ const ModeDevicePopover: React.FC<ModeDevicePopoverProps> = ({ mode, open, ancho
       }
       return { text: t('modePicker.notSelected', 'Not selected'), cls: '' };
     }
-    return { text: row.selectedDevice.label || row.selectedDevice.deviceId, cls: '' };
+    return { text: shownDeviceName(row.selectedDevice, t) || row.selectedDevice.deviceId, cls: '' };
   };
 
   return (
@@ -292,7 +292,7 @@ const ModeDevicePopover: React.FC<ModeDevicePopoverProps> = ({ mode, open, ancho
                         className={`mode-device-popover__device-row${selected ? ' mode-device-popover__device-row--selected' : ''}`}
                         onClick={() => row.onSelectDevice!(d)}
                       >
-                        <span title={describeDeviceOnHover(d)}>{d.label || d.deviceId}</span>
+                        <span title={describeDeviceOnHover({ ...d, label: shownDeviceName(d, t) })}>{shownDeviceName(d, t) || d.deviceId}</span>
                         {selected && <span className="mode-device-popover__indicator" />}
                       </button>
                     );

@@ -1,4 +1,8 @@
 {
+  "audioPanel.systemAudioAll": {
+    "en": "System audio (all apps)",
+    "text": "Systeemgeluid (alle apps)"
+  },
   "audioSystem.installCommand": {
     "en": "sudo apt install pulseaudio-utils",
     "text": "sudo apt install pulseaudio-utils"
@@ -86,6 +90,10 @@
   "fork.audio.gateTest": {
     "en": "Test the microphone: the bar shows its level",
     "text": "Microfoon testen: de balk toont het huidige volume"
+  },
+  "fork.audio.gateTesting": {
+    "en": "Speak: set the mark under where the bar reaches, and above where it sits while only your speakers play.",
+    "text": "Zeg een paar woorden. Zet de markering onder het niveau dat de balk bereikt als je praat, maar boven het niveau met alleen geluid uit je luidsprekers."
   },
   "fork.audio.gateTestStop": {
     "en": "Stop the test",
@@ -740,8 +748,8 @@
     "text": "Na het downloaden automatisch overschakelen: {{percent}}%"
   },
   "fork.plans.title": {
-    "en": "Plans",
-    "text": "Profielen"
+    "en": "Local presets",
+    "text": "Lokale presets"
   },
   "fork.plans.translation": {
     "en": "Translation",
@@ -1496,8 +1504,8 @@
     "text": "Polspaneel"
   },
   "fork.vrchat.chatbox": {
-    "en": "Above my avatar",
-    "text": "Boven mijn avatar"
+    "en": "Chatbox",
+    "text": "Chatbox"
   },
   "fork.vrchat.chatboxHearBoth": {
     "en": "Switch to Both",
@@ -1799,17 +1807,17 @@
     "en": "No other device is chosen yet. In Settings, under \"Another device\", search for it or type its address.",
     "text": "Er is nog geen ander apparaat gekozen. Zoek het in Instellingen onder 'Ander apparaat' of vul het adres in."
   },
-  "providers.localai.advanced": {
-    "en": "Advanced",
-    "text": "Geavanceerd"
-  },
   "providers.localai.apiKey": {
     "en": "API key",
     "text": "API-sleutel"
   },
   "providers.localai.apiKeyNeeded": {
-    "en": "The API at {{address}} asks for a key. In its card, turn on \"The API asks for a key\" and enter it.",
-    "text": "De API op {{address}} vraagt om een sleutel. Schakel in het bijbehorende paneel 'Deze API vraagt om een sleutel' in en vul de sleutel in."
+    "en": "The API at {{address}} asks for a key. Enter it in its card.",
+    "text": "De API op {{address}} heeft een API-sleutel nodig. Vul die in op de bijbehorende kaart."
+  },
+  "providers.localai.apiKeyOptional": {
+    "en": "Leave empty if it needs none",
+    "text": "Laat leeg als er geen sleutel nodig is"
   },
   "providers.localai.apiKeyRefused": {
     "en": "The API at {{address}} did not accept the key. Check the API key in its card.",
@@ -1866,10 +1874,6 @@
   "providers.localai.asrApiModelPlaceholder": {
     "en": "e.g. whisper-1, whisper-large-v3",
     "text": "Bijv. whisper-1, whisper-large-v3"
-  },
-  "providers.localai.asrApiNeedsKey": {
-    "en": "The API asks for a key",
-    "text": "Deze API vereist een sleutel"
   },
   "providers.localai.asrFixedNote": {
     "en": "That device is reached as a plain LocalAI, which always hears with its own default recognizer when the translation or the feedback uses a model chosen here. Through the Kotomimi on that device, the recognizer can be chosen here.",
@@ -2439,14 +2443,6 @@
     "en": "{{device}} does not answer. Check that it is sharing, on the same Wi-Fi as this computer.",
     "text": "{{device}} reageert niet. Controleer of het apparaat delen heeft ingeschakeld en met dezelfde wifi als deze computer is verbonden."
   },
-  "providers.localai.pipelineModel": {
-    "en": "Setup name on that device",
-    "text": "Configuratienaam op dat apparaat"
-  },
-  "providers.localai.pipelineNote": {
-    "en": "Normally left alone. Change it only when that device is a LocalAI set up with more than one combination of recognition and translation.",
-    "text": "Meestal hoef je dit niet te wijzigen. Dit is alleen nodig als dat apparaat LocalAI gebruikt met meerdere combinaties van spraakherkenning en vertaling."
-  },
   "providers.localai.placeDevice": {
     "en": "This computer",
     "text": "Deze computer"
@@ -2844,8 +2840,8 @@
     "text": "De woordenlijst is vol"
   },
   "settings.glossaryHeard": {
-    "en": "Misheard as",
-    "text": "Verstaan als"
+    "en": "Recognized as",
+    "text": "Herkend als"
   },
   "settings.glossaryOptional": {
     "en": "Only if misheard",
@@ -2864,8 +2860,8 @@
     "text": "Over de persoonlijke woordenlijst"
   },
   "settings.glossaryWritten": {
-    "en": "Word",
-    "text": "Woord"
+    "en": "Correct spelling",
+    "text": "Juiste spelling"
   },
   "settings.help": {
     "en": "Help",
@@ -2984,8 +2980,8 @@
     "text": "Talen"
   },
   "tour.steps.models.content_kotomimi": {
-    "en": "At the top, Plans pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
-    "text": "Bovenaan staan onder ‘Plannen’ drie modelcombinaties die passen bij deze computer. Kies er een en klik op ‘Dit plan gebruiken’. De modellen worden automatisch gedownload en ingeschakeld. Beide kanten kunnen verschillende modellen gebruiken: één op de processor en één op de videokaart. Zo bespaar je videogeheugen. Wil je zelf kiezen? Klik dan op ‘Modelbibliotheek’ in de kaart van een stap. Bij elk model staat of het soepel draait op deze computer."
+    "en": "At the top, Local presets pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
+    "text": "Bovenaan staan onder ‘Lokale presets’ drie modelcombinaties die passen bij deze computer. Kies er een en klik op ‘Dit plan gebruiken’. De modellen worden automatisch gedownload en ingeschakeld. Beide kanten kunnen verschillende modellen gebruiken: één op de processor en één op de videokaart. Zo bespaar je videogeheugen. Wil je zelf kiezen? Klik dan op ‘Modelbibliotheek’ in de kaart van een stap. Bij elk model staat of het soepel draait op deze computer."
   },
   "tour.steps.provider-settings.content_kotomimi": {
     "en": "Each stage has a card here: recognition, translation, grammar feedback. In its card you choose where it runs — another device on your network, an API model, or this computer — and, right under that, its model. Under Settings → Provider this computer's models can also be shared with another device.",

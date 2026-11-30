@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SideMeIcon, SideOtherIcon, SideBothIcon } from '../Icons/SideIcons';
+import { Mic, Users } from 'lucide-react';
 import { useVRChatStore, vrchatHolds } from '../../stores/vrchatStore';
 import type { Heard } from './panel/useHeard';
 import './ModePicker.scss';
@@ -18,13 +18,32 @@ interface ModePickerProps {
 
 const SEGMENTS: Array<'speaker' | 'participant' | 'both'> = ['speaker', 'participant', 'both'];
 
-// The same three side glyphs the conversation toolbar's DisplayModeButton
-// uses, so the footer and the toolbar name Me / Other with one drawing. Here
-// they render in their default both form — the picker has no line state.
+// Fork: the user's microphone, the other people, and the two together — told apart at a glance, also with no label
+// beside them. Not the conversation toolbar's speech bubbles, which say which lines are shown: they told the three apart
+// by their tails alone, too small to read here. The logs panel's tabs name Me and Other the same way. A two-way arrow
+// for both read as a button that swaps.
+//
+// Both: lucide's own microphone and person, side by side on one line — redrawn by hand they had touched inside and
+// drifted apart, the drawings keep lucide's spacing. At 0.9 of their size, nearly as tall as the other two marks, in a
+// frame 28 wide instead of 24: at 0.72 in the square it read thinner and smaller than they did. The stroke is widened
+// by 1/0.9 so it draws 2 as every other icon does.
+const MicAndPerson: React.FC<{ size?: number }> = ({ size = 24 }) => (
+  <svg width={size * 28 / 24} height={size} viewBox="0 0 28 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" data-icon="mic-and-person" aria-hidden="true">
+    <g transform="translate(-4.1 1.2) scale(0.9)" strokeWidth={2 / 0.9}>
+      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+      <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+      <path d="M12 19v3" />
+    </g>
+    <g transform="translate(10.5 2.1) scale(0.9)" strokeWidth={2 / 0.9}>
+      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </g>
+  </svg>
+);
 const SEGMENT_ICONS: Record<'speaker' | 'participant' | 'both', React.ComponentType<{ size?: number }>> = {
-  speaker: SideMeIcon,
-  participant: SideOtherIcon,
-  both: SideBothIcon,
+  speaker: Mic,
+  participant: Users,
+  both: MicAndPerson,
 };
 
 const ModePicker: React.FC<ModePickerProps> = ({ mode, locked, missingDeviceForMode, onSegmentClick, heard }) => {

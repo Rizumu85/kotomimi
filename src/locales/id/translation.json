@@ -91,8 +91,8 @@
     "regionNotSupported": "Layanan tidak tersedia di wilayah Anda. Silakan periksa lingkungan jaringan Anda atau coba penyedia lain.",
     "sessionActiveNotice": "Pengaturan terkunci saat sesi aktif. Harap akhiri sesi untuk mengubah pengaturan.",
     "glossaryTitle": "Kamus pribadi",
-    "glossaryWritten": "Kata",
-    "glossaryHeard": "Salah dikenali sebagai",
+    "glossaryWritten": "Ejaan yang benar",
+    "glossaryHeard": "Dikenali sebagai",
     "glossaryOptional": "Isi hanya jika salah dikenali",
     "glossarySearch": "Cari",
     "glossaryTooltip": "Tuliskan nama dan istilah khusus dalam bahasa yang digunakan saat berbicara. Jika pernah salah dikenali, isi hasil yang salah di sebelah kanan agar otomatis diperbaiki berikutnya. Beberapa model pengenalan hanya menggunakan kolom kanan ini. Anda juga bisa memilih kata yang salah dikenali dalam percakapan dan langsung memperbaikinya.",
@@ -322,7 +322,9 @@
       "theySpeak": "mereka berbicara",
       "mirror": "Mereka berbicara {{their}} → saya membaca {{mine}}"
     },
-    "noiseSuppressionFallback": "Saat ini menggunakan {{mode}}. Peredam bising yang dipilih tidak tersedia."
+    "noiseSuppressionFallback": "Saat ini menggunakan {{mode}}. Peredam bising yang dipilih tidak tersedia.",
+    "glossaryExampleWritten": "Misalnya Kotomimi",
+    "glossaryExampleHeard": "Misalnya Koto Mimi"
   },
   "simpleSettings": {
     "autoAuthenticated": "Otomatis terautentikasi melalui akun Anda",
@@ -335,7 +337,7 @@
     "recommendedOption": "{{name}} ({{label}})"
   },
   "audioPanel": {
-    "title": "Pengaturan audio",
+    "systemAudioAll": "Suara sistem (semua aplikasi)",
     "virtualMicrophone": "Mikrofon virtual",
     "virtualSpeaker": "Speaker virtual",
     "virtualMicrophoneNotice": "Pemberitahuan mikrofon virtual",
@@ -363,16 +365,11 @@
     "screenRecordingDeniedText1": "Audio lawan bicara memerlukan izin Perekaman Layar untuk menangkap audio sistem.",
     "screenRecordingDeniedText2": "Silakan buka System Preferences > Privacy & Security > Screen Recording dan aktifkan Sokuji.",
     "screenRecordingDeniedText3": "Setelah mengaktifkan izin, silakan mulai ulang aplikasi.",
-    "turnOnMicrophone": "Nyalakan mikrofon",
-    "turnOffMicrophone": "Matikan mikrofon",
-    "turnOnMonitor": "Nyalakan monitor speaker",
-    "turnOffMonitor": "Matikan monitor speaker",
     "monitorLockedByMode": "Pemantauan speaker hanya tersedia dalam mode \"{{mode}}\" — pemantauan tidak dapat berjalan bersamaan dengan Audio lawan bicara tanpa menimbulkan gema. Ubah mode terjemahan ke \"{{mode}}\" untuk mengaktifkannya kembali.",
     "refreshDevices": "Segarkan perangkat",
     "unknownDevice": "Perangkat tidak dikenal",
     "participantSource": "Sumber audio lawan bicara",
     "participantSourceDesc": "Pilih aplikasi mana yang akan diterjemahkan. \"Audio sistem\" menangkap semua yang Anda dengar, termasuk game dan musik.",
-    "turnOffParticipant": "Matikan audio lawan bicara",
     "openSystemSettings": "Buka Pengaturan Sistem",
     "screenRecordingDeniedText2Named": "Silakan buka System Settings > Privacy & Security > Screen Recording dan aktifkan \"{{app}}\".",
     "audioCaptureDeniedText2Named": "Buka System Settings > Privacy & Security > System Audio Recording Only dan aktifkan \"{{app}}\".",
@@ -558,7 +555,6 @@
       "choiceDevice": "Gunakan komputer ini",
       "endpoint": "Alamat",
       "endpointPlaceholder": "e.g. 192.168.1.10:8790",
-      "serverNeedsKey": "Perlu kunci akses",
       "bySentence": "Terjemahkan per kalimat",
       "bySentenceTooltip": "Aktif: terjemahan muncul begitu satu kalimat selesai diucapkan, lebih cepat tetapi tanpa konteks kalimat di sekitarnya. Nonaktif: seluruh bagian diterjemahkan saat pembicara berhenti sejenak, dengan konteks lengkap tetapi lebih lama.",
       "speedTesting": "Menguji kecepatan: rekaman sekitar 10 detik dikirim ke setiap tahap dengan kecepatan bicara normal. Mikrofon tidak digunakan dan tidak ada suara yang diputar.",
@@ -585,7 +581,6 @@
       "speedVerdictSlow": "Beberapa tahap tidak mampu mengikuti kecepatan bicara. Lihat keterangan di atas.",
       "speedFailed": "Pengujian tidak dapat diselesaikan: {{reason}}",
       "speedNoClip": "Belum ada rekaman uji untuk bahasa ini.",
-      "serverNeedsKeyTooltip": "Aktifkan jika perangkat lain memiliki kunci akses, misalnya Kotomimi di perangkat tersebut telah diberi kunci melalui menu opsi berbagi.",
       "serverKey": "Kunci akses",
       "phoneKey": "Kunci akses {{name}}",
       "phoneKeyNote": "Perangkat ini menggunakan kunci akses. Anda bisa melihatnya di perangkat, pada bagian “Koneksi perangkat”.",
@@ -602,10 +597,8 @@
       "auto": "Otomatis · {{name}}",
       "modelGone": "{{name}} (sudah tidak ada di perangkat tersebut)",
       "deviceDefault": "Ditentukan perangkat tersebut",
-      "advanced": "Lanjutan",
       "apiKey": "Kunci API",
       "asrApiBaseUrl": "Alamat API",
-      "asrApiNeedsKey": "API ini memerlukan kunci",
       "apiService": "Layanan",
       "apiServiceCustom": "Alamat khusus",
       "apiServiceArk": "Doubao (Volcengine Ark)",
@@ -643,8 +636,6 @@
       "kotomimiThere": "Hubungkan ke Kotomimi di perangkat itu",
       "kotomimiThereLooking": "Mencari…",
       "kotomimiThereNone": "Tidak ada Kotomimi yang sedang berbagi di perangkat itu. Buka Kotomimi di sana, aktifkan \"Bagikan ke perangkat lain\", lalu coba lagi.",
-      "pipelineModel": "Nama konfigurasi di perangkat itu",
-      "pipelineNote": "Biasanya tidak perlu diubah. Ubah hanya jika perangkat itu memakai LocalAI dengan lebih dari satu kombinasi pengenalan suara dan terjemahan.",
       "asrApiBaseUrlPlaceholder": "Misalnya https://api.openai.com/v1",
       "asrApiModelPlaceholder": "Misalnya whisper-1, whisper-large-v3",
       "hearApiNote": "Bisa memakai layanan apa pun yang menyediakan API transkripsi OpenAI, seperti OpenAI, Groq, atau LocalAI. Komputer ini membagi ucapan menjadi kalimat dan mengunggahnya untuk dikenali setelah selesai diucapkan. Jadi, teks baru muncul saat satu kalimat selesai.",
@@ -677,7 +668,7 @@
       "phoneNoMemory": "Perangkat lain saat ini tidak memiliki cukup memori untuk menjalankan model ini. Pilih model yang lebih kecil di kartunya, atau tutup aplikasi lain di perangkat tersebut.",
       "phoneModelTooBig": "{{name}} (memori perangkat tidak cukup)",
       "phoneModelGone": "{{device}} saat ini tidak menyediakan {{name}}. Pilih model lain di kartunya.",
-      "apiKeyNeeded": "API di {{address}} memerlukan kunci. Di kartu terkait, aktifkan \"API ini memerlukan kunci\" lalu masukkan kuncinya.",
+      "apiKeyNeeded": "API di {{address}} memerlukan kunci. Masukkan kunci API di kartu terkait.",
       "apiKeyRefused": "API di {{address}} menolak kunci ini. Periksa kunci API di kartu terkait.",
       "serverNoAsr": "Perangkat lain tidak memiliki model pengenalan ucapan untuk mengenali {{source}}. Kartu berbagi di perangkat itu menawarkan model untuk diunduh, atau biarkan komputer ini mendengarkan.",
       "serverNoDetect": "Perangkat lain belum punya model pengenalan ucapan yang bisa membedakan bahasa secara otomatis. Model ini diperlukan jika ada bahasa tambahan di \"Saya bicara\" atau untuk mendeteksi bahasa lawan bicara. Unduh model di perangkat itu, misalnya Qwen3-ASR, atau hapus bahasa-bahasa tersebut.",
@@ -788,7 +779,8 @@
       "noteQwen3Tts": "Paling alami, langsung bersuara. Diuji dalam bahasa Jepang, Mandarin, dan Inggris: tidak ada salah baca. Memakai sekitar 3 GB memori grafis, mendukung 10 bahasa.",
       "noteIrodori": "Hanya bahasa Jepang. Hasil uji: tidak ada salah baca, sekitar setengah detik per kalimat. Memakai sekitar 1.7 GB memori grafis.",
       "noteQwen3TtsBase": "Membacakan teks dengan suaramu sendiri. Cukup rekam sekitar sepuluh detik untuk mengkloning suaramu. Saat pertama kali memakai tiap suara, tunggu beberapa detik hingga dua puluh sekian detik. Setelah itu, suara langsung terdengar. Perlu sekitar 3 GB memori grafis dan mendukung 10 bahasa.",
-      "noteQwen3TtsBaseSmall": "Membacakan teks dengan suara Anda seperti 1.7B. Lebih ringan dan cepat, dengan hasil yang sama miripnya dengan suara Anda dalam pengujian. Memakai sekitar 2 GB memori GPU dan mendukung 10 bahasa."
+      "noteQwen3TtsBaseSmall": "Membacakan teks dengan suara Anda seperti 1.7B. Lebih ringan dan cepat, dengan hasil yang sama miripnya dengan suara Anda dalam pengujian. Memakai sekitar 2 GB memori GPU dan mendukung 10 bahasa.",
+      "apiKeyOptional": "Biarkan kosong jika tidak diperlukan"
     }
   },
   "logsPanel": {
@@ -1551,7 +1543,7 @@
       "models": {
         "title": "Model",
         "content": "Unduh model di sini — satu untuk tiap tahap. Coba beberapa; pilihan pertama bukan satu-satunya yang bagus.",
-        "content_kotomimi": "Di bagian atas, \"Paket\" menyediakan tiga pilihan kombinasi model yang disesuaikan untuk komputer ini. Pilih satu lalu tekan \"Gunakan paket ini\". Model akan diunduh dan diganti secara otomatis. Kedua sisi bisa memakai model berbeda, satu di prosesor dan satu di kartu grafis, agar lebih hemat memori grafis. Untuk memilih sendiri, buka \"Pustaka model\" di kartu tahap. Setiap model diberi keterangan apakah bisa berjalan lancar di komputer ini."
+        "content_kotomimi": "Di bagian atas, \"Preset lokal\" menyediakan tiga pilihan kombinasi model yang disesuaikan untuk komputer ini. Pilih satu lalu tekan \"Gunakan paket ini\". Model akan diunduh dan diganti secara otomatis. Kedua sisi bisa memakai model berbeda, satu di prosesor dan satu di kartu grafis, agar lebih hemat memori grafis. Untuk memilih sendiri, buka \"Pustaka model\" di kartu tahap. Setiap model diberi keterangan apakah bisa berjalan lancar di komputer ini."
       },
       "start": {
         "title": "Mulai",
@@ -1783,7 +1775,7 @@
       "notConnected": "Belum terhubung",
       "turnOnOsc": "Aktifkan OSC di menu cepat VRChat",
       "muteGate": "Jangan kenali ucapan saya saat mikrofon dibisukan di VRChat",
-      "chatbox": "Di atas avatar saya",
+      "chatbox": "Kotak obrolan",
       "chatboxOff": "Nonaktif",
       "chatboxSource": "Asli",
       "chatboxTranslation": "Terjemahan",
@@ -1952,7 +1944,8 @@
       "gateTestStop": "Hentikan pengujian",
       "gateHint": "Klik ikon mikrofon, lalu ucapkan beberapa kalimat. Atur penanda di bawah tingkat bilah saat Anda berbicara, tetapi di atas tingkatnya saat hanya speaker yang bersuara.",
       "gateQuiet": "Belum ada suara dari mikrofon.",
-      "echoAction": "Gunakan headphone untuk memutus umpan balik, atau naikkan ambang aktivasi mikrofon di Pengaturan → Mikrofon."
+      "echoAction": "Gunakan headphone untuk memutus umpan balik, atau naikkan ambang aktivasi mikrofon di Pengaturan → Mikrofon.",
+      "gateTesting": "Ucapkan beberapa kata. Atur penanda di bawah level yang dicapai indikator saat Anda bicara dan di atas levelnya saat hanya speaker yang berbunyi."
     },
     "lan": {
       "title": "Bagikan ke perangkat lain",
@@ -2020,7 +2013,7 @@
       "muted": "Dibisukan di VRChat",
       "title": "Headset VR",
       "help": "Di SteamVR, ucapan lawan bicara muncul di bawah garis pandang Anda. Panel pergelangan tangan adalah jendela kecil di desktop. Tambahkan sebagai jendela di XSOverlay untuk memasangnya di pergelangan tangan, lalu ganti bahasa, jeda, nyalakan atau matikan tampilan di atas kepala, atau coba model lain.",
-      "chatbox": "Tampilan di atas kepala",
+      "chatbox": "Chatbox",
       "panelTitle": "Panel pergelangan tangan Kotomimi",
       "strip": "Subtitel",
       "wrist": "Panel pergelangan tangan",
@@ -2065,7 +2058,7 @@
       }
     },
     "plans": {
-      "title": "Pilihan konfigurasi",
+      "title": "Preset lokal",
       "light": "Ringan",
       "balanced": "Seimbang",
       "accurate": "Akurat",

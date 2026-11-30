@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Info, Languages } from 'lucide-react';
+import { ArrowLeftRight, CircleHelp, Languages } from 'lucide-react';
 import { useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import Tooltip from '../Tooltip/Tooltip';
@@ -139,7 +139,7 @@ export function LanguagePairSection({ provider, settings, pair, onChange, disabl
           position="top"
         >
           <button type="button" className="language-section-help" aria-label={t('simpleConfig.translationLanguages')}>
-            <Info size={16} />
+            <CircleHelp size={15} />
           </button>
         </Tooltip>
         {shared && <HearerButton hearer={shared} {...(onOpenHearing ? { onOpen: onOpenHearing } : {})} />}

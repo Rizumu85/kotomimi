@@ -1,4 +1,8 @@
 {
+  "audioPanel.systemAudioAll": {
+    "en": "System audio (all apps)",
+    "text": "Dźwięk systemu (wszystkie aplikacje)"
+  },
   "audioSystem.installCommand": {
     "en": "sudo apt install pulseaudio-utils",
     "text": "sudo apt install pulseaudio-utils"
@@ -86,6 +90,10 @@
   "fork.audio.gateTest": {
     "en": "Test the microphone: the bar shows its level",
     "text": "Test mikrofonu: pasek pokazuje aktualną głośność"
+  },
+  "fork.audio.gateTesting": {
+    "en": "Speak: set the mark under where the bar reaches, and above where it sits while only your speakers play.",
+    "text": "Powiedz kilka słów. Ustaw znacznik poniżej poziomu, do którego sięga pasek, gdy mówisz, ale powyżej poziomu, który pokazuje, gdy słychać tylko głośniki."
   },
   "fork.audio.gateTestStop": {
     "en": "Stop the test",
@@ -740,8 +748,8 @@
     "text": "Automatyczne przełączenie po pobraniu: {{percent}}%"
   },
   "fork.plans.title": {
-    "en": "Plans",
-    "text": "Zestawy"
+    "en": "Local presets",
+    "text": "Lokalne ustawienia wstępne"
   },
   "fork.plans.translation": {
     "en": "Translation",
@@ -1496,8 +1504,8 @@
     "text": "Panel na nadgarstku"
   },
   "fork.vrchat.chatbox": {
-    "en": "Above my avatar",
-    "text": "Nad moim awatarem"
+    "en": "Chatbox",
+    "text": "Okno czatu"
   },
   "fork.vrchat.chatboxHearBoth": {
     "en": "Switch to Both",
@@ -1775,17 +1783,17 @@
     "en": "No other device is chosen yet. In Settings, under \"Another device\", search for it or type its address.",
     "text": "Nie wybrano jeszcze drugiego urządzenia. Wyszukaj je lub wpisz jego adres w ustawieniach, w sekcji „Inne urządzenie”."
   },
-  "providers.localai.advanced": {
-    "en": "Advanced",
-    "text": "Zaawansowane"
-  },
   "providers.localai.apiKey": {
     "en": "API key",
     "text": "Klucz API"
   },
   "providers.localai.apiKeyNeeded": {
-    "en": "The API at {{address}} asks for a key. In its card, turn on \"The API asks for a key\" and enter it.",
-    "text": "API ({{address}}) wymaga klucza. W odpowiednim panelu włącz „To API wymaga klucza” i wpisz go."
+    "en": "The API at {{address}} asks for a key. Enter it in its card.",
+    "text": "API pod adresem {{address}} wymaga klucza. Wpisz klucz API na odpowiedniej karcie."
+  },
+  "providers.localai.apiKeyOptional": {
+    "en": "Leave empty if it needs none",
+    "text": "Zostaw puste, jeśli klucz nie jest potrzebny"
   },
   "providers.localai.apiKeyRefused": {
     "en": "The API at {{address}} did not accept the key. Check the API key in its card.",
@@ -1842,10 +1850,6 @@
   "providers.localai.asrApiModelPlaceholder": {
     "en": "e.g. whisper-1, whisper-large-v3",
     "text": "np. whisper-1, whisper-large-v3"
-  },
-  "providers.localai.asrApiNeedsKey": {
-    "en": "The API asks for a key",
-    "text": "To API wymaga klucza"
   },
   "providers.localai.asrFixedNote": {
     "en": "That device is reached as a plain LocalAI, which always hears with its own default recognizer when the translation or the feedback uses a model chosen here. Through the Kotomimi on that device, the recognizer can be chosen here.",
@@ -2415,14 +2419,6 @@
     "en": "{{device}} does not answer. Check that it is sharing, on the same Wi-Fi as this computer.",
     "text": "{{device}} nie odpowiada. Sprawdź, czy udostępnia połączenie i jest w tej samej sieci Wi‑Fi co ten komputer."
   },
-  "providers.localai.pipelineModel": {
-    "en": "Setup name on that device",
-    "text": "Nazwa konfiguracji na tamtym urządzeniu"
-  },
-  "providers.localai.pipelineNote": {
-    "en": "Normally left alone. Change it only when that device is a LocalAI set up with more than one combination of recognition and translation.",
-    "text": "Zwykle nie trzeba tego zmieniać. Zmień tylko wtedy, gdy na tamtym urządzeniu działa LocalAI z więcej niż jednym zestawem rozpoznawania mowy i tłumaczenia."
-  },
   "providers.localai.placeDevice": {
     "en": "This computer",
     "text": "Ten komputer"
@@ -2824,8 +2820,8 @@
     "text": "Słownik jest pełny"
   },
   "settings.glossaryHeard": {
-    "en": "Misheard as",
-    "text": "Błędnie rozpoznane jako"
+    "en": "Recognized as",
+    "text": "Rozpoznano jako"
   },
   "settings.glossaryOptional": {
     "en": "Only if misheard",
@@ -2844,8 +2840,8 @@
     "text": "O własnym słowniku"
   },
   "settings.glossaryWritten": {
-    "en": "Word",
-    "text": "Słowo"
+    "en": "Correct spelling",
+    "text": "Poprawna pisownia"
   },
   "settings.model": {
     "en": "Model",
@@ -2944,8 +2940,8 @@
     "text": "Języki"
   },
   "tour.steps.models.content_kotomimi": {
-    "en": "At the top, Plans pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
-    "text": "U góry znajdziesz trzy „Zestawy” modeli dobrane do tego komputera. Wybierz jeden i kliknij „Użyj tego zestawu”, a aplikacja sama pobierze modele i je włączy. Obie strony mogą używać różnych modeli: jeden na procesorze, drugi na karcie graficznej, co oszczędza pamięć karty. Jeśli chcesz wybrać samodzielnie, kliknij „Biblioteka modeli” na karcie etapu. Przy każdym modelu zobaczysz, czy będzie działał płynnie na tym komputerze."
+    "en": "At the top, Local presets pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
+    "text": "U góry, w sekcji „Lokalne ustawienia wstępne”, znajdziesz trzy zestawy modeli dobrane do tego komputera. Wybierz jeden i kliknij „Użyj tego zestawu”, a aplikacja sama pobierze modele i je włączy. Obie strony mogą używać różnych modeli: jeden na procesorze, drugi na karcie graficznej, co oszczędza pamięć karty. Jeśli chcesz wybrać samodzielnie, kliknij „Biblioteka modeli” na karcie etapu. Przy każdym modelu zobaczysz, czy będzie działał płynnie na tym komputerze."
   },
   "tour.steps.provider-settings.content_kotomimi": {
     "en": "Each stage has a card here: recognition, translation, grammar feedback. In its card you choose where it runs — another device on your network, an API model, or this computer — and, right under that, its model. Under Settings → Provider this computer's models can also be shared with another device.",

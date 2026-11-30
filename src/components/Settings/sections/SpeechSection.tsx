@@ -1,4 +1,4 @@
-import { ChevronRight, Mic } from 'lucide-react';
+import { ChevronDown, Mic } from 'lucide-react';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Tooltip from '../../Tooltip/Tooltip';
@@ -74,13 +74,16 @@ function ProviderTurnDetection({ locked }: { locked: boolean }) {
     <div className="setting-item turn-detection-tuning">
       <div className="setting-label">
         <button type="button" className="turn-detection-disclosure" aria-expanded={expanded} aria-controls={controlsId} onClick={() => setExpanded(!expanded)}>
-          <ChevronRight size={16} aria-hidden="true" />
           <span className="turn-detection-labels">
             <span>{t('fork.speechDetection.title', 'Speech detection')}</span>
             <span className="turn-detection-summary"><Summary {...props} /></span>
           </span>
         </button>
         {Help && <Help {...props} />}
+        {/* Fork: the chevron at the row's end, as on the provider's folding cards; the name above is the control. */}
+        <button type="button" className="turn-detection-chevron" aria-hidden="true" tabIndex={-1} onClick={() => setExpanded(!expanded)}>
+          <ChevronDown size={15} />
+        </button>
       </div>
       <div id={controlsId} hidden={!expanded} className="turn-detection-controls">
         <ProviderTurnDetectionControls providers={providers} disabled={locked} />

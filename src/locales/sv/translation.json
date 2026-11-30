@@ -91,8 +91,8 @@
     "regionNotSupported": "Tjänsten är inte tillgänglig i din region. Kontrollera din nätverksmiljö eller prova en annan leverantör.",
     "sessionActiveNotice": "Inställningar kan inte ändras under en aktiv session",
     "glossaryTitle": "Personlig ordlista",
-    "glossaryWritten": "Ord",
-    "glossaryHeard": "Feltolkat som",
+    "glossaryWritten": "Rätt stavning",
+    "glossaryHeard": "Känns igen som",
     "glossaryOptional": "Bara om det feltolkats",
     "glossarySearch": "Sök",
     "glossaryTooltip": "Skriv in namn och specialord på det språk de sägs på. Om ett ord har feltolkats, skriv in feltolkningen till höger så rättas den automatiskt framöver. Vissa taligenkänningsmodeller använder bara den högra kolumnen. Du kan också markera ett feltolkat ord i samtalet och rätta det direkt där.",
@@ -322,7 +322,9 @@
       "theySpeak": "de talar",
       "mirror": "De talar {{their}} → jag läser {{mine}}"
     },
-    "noiseSuppressionFallback": "Använder just nu {{mode}}. Den valda brusreduceringen är inte tillgänglig."
+    "noiseSuppressionFallback": "Använder just nu {{mode}}. Den valda brusreduceringen är inte tillgänglig.",
+    "glossaryExampleWritten": "T.ex. Kotomimi",
+    "glossaryExampleHeard": "T.ex. Koto Mimi"
   },
   "simpleSettings": {
     "autoAuthenticated": "Automatiskt autentiserad via ditt konto",
@@ -335,7 +337,7 @@
     "recommendedOption": "{{name}} ({{label}})"
   },
   "audioPanel": {
-    "title": "Ljudinställningar",
+    "systemAudioAll": "Systemljud (alla appar)",
     "virtualMicrophone": "Virtuell mikrofon",
     "virtualSpeaker": "Virtuell högtalare",
     "virtualMicrophoneNotice": "Meddelande om virtuell mikrofon",
@@ -363,16 +365,11 @@
     "screenRecordingDeniedText1": "Den andras ljud kräver behörighet för skärminspelning för att fånga systemljud.",
     "screenRecordingDeniedText2": "Gå till Systeminställningar > Integritet och säkerhet > Skärminspelning och aktivera Sokuji.",
     "screenRecordingDeniedText3": "Starta om appen när du har aktiverat behörigheten.",
-    "turnOnMicrophone": "Slå på mikrofon",
-    "turnOffMicrophone": "Stäng av mikrofon",
-    "turnOnMonitor": "Slå på högtalarmonitor",
-    "turnOffMonitor": "Stäng av högtalarmonitor",
     "monitorLockedByMode": "Högtalarmonitorering är endast tillgänglig i läget \"{{mode}}\" — den kan inte köras samtidigt som Den andras ljud utan att orsaka eko. Byt översättningsläge till \"{{mode}}\" för att aktivera den igen.",
     "refreshDevices": "Uppdatera enheter",
     "unknownDevice": "Okänd enhet",
     "participantSource": "Den andras ljudkälla",
     "participantSourceDesc": "Välj vilket program som ska översättas. 'Systemljud' fångar allt du hör, inklusive spel och musik.",
-    "turnOffParticipant": "Stäng av den andras ljud",
     "openSystemSettings": "Öppna Systeminställningar",
     "screenRecordingDeniedText2Named": "Gå till Systeminställningar > Integritet och säkerhet > Skärminspelning och aktivera \"{{app}}\".",
     "audioCaptureDeniedText2Named": "Öppna Systeminställningar > Integritet och säkerhet > Endast inspelning av systemljud och aktivera \"{{app}}\".",
@@ -558,7 +555,6 @@
       "choiceDevice": "Använd den här datorn",
       "endpoint": "Adress",
       "endpointPlaceholder": "e.g. 192.168.1.10:8790",
-      "serverNeedsKey": "Den kräver en åtkomstnyckel",
       "bySentence": "Översätt mening för mening",
       "bySentenceTooltip": "På: varje mening översätts så snart den är avslutad. Översättningen visas tidigare, men saknar sammanhang från meningarna runt omkring. Av: hela stycket översätts när personen pausar. Då finns hela sammanhanget med, men väntan blir längre.",
       "speedTesting": "Testar hastigheten: en inspelning på cirka 10 sekunder skickas genom varje steg i normal talhastighet. Mikrofonen används inte och inget ljud spelas upp.",
@@ -585,7 +581,6 @@
       "speedVerdictSlow": "Vissa steg hänger inte med i talhastigheten. Se informationen ovan.",
       "speedFailed": "Testet kunde inte slutföras: {{reason}}",
       "speedNoClip": "Det finns ingen testinspelning för det här språket ännu.",
-      "serverNeedsKeyTooltip": "Slå på detta om den andra enheten har en åtkomstnyckel, till exempel om en nyckel har ställts in under delningsalternativen i Kotomimi på den enheten.",
       "serverKey": "Åtkomstnyckel",
       "phoneKey": "Åtkomstnyckel för {{name}}",
       "phoneKeyNote": "Den här enheten kräver en åtkomstnyckel. Den visas på enheten under Enhetsanslutning.",
@@ -602,10 +597,8 @@
       "auto": "Automatiskt · {{name}}",
       "modelGone": "{{name}} (finns inte längre på den enheten)",
       "deviceDefault": "Låt den enheten välja",
-      "advanced": "Avancerat",
       "apiKey": "API-nyckel",
       "asrApiBaseUrl": "API-adress",
-      "asrApiNeedsKey": "Detta API kräver en nyckel",
       "apiService": "Tjänst",
       "apiServiceCustom": "Egen adress",
       "apiServiceArk": "Doubao (Volcengine Ark)",
@@ -643,8 +636,6 @@
       "kotomimiThere": "Anslut till Kotomimi på enheten",
       "kotomimiThereLooking": "Söker…",
       "kotomimiThereNone": "Ingen Kotomimi delar på den enheten. Öppna Kotomimi där, slå på ”Dela med andra enheter” och försök igen.",
-      "pipelineModel": "Konfigurationsnamn på enheten",
-      "pipelineNote": "Behöver oftast inte ändras. Ändra bara om enheten kör LocalAI med flera kombinationer av taligenkänning och översättning.",
       "asrApiBaseUrlPlaceholder": "T.ex. https://api.openai.com/v1",
       "asrApiModelPlaceholder": "T.ex. whisper-1, whisper-large-v3",
       "hearApiNote": "Alla tjänster med OpenAI:s transkriptions-API fungerar, till exempel OpenAI, Groq och LocalAI. Den här datorn delar upp talet i meningar och skickar varje mening för taligenkänning när den är färdig. Texten visas därför först när en mening är färdig.",
@@ -677,7 +668,7 @@
       "phoneNoMemory": "Den andra enheten har inte tillräckligt med minne för den här modellen just nu. Välj en mindre modell i kortet eller stäng andra appar på den.",
       "phoneModelTooBig": "{{name}} (otillräckligt minne på enheten)",
       "phoneModelGone": "{{device}} lånar inte ut {{name}} just nu. Välj en annan modell i kortet.",
-      "apiKeyNeeded": "API på {{address}} kräver en nyckel. Slå på ”Detta API kräver en nyckel” i motsvarande kort och ange nyckeln.",
+      "apiKeyNeeded": "API:t på {{address}} kräver en nyckel. Ange API-nyckeln i motsvarande kort.",
       "apiKeyRefused": "API på {{address}} godkände inte nyckeln. Kontrollera API-nyckeln i motsvarande kort.",
       "serverNoAsr": "Den andra enheten saknar en taligenkänningsmodell för {{source}}. På dess delningskort kan du ladda ner en eller låta den här datorn känna igen talet.",
       "serverNoDetect": "Den andra enheten saknar en taligenkänningsmodell som kan skilja mellan språk. Den behövs när du lägger till fler språk under ”Jag talar” eller identifierar motpartens språk automatiskt. Ladda först ner en sådan modell på den enheten, till exempel Qwen3-ASR, eller ta bort de språken.",
@@ -788,7 +779,8 @@
       "noteQwen3Tts": "Naturligast och börjar tala direkt. Inga felläsningar i tester på japanska, kinesiska och engelska. Använder cirka 3 GB grafikminne och stöder 10 språk.",
       "noteIrodori": "Talar bara japanska. Inga felläsningar i tester, cirka en halv sekund per mening. Använder cirka 1.7 GB grafikminne.",
       "noteQwen3TtsBase": "Läser upp text med din egen röst. Spela in ungefär tio sekunder tal för att klona rösten. Första gången du använder en röst kan det ta allt från några sekunder till närmare en halv minut. Därefter börjar uppläsningen direkt. Använder cirka 3 GB grafikminne och stöder 10 språk.",
-      "noteQwen3TtsBaseSmall": "Läser upp text med din egen röst, precis som 1.7B. Modellen är lättare och snabbare, och i tester låter den lika mycket som du. Använder cirka 2 GB grafikminne och stöder 10 språk."
+      "noteQwen3TtsBaseSmall": "Läser upp text med din egen röst, precis som 1.7B. Modellen är lättare och snabbare, och i tester låter den lika mycket som du. Använder cirka 2 GB grafikminne och stöder 10 språk.",
+      "apiKeyOptional": "Lämna tomt om ingen nyckel behövs"
     }
   },
   "logsPanel": {
@@ -1551,7 +1543,7 @@
       "models": {
         "title": "Modeller",
         "content": "Ladda ner modeller här — en per steg. Prova några olika; det första valet är inte det enda som fungerar bra.",
-        "content_kotomimi": "Högst upp finns tre färdiga modellpaket anpassade för den här datorn. Välj ett och tryck på ”Använd det här paketet”, så laddas modellerna ner och aktiveras automatiskt. De två sidorna kan använda olika modeller, en på processorn och en på grafikkortet, vilket sparar grafikminne. Vill du välja själv öppnar du ”Modellbibliotek” i kortet för ett steg. Vid varje modell står det om den kan köras smidigt på den här datorn."
+        "content_kotomimi": "Högst upp, under ”Lokala förinställningar”, finns tre färdiga modellpaket anpassade för den här datorn. Välj ett och tryck på ”Använd det här paketet”, så laddas modellerna ner och aktiveras automatiskt. De två sidorna kan använda olika modeller, en på processorn och en på grafikkortet, vilket sparar grafikminne. Vill du välja själv öppnar du ”Modellbibliotek” i kortet för ett steg. Vid varje modell står det om den kan köras smidigt på den här datorn."
       },
       "start": {
         "title": "Starta",
@@ -1783,7 +1775,7 @@
       "notConnected": "Inte ansluten",
       "turnOnOsc": "Aktivera OSC i snabbmenyn i VRChat",
       "muteGate": "Känn inte igen mitt tal när mikrofonen är avstängd i VRChat",
-      "chatbox": "Ovanför min avatar",
+      "chatbox": "Chattruta",
       "chatboxOff": "Av",
       "chatboxSource": "Original",
       "chatboxTranslation": "Översättning",
@@ -1952,7 +1944,8 @@
       "gateTestStop": "Stoppa testet",
       "gateHint": "Tryck på mikrofonikonen och säg några meningar. Placera markeringen under nivån som stapeln når när du talar, men över nivån när bara högtalarna hörs.",
       "gateQuiet": "Inget ljud från mikrofonen än.",
-      "echoAction": "Använd hörlurar för att bryta ljudslingan, eller höj mikrofonens aktiveringströskel under Inställningar → Mikrofon."
+      "echoAction": "Använd hörlurar för att bryta ljudslingan, eller höj mikrofonens aktiveringströskel under Inställningar → Mikrofon.",
+      "gateTesting": "Säg några ord. Sätt markören under nivån som stapeln når när du pratar, men över nivån när det bara hörs ljud från högtalarna."
     },
     "lan": {
       "title": "Dela med andra enheter",
@@ -2020,7 +2013,7 @@
       "muted": "Ljudet är avstängt i VRChat",
       "title": "VR-headset",
       "help": "I SteamVR visas den andra personens ord under ditt synfält. Handledspanelen är ett litet fönster på skrivbordet. Lägg till det som ett fönster i XSOverlay för att bära det på handleden och byta språk, pausa, slå på eller av visningen ovanför huvudet eller prova en annan modell.",
-      "chatbox": "Visning ovanför huvudet",
+      "chatbox": "Chatbox",
       "panelTitle": "Kotomimi handledspanel",
       "strip": "Undertexter",
       "wrist": "Handledspanel",
@@ -2065,7 +2058,7 @@
       }
     },
     "plans": {
-      "title": "Alternativ",
+      "title": "Lokala förinställningar",
       "light": "Lätt",
       "balanced": "Balanserat",
       "accurate": "Exakt",

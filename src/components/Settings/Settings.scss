@@ -150,11 +150,32 @@
     color: vars.$text-primary;
     cursor: pointer;
 
-    > svg { flex-shrink: 0; }
-    &[aria-expanded='true'] > svg { transform: rotate(90deg); }
     &:hover { color: vars.$color-primary; }
     &:focus-visible { @include vars.focus-ring; }
   }
+
+  // Fork: the row's chevron at its end (the provider cards' `.kt-fold__chevron`), turned while the row is open.
+  .turn-detection-chevron {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin-left: auto;
+    padding: 0;
+    color: vars.$text-muted;
+    background: none;
+    border: none;
+    border-radius: vars.$radius-sm;
+    cursor: pointer;
+
+    svg { transition: transform 0.2s ease; }
+    &:hover { color: vars.$text-primary; }
+    @media (prefers-reduced-motion: reduce) { svg { transition: none; } }
+  }
+
+  .turn-detection-disclosure[aria-expanded='true'] ~ .turn-detection-chevron svg { transform: rotate(180deg); }
 
   .turn-detection-labels {
     display: flex;
@@ -178,6 +199,17 @@
     font-weight: vars.$weight-semibold;
     color: vars.$text-primary;
     position: relative;
+
+    // Fork: whether the section's channel is on, at the heading's end (the audio sections).
+    .section-switch {
+      flex-shrink: 0;
+      margin-left: auto;
+      font-size: vars.$font-body;
+      font-weight: vars.$weight-normal;
+    }
+
+    // Fork: a heading with nothing under it (a switch that is off) closes the section by itself.
+    &:last-child { margin-bottom: 0; }
 
     .section-refresh-button {
       margin-left: auto;
@@ -678,55 +710,37 @@
   }
 }
 
-// Device list styles (shared)
+// Device list styles (shared): one menu of a channel's devices, its refresh beside it (DeviceList.tsx).
 .device-list {
-  .device-option {
-    // The shared option-row dialect (see _variables.scss) — same voice as
-    // the engine picker's rows, per the 2026-08-22 unification decision.
-    @include vars.option-row;
-    display: flex;
+  display: flex;
+  align-items: center;
+  gap: vars.$space-2;
+
+  .device-select {
+    flex: 1;
+    min-width: 0;
+    border-radius: vars.$radius-lg;
+  }
+
+  .device-list__refresh {
+    display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
-    justify-content: space-between;
-    margin-bottom: 4px;
+    justify-content: center;
+    width: vars.$control-height;
+    height: vars.$control-height;
+    padding: 0;
+    color: vars.$text-muted;
+    background: vars.$bg-control;
+    border: 1px solid vars.$border-default;
+    border-radius: vars.$radius-lg;
     cursor: pointer;
-    position: relative;
 
-    &:hover:not(.disabled) {
-      @include vars.option-row-hover;
-    }
+    &:hover:not(:disabled) { color: vars.$text-primary; background: vars.$bg-hover; }
+    &:disabled { @include vars.disabled-state; }
+    &:focus-visible { @include vars.focus-ring; }
 
-    &.selected {
-      @include vars.option-row-selected;
-    }
-
-    &:focus-visible {
-      @include vars.focus-ring;
-    }
-
-    &.disabled {
-      @include vars.disabled-state;
-
-      &:hover {
-        border-color: vars.$border-subtle;
-        background: color-mix(in srgb, vars.$overlay-fg 2%, transparent);
-      }
-    }
-
-    &.loading {
-      opacity: 0.7;
-    }
-
-    span {
-      flex: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .virtual-indicator {
-      margin-left: 8px;
-      flex-shrink: 0;
-    }
+    .spinning { animation: spin 1s linear infinite; }
   }
 }
 
@@ -1470,6 +1484,11 @@
       .provider-recommended {
         display: none;
       }
+
+      // Fork: closed, the name alone, one line high as the rows under it; what each one does is read in the menu.
+      .provider-select__description {
+        display: none;
+      }
     }
 
     &::picker(select) {
@@ -1512,6 +1531,11 @@
   // width rather than the whole settings panel's — the picker can be
   // narrower than the panel (e.g. inside a pushed sub-page).
   container-type: inline-size;
+
+  // Fork: the corners of the cards and sections around it.
+  .provider-select {
+    border-radius: vars.$radius-lg;
+  }
 }
 
 /* Engine status line (local_native only): one line under the provider

@@ -68,13 +68,24 @@ export function PlanCard({ settings, pair, speed, speedShown, onSpeedTest, ready
       <ChevronDown size={14} className={`kt-plan__chevron${unfolded ? ' is-open' : ''}`} />
     </button>
   );
+  // Folded, it reads as the stages do: the name, the plan in use on the line under it, the chevron at the end; the
+  // whole head opens it. On one line beside the name it had left the card half empty (the user, 2026-11-29).
   if (!unfolded) {
+    // The plan in use and what it holds of the graphics card: beside the stages' place and model, a name alone had
+    // left the line short.
+    const inUse = plans.find((p) => p.id === current);
+    const now = inUse ? `${t(`fork.plans.${inUse.id}`)} · ${t('fork.plans.vram', { size: gb(inUse.vramMB) })}` : t('fork.plans.custom');
     return (
       <section className="kt-card kt-plan kt-plan--folded" id="plans-section" aria-label={t('fork.plans.title')}>
-        <h4 className="kt-card__head">
+        <h4 className="kt-card__head" onClick={(e) => { if (!(e.target as Element).closest('button')) setExpanded(true); }}>
           <span className="kt-card__icon"><SlidersHorizontal size={14} /></span>
-          <span className="kt-card__title">{t('fork.plans.title')}</span>
-          {fold}
+          <span className="kt-card__names">
+            <span className="kt-card__name"><span className="kt-card__title">{t('fork.plans.title')}</span></span>
+            <span className="kt-card__summary">{now}</span>
+          </span>
+          <button type="button" className="kt-fold__chevron kt-plan__unfold" onClick={() => setExpanded(true)} aria-expanded={false} aria-label={t('fork.plans.title')}>
+            <ChevronDown size={15} />
+          </button>
         </h4>
       </section>
     );

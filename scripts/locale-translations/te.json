@@ -1,4 +1,8 @@
 {
+  "audioPanel.systemAudioAll": {
+    "en": "System audio (all apps)",
+    "text": "సిస్టమ్ ధ్వని (అన్ని యాప్‌లు)"
+  },
   "audioSystem.installCommand": {
     "en": "sudo apt install pulseaudio-utils",
     "text": "sudo apt install pulseaudio-utils"
@@ -82,6 +86,10 @@
   "fork.audio.gateTest": {
     "en": "Test the microphone: the bar shows its level",
     "text": "మైక్ పరీక్ష: బార్ ప్రస్తుత శబ్ద స్థాయిని చూపిస్తుంది"
+  },
+  "fork.audio.gateTesting": {
+    "en": "Speak: set the mark under where the bar reaches, and above where it sits while only your speakers play.",
+    "text": "కొన్ని మాటలు మాట్లాడండి. మీరు మాట్లాడినప్పుడు బార్ చేరే స్థాయి కంటే కింద, స్పీకర్ల నుంచే శబ్దం వస్తున్నప్పుడు బార్ ఉండే స్థాయి కంటే పైన గుర్తు పెట్టండి."
   },
   "fork.audio.gateTestStop": {
     "en": "Stop the test",
@@ -736,8 +744,8 @@
     "text": "డౌన్‌లోడ్ పూర్తయ్యాక స్వయంగా మారుతుంది: {{percent}}%"
   },
   "fork.plans.title": {
-    "en": "Plans",
-    "text": "ఎంపికలు"
+    "en": "Local presets",
+    "text": "లోకల్ ప్రీసెట్‌లు"
   },
   "fork.plans.translation": {
     "en": "Translation",
@@ -1492,8 +1500,8 @@
     "text": "మణికట్టు ప్యానెల్"
   },
   "fork.vrchat.chatbox": {
-    "en": "Above my avatar",
-    "text": "నా అవతార్ తలపైన"
+    "en": "Chatbox",
+    "text": "చాట్ బాక్స్"
   },
   "fork.vrchat.chatboxHearBoth": {
     "en": "Switch to Both",
@@ -1759,17 +1767,17 @@
     "en": "No other device is chosen yet. In Settings, under \"Another device\", search for it or type its address.",
     "text": "మరో పరికరాన్ని ఇంకా ఎంచుకోలేదు. సెట్టింగ్‌లలో “మరో పరికరం” కింద వెతకండి లేదా దాని చిరునామా ఇవ్వండి."
   },
-  "providers.localai.advanced": {
-    "en": "Advanced",
-    "text": "అధునాతన"
-  },
   "providers.localai.apiKey": {
     "en": "API key",
     "text": "API కీ"
   },
   "providers.localai.apiKeyNeeded": {
-    "en": "The API at {{address}} asks for a key. In its card, turn on \"The API asks for a key\" and enter it.",
-    "text": "{{address}} వద్ద APIకి కీ అవసరం. సంబంధిత కార్డ్‌లో “ఈ APIకి కీ అవసరం” ఆన్ చేసి కీ ఇవ్వండి."
+    "en": "The API at {{address}} asks for a key. Enter it in its card.",
+    "text": "{{address}} వద్ద ఉన్న APIకి కీ అవసరం. సంబంధిత కార్డులో API కీని నమోదు చేయండి."
+  },
+  "providers.localai.apiKeyOptional": {
+    "en": "Leave empty if it needs none",
+    "text": "అవసరం లేకపోతే ఖాళీగా ఉంచండి"
   },
   "providers.localai.apiKeyRefused": {
     "en": "The API at {{address}} did not accept the key. Check the API key in its card.",
@@ -1826,10 +1834,6 @@
   "providers.localai.asrApiModelPlaceholder": {
     "en": "e.g. whisper-1, whisper-large-v3",
     "text": "ఉదా. whisper-1, whisper-large-v3"
-  },
-  "providers.localai.asrApiNeedsKey": {
-    "en": "The API asks for a key",
-    "text": "ఈ APIకి కీ అవసరం"
   },
   "providers.localai.asrFixedNote": {
     "en": "That device is reached as a plain LocalAI, which always hears with its own default recognizer when the translation or the feedback uses a model chosen here. Through the Kotomimi on that device, the recognizer can be chosen here.",
@@ -2399,14 +2403,6 @@
     "en": "{{device}} does not answer. Check that it is sharing, on the same Wi-Fi as this computer.",
     "text": "{{device}} స్పందించడం లేదు. అది షేరింగ్‌లో ఉందో, ఈ కంప్యూటర్‌తో అదే Wi-Fiలో ఉందో తనిఖీ చేయండి."
   },
-  "providers.localai.pipelineModel": {
-    "en": "Setup name on that device",
-    "text": "ఆ పరికరంలోని కాన్ఫిగరేషన్ పేరు"
-  },
-  "providers.localai.pipelineNote": {
-    "en": "Normally left alone. Change it only when that device is a LocalAI set up with more than one combination of recognition and translation.",
-    "text": "సాధారణంగా మార్చనవసరం లేదు. ఆ పరికరంలో LocalAI ఉండి, గుర్తింపు–అనువాద మోడళ్ల కలయికలు ఒకటి కంటే ఎక్కువగా ఉన్నప్పుడే మార్చాలి."
-  },
   "providers.localai.placeDevice": {
     "en": "This computer",
     "text": "ఈ కంప్యూటర్"
@@ -2796,8 +2792,8 @@
     "text": "పదకోశం నిండిపోయింది"
   },
   "settings.glossaryHeard": {
-    "en": "Misheard as",
-    "text": "తప్పుగా వినిపించినది"
+    "en": "Recognized as",
+    "text": "ఇలా గుర్తించింది"
   },
   "settings.glossaryOptional": {
     "en": "Only if misheard",
@@ -2816,8 +2812,8 @@
     "text": "వ్యక్తిగత పదకోశం గురించి"
   },
   "settings.glossaryWritten": {
-    "en": "Word",
-    "text": "పదం"
+    "en": "Correct spelling",
+    "text": "సరైన రాత"
   },
   "settings.noiseSuppressionTooltip.off": {
     "en": "Off — no noise suppression: the microphone as it is. Best in a quiet room.",
@@ -2876,8 +2872,8 @@
     "text": "భాషలు"
   },
   "tour.steps.models.content_kotomimi": {
-    "en": "At the top, Plans pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
-    "text": "పైన ఉన్న “ప్లాన్‌లు” ఈ కంప్యూటర్‌కు సరిపోయే మోడళ్లను మూడు స్థాయిల్లో జత చేస్తాయి. ఒకటి ఎంచుకుని “ఈ ప్లాన్ వాడు” నొక్కితే, అవసరమైనవి ఆటోమేటిక్‌గా డౌన్‌లోడ్ అయి మారిపోతాయి. రెండు వైపులా వేర్వేరు మోడళ్లను వాడవచ్చు: ఒకటి ప్రాసెసర్‌పై, మరొకటి గ్రాఫిక్స్ కార్డుపై నడిస్తే వీడియో మెమరీ ఆదా అవుతుంది. మీరే ఎంచుకోవాలంటే, దశ కార్డులో “మోడల్ లైబ్రరీ” తెరవండి. ప్రతి మోడల్ ఈ కంప్యూటర్‌లో సాఫీగా నడుస్తుందో లేదో చూపిస్తుంది."
+    "en": "At the top, Local presets pairs the models for this computer in three levels; pick one and press \"Use this plan\", and it downloads and switches by itself. The two sides can use different models, one on the processor and one on the graphics card, which saves video memory. To pick yourself, open \"Model library\" in a stage card: each model says whether this computer runs it smoothly.",
+    "text": "పైన ఉన్న “లోకల్ ప్రీసెట్‌లు” ఈ కంప్యూటర్‌కు సరిపోయే మోడళ్లను మూడు స్థాయిల్లో జత చేస్తాయి. ఒకటి ఎంచుకుని “ఈ ప్లాన్ వాడు” నొక్కితే, అవసరమైనవి ఆటోమేటిక్‌గా డౌన్‌లోడ్ అయి మారిపోతాయి. రెండు వైపులా వేర్వేరు మోడళ్లను వాడవచ్చు: ఒకటి ప్రాసెసర్‌పై, మరొకటి గ్రాఫిక్స్ కార్డుపై నడిస్తే వీడియో మెమరీ ఆదా అవుతుంది. మీరే ఎంచుకోవాలంటే, దశ కార్డులో “మోడల్ లైబ్రరీ” తెరవండి. ప్రతి మోడల్ ఈ కంప్యూటర్‌లో సాఫీగా నడుస్తుందో లేదో చూపిస్తుంది."
   },
   "tour.steps.provider-settings.content_kotomimi": {
     "en": "Each stage has a card here: recognition, translation, grammar feedback. In its card you choose where it runs — another device on your network, an API model, or this computer — and, right under that, its model. Under Settings → Provider this computer's models can also be shared with another device.",

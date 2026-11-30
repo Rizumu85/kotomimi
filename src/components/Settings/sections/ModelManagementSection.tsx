@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, Trash2, X, AlertCircle, CheckCircle, ChevronDown, ChevronRight, AlertTriangle, Zap, Star, FolderInput } from 'lucide-react';
+import { Download, Trash2, X, AlertCircle, CheckCircle, ChevronDown, ChevronRight, AlertTriangle, Zap, Star, FolderInput, RotateCw } from 'lucide-react';
 import {
   useModelStore,
   useModelStatuses,
@@ -217,6 +217,12 @@ export function ModelCard({
                 </span>
               )}
             </div>
+            {!isCloud && status === 'error' && (
+              <div className="model-card__error-message" role="alert">
+                <AlertCircle size={13} />
+                <span>{errorMessage || t('models.error', 'Error')}</span>
+              </div>
+            )}
           </div>
 
           <div className="model-card__actions">
@@ -284,26 +290,21 @@ export function ModelCard({
                   <span className="model-card__status-icon"><CheckCircle size={14} /></span>
                   <span>{isSelected ? t('models.active', 'Active') : t('models.downloaded', 'Downloaded')}</span>
                 </span>
-                <button
-                  className="model-card__btn model-card__btn--delete"
-                  onClick={(e) => { e.stopPropagation(); onDelete(); }}
-                  disabled={isSessionActive}
-                  title={t('models.delete', 'Delete')}
-                >
-                  <Trash2 size={12} />
-                </button>
               </div>
             )}
 
+            {/* Fork: a failed download is laid out as any other card: retrying where downloading was, the reason
+                under the chips, the partial files' delete in the corner. */}
             {!isCloud && status === 'error' && (
-              <div className="model-card__error">
+              <>
                 <button
                   className="model-card__btn model-card__btn--download"
                   onClick={(e) => { e.stopPropagation(); onDownload(); }}
                   disabled={isSessionActive}
                   title={t('models.retry', 'Retry')}
                 >
-                  <Download size={14} />
+                  <RotateCw size={14} />
+                  <span>{t('models.retry', 'Retry')}</span>
                 </button>
                 {onImport && (
                   <button
@@ -316,22 +317,23 @@ export function ModelCard({
                     <span>{t('models.import', 'Import')}</span>
                   </button>
                 )}
-                <button
-                  className="model-card__btn model-card__btn--delete"
-                  onClick={(e) => { e.stopPropagation(); onDelete(); }}
-                  disabled={isSessionActive}
-                  title={t('models.deletePartial', 'Delete partial files')}
-                >
-                  <Trash2 size={12} />
-                </button>
-                <span className="model-card__status-icon"><AlertCircle size={14} /></span>
-                <span title={errorMessage}>{t('models.error', 'Error')}</span>
-                {errorMessage && (
-                  <div className="model-card__error-message">{errorMessage}</div>
-                )}
-              </div>
+              </>
             )}
           </div>
+
+          {/* Fork: apart from the state, in the card's corner: the state stays in one place whether a model is to
+              download, downloaded or in use, and deleting is not one slip from choosing. */}
+          {!isCloud && (status === 'downloaded' || status === 'error') && (
+            <button
+              className="model-card__btn model-card__btn--delete model-card__corner"
+              onClick={(e) => { e.stopPropagation(); onDelete(); }}
+              disabled={isSessionActive}
+              title={status === 'error' ? t('models.deletePartial', 'Delete partial files') : t('models.delete', 'Delete')}
+              aria-label={status === 'error' ? t('models.deletePartial', 'Delete partial files') : t('models.delete', 'Delete')}
+            >
+              <Trash2 size={12} />
+            </button>
+          )}
         </div>
       </div>
       {footer}

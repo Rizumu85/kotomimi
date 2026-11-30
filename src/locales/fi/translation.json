@@ -91,8 +91,8 @@
     "regionNotSupported": "Palvelu ei ole saatavilla alueellasi. Tarkista verkkoympäristösi tai kokeile toista palveluntarjoajaa.",
     "sessionActiveNotice": "Asetukset on lukittu istunnon ollessa aktiivinen. Lopeta istunto muuttaaksesi asetuksia.",
     "glossaryTitle": "Oma sanasto",
-    "glossaryWritten": "Sana",
-    "glossaryHeard": "Kuultu väärin",
+    "glossaryWritten": "Oikea kirjoitusasu",
+    "glossaryHeard": "Tunnistettu muodossa",
     "glossaryOptional": "Vain jos kuultu väärin",
     "glossarySearch": "Hae",
     "glossaryTooltip": "Lisää nimet ja erikoissanat sillä kielellä, jolla ne puhutaan. Jos sana on tunnistettu väärin, kirjoita väärä muoto oikealle. Se korjataan jatkossa automaattisesti. Jotkin puheentunnistusmallit käyttävät vain oikeanpuoleista saraketta. Voit myös valita väärin tunnistetun sanan keskustelusta ja korjata sen suoraan.",
@@ -322,7 +322,9 @@
       "theySpeak": "he puhuvat",
       "mirror": "He puhuvat {{their}} → luen {{mine}}"
     },
-    "noiseSuppressionFallback": "Käytössä on nyt {{mode}}. Valittu kohinanvaimennus ei ole käytettävissä."
+    "noiseSuppressionFallback": "Käytössä on nyt {{mode}}. Valittu kohinanvaimennus ei ole käytettävissä.",
+    "glossaryExampleWritten": "esim. Kotomimi",
+    "glossaryExampleHeard": "esim. Koto Mimi"
   },
   "simpleSettings": {
     "autoAuthenticated": "Automaattisesti todennettu tilisi kautta",
@@ -335,7 +337,7 @@
     "recommendedOption": "{{name}} ({{label}})"
   },
   "audioPanel": {
-    "title": "Ääniasetukset",
+    "systemAudioAll": "Järjestelmän ääni (kaikki sovellukset)",
     "virtualMicrophone": "Virtuaalimikrofoni",
     "virtualSpeaker": "Virtuaalikaiutin",
     "virtualMicrophoneNotice": "Virtuaalimikrofonin ilmoitus",
@@ -363,16 +365,11 @@
     "screenRecordingDeniedText1": "Toisen ääni vaatii näytön tallennuksen käyttöoikeuden järjestelmän äänen kaappaamiseen.",
     "screenRecordingDeniedText2": "Siirry kohtaan Järjestelmäasetukset > Tietosuoja ja turvallisuus > Näytön tallennus ja ota Sokuji käyttöön.",
     "screenRecordingDeniedText3": "Kun olet ottanut käyttöoikeuden käyttöön, käynnistä sovellus uudelleen.",
-    "turnOnMicrophone": "Ota mikrofoni käyttöön",
-    "turnOffMicrophone": "Poista mikrofoni käytöstä",
-    "turnOnMonitor": "Ota kaiuttimen valvonta käyttöön",
-    "turnOffMonitor": "Poista kaiuttimen valvonta käytöstä",
     "monitorLockedByMode": "Kaiuttimen valvonta on käytettävissä vain tilassa \"{{mode}}\" — se ei voi olla käytössä yhtä aikaa Toisen äänen kanssa ilman kaikua. Vaihda käännöstilaksi \"{{mode}}\" ottaaksesi sen uudelleen käyttöön.",
     "refreshDevices": "Päivitä laitteet",
     "unknownDevice": "Tuntematon laite",
     "participantSource": "Toisen äänilähde",
     "participantSourceDesc": "Valitse, mikä sovellus käännetään. \"Järjestelmän ääni\" kaappaa kaiken kuulemasi, myös pelit ja musiikin.",
-    "turnOffParticipant": "Sammuta toisen ääni",
     "openSystemSettings": "Avaa Järjestelmäasetukset",
     "screenRecordingDeniedText2Named": "Siirry kohtaan Järjestelmäasetukset > Tietosuoja ja turvallisuus > Näytön tallennus ja ota \"{{app}}\" käyttöön.",
     "audioCaptureDeniedText2Named": "Avaa Järjestelmäasetukset > Tietosuoja ja turvallisuus > Vain järjestelmän äänen tallennus ja ota \"{{app}}\" käyttöön.",
@@ -558,7 +555,6 @@
       "choiceDevice": "Käytä tätä tietokonetta",
       "endpoint": "Osoite",
       "endpointPlaceholder": "e.g. 192.168.1.10:8790",
-      "serverNeedsKey": "Laite vaatii pääsyavaimen",
       "bySentence": "Käännä lause kerrallaan",
       "bySentenceTooltip": "Päällä: jokainen lause käännetään heti sen päätyttyä. Käännös näkyy nopeammin, mutta ympäröivät lauseet eivät anna sille asiayhteyttä. Pois: koko puhejakso käännetään puhujan pitäessä tauon. Asiayhteys säilyy, mutta odotus on pidempi.",
       "speedTesting": "Testataan nopeutta: noin 10 sekunnin äänite syötetään jokaiseen vaiheeseen normaalilla puhenopeudella. Mikrofonia ei käytetä eikä ääntä toisteta.",
@@ -585,7 +581,6 @@
       "speedVerdictSlow": "Osa vaiheista ei pysy puheen tahdissa. Katso lisätiedot yllä.",
       "speedFailed": "Testiä ei voitu suorittaa loppuun: {{reason}}",
       "speedNoClip": "Tälle kielelle ei ole vielä testiäänitettä.",
-      "serverNeedsKeyTooltip": "Ota käyttöön, jos toiselle laitteelle on asetettu pääsyavain, esimerkiksi toisen Kotomimi-sovelluksen jakoasetuksissa.",
       "serverKey": "Pääsyavain",
       "phoneKey": "Laitteen {{name}} pääsyavain",
       "phoneKeyNote": "Tämä laite pyytää käyttöavainta. Se näkyy laitteen kohdassa ”Laitteen yhteys”.",
@@ -602,10 +597,8 @@
       "auto": "Automaattinen · {{name}}",
       "modelGone": "{{name}} (ei enää kyseisellä laitteella)",
       "deviceDefault": "Laite valitsee",
-      "advanced": "Lisäasetukset",
       "apiKey": "API-avain",
       "asrApiBaseUrl": "API-osoite",
-      "asrApiNeedsKey": "API vaatii avaimen",
       "apiService": "Palvelu",
       "apiServiceCustom": "Oma osoite",
       "apiServiceArk": "Doubao (Volcengine Ark)",
@@ -643,8 +636,6 @@
       "kotomimiThere": "Yhdistä laitteen Kotomimiin",
       "kotomimiThereLooking": "Etsitään…",
       "kotomimiThereNone": "Toisessa laitteessa ei ole jakavaa Kotomimia. Avaa siellä Kotomimi, ota ”Jaa muille laitteille” käyttöön ja yritä uudelleen.",
-      "pipelineModel": "Kokoonpanon nimi toisessa laitteessa",
-      "pipelineNote": "Tätä ei yleensä tarvitse muuttaa. Muuta vain, jos toisessa laitteessa on LocalAI ja siihen on määritetty useita tunnistuksen ja käännöksen yhdistelmiä.",
       "asrApiBaseUrlPlaceholder": "esim. https://api.openai.com/v1",
       "asrApiModelPlaceholder": "esim. whisper-1, whisper-large-v3",
       "hearApiNote": "Mikä tahansa OpenAI-yhteensopivan litterointi-API:n tarjoava palvelu käy, kuten OpenAI, Groq tai LocalAI. Tämä tietokone jakaa puheen lauseiksi ja lähettää ne tunnistettaviksi yksi kerrallaan. Teksti ilmestyy siis vasta lauseen päätyttyä.",
@@ -677,7 +668,7 @@
       "phoneNoMemory": "Toisessa laitteessa ei ole nyt tarpeeksi muistia tälle mallille. Valitse kortista pienempi malli tai sulje laitteen muut sovellukset.",
       "phoneModelTooBig": "{{name}} (laitteessa ei ole tarpeeksi muistia)",
       "phoneModelGone": "{{device}} ei tarjoa mallia {{name}} tällä hetkellä. Valitse kortista toinen malli.",
-      "apiKeyNeeded": "API osoitteessa {{address}} vaatii avaimen. Ota sen kortista käyttöön ”API vaatii avaimen” ja syötä avain.",
+      "apiKeyNeeded": "API ({{address}}) vaatii avaimen. Syötä API-avain kyseiseen korttiin.",
       "apiKeyRefused": "API osoitteessa {{address}} ei hyväksynyt avainta. Tarkista API-avain sen kortista.",
       "serverNoAsr": "Toisella laitteella ei ole puheentunnistusmallia kielelle {{source}}. Sen jakamiskortilta voi ladata mallin tai antaa tämän tietokoneen kuunnella.",
       "serverNoDetect": "Toisella laitteella ei ole puheentunnistusmallia, joka tunnistaa kielen automaattisesti. Sitä tarvitaan, jos lisäät muita kieliä kohtaan \"Puhun\" tai tunnistat vastapuolen kielen automaattisesti. Lataa ensin toiselle laitteelle sopiva malli, kuten Qwen3-ASR, tai poista nämä kielet.",
@@ -788,7 +779,8 @@
       "noteQwen3Tts": "Luonnollisin ääni, ja puhe alkaa heti. Testattu japaniksi, kiinaksi ja englanniksi ilman lukuvirheitä. Käyttää noin 3 GB näyttömuistia ja tukee 10 kieltä.",
       "noteIrodori": "Vain japaniksi. Testeissä ei lukuvirheitä, noin puoli sekuntia lausetta kohti. Käyttää noin 1.7 GB näyttömuistia.",
       "noteQwen3TtsBase": "Lukee tekstin omalla äänelläsi. Äänen kloonaamiseen riittää noin kymmenen sekunnin äänite. Uuden äänen ensimmäisellä käyttökerralla puhe alkaa muutaman sekunnin tai runsaan 20 sekunnin kuluttua. Sen jälkeen puhe alkaa heti. Vaatii noin 3 GB näyttömuistia ja tukee 10 kieltä.",
-      "noteQwen3TtsBaseSmall": "Lukee tekstin ääneen omalla äänelläsi, kuten 1.7B. Malli on kevyempi ja nopeampi, ja testeissä ääni kuulosti yhtä paljon omalta ääneltäsi. Käyttää noin 2 GB näyttömuistia ja tukee 10 kieltä."
+      "noteQwen3TtsBaseSmall": "Lukee tekstin ääneen omalla äänelläsi, kuten 1.7B. Malli on kevyempi ja nopeampi, ja testeissä ääni kuulosti yhtä paljon omalta ääneltäsi. Käyttää noin 2 GB näyttömuistia ja tukee 10 kieltä.",
+      "apiKeyOptional": "Jätä tyhjäksi, jos avainta ei tarvita"
     }
   },
   "logsPanel": {
@@ -1551,7 +1543,7 @@
       "models": {
         "title": "Mallit",
         "content": "Lataa mallit täältä — yksi jokaista vaihetta kohden. Kokeile muutamaa; ensimmäinen valinta ei ole ainoa hyvä vaihtoehto.",
-        "content_kotomimi": "Ylhäällä kohdassa ”Kokoonpanot” on tälle tietokoneelle kolme eritasoista malliyhdistelmää. Valitse yksi ja paina ”Käytä tätä kokoonpanoa”, niin sovellus lataa mallit ja ottaa ne käyttöön automaattisesti. Kumpikin puoli voi käyttää eri mallia: toinen suorittimella ja toinen näytönohjaimella. Näin näytönohjaimen muistia säästyy. Jos haluat valita mallit itse, avaa vaiheen kortista ”Mallikirjasto”. Kunkin mallin kohdalla kerrotaan, toimiiko se sujuvasti tällä tietokoneella."
+        "content_kotomimi": "Ylhäällä kohdassa ”Paikalliset esiasetukset” on tälle tietokoneelle kolme eritasoista malliyhdistelmää. Valitse yksi ja paina ”Käytä tätä kokoonpanoa”, niin sovellus lataa mallit ja ottaa ne käyttöön automaattisesti. Kumpikin puoli voi käyttää eri mallia: toinen suorittimella ja toinen näytönohjaimella. Näin näytönohjaimen muistia säästyy. Jos haluat valita mallit itse, avaa vaiheen kortista ”Mallikirjasto”. Kunkin mallin kohdalla kerrotaan, toimiiko se sujuvasti tällä tietokoneella."
       },
       "start": {
         "title": "Aloita",
@@ -1783,7 +1775,7 @@
       "notConnected": "Ei yhteyttä",
       "turnOnOsc": "Ota OSC käyttöön VRChat-pikavalikosta",
       "muteGate": "Älä tunnista puhettani, kun olen mykistetty VRChatissa",
-      "chatbox": "Avatarini yläpuolella",
+      "chatbox": "Chat-ruutu",
       "chatboxOff": "Pois",
       "chatboxSource": "Alkuperäinen",
       "chatboxTranslation": "Käännös",
@@ -1952,7 +1944,8 @@
       "gateTestStop": "Lopeta testi",
       "gateHint": "Paina mikrofonikuvaketta ja puhu muutama lause. Aseta merkki puheesi aikana näkyvän tason alapuolelle mutta pelkkien kaiuttimien äänen tason yläpuolelle.",
       "gateQuiet": "Mikrofonista ei vielä kuulu ääntä.",
-      "echoAction": "Kuulokkeiden käyttö katkaisee äänikierron. Voit myös nostaa mikrofonin aktivointikynnystä kohdassa Asetukset → Mikrofoni."
+      "echoAction": "Kuulokkeiden käyttö katkaisee äänikierron. Voit myös nostaa mikrofonin aktivointikynnystä kohdassa Asetukset → Mikrofoni.",
+      "gateTesting": "Sano muutama sana. Aseta merkki sen tason alle, johon palkki yltää puhuessasi, ja sen tason yläpuolelle, jolla palkki on, kun ääntä kuuluu vain kaiuttimista."
     },
     "lan": {
       "title": "Jaa muille laitteille",
@@ -2020,7 +2013,7 @@
       "muted": "Mykistetty VRChatissa",
       "title": "VR-lasit",
       "help": "SteamVR:ssä toisen osapuolen puhe näkyy näkökenttäsi alapuolella. Rannepaneeli on työpöydällä oleva pieni ikkuna: lisää se XSOverlayhin ikkunana, niin voit käyttää sitä ranteessasi ja vaihtaa kieltä, keskeyttää, ottaa pään yllä näkyvän chatin käyttöön tai pois käytöstä tai kokeilla toista mallia.",
-      "chatbox": "Pään yllä näkyvä chat",
+      "chatbox": "Chatbox",
       "panelTitle": "Kotomimi-rannepaneeli",
       "strip": "Tekstitykset",
       "wrist": "Rannepaneeli",
@@ -2065,7 +2058,7 @@
       }
     },
     "plans": {
-      "title": "Vaihtoehdot",
+      "title": "Paikalliset esiasetukset",
       "light": "Kevyt",
       "balanced": "Tasapainoinen",
       "accurate": "Tarkka",

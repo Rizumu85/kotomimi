@@ -36,48 +36,43 @@ beforeEach(() => {
 });
 
 describe('LogsPanel', () => {
-  let writeText: ReturnType<typeof vi.fn>;
-
-  beforeEach(() => {
-    useLogStore.getState().clearLogs();
-    writeText = vi.fn(() => Promise.resolve());
-    Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText },
-      configurable: true,
-    });
-  });
-
   afterEach(() => {
     useLogStore.getState().clearLogs();
     vi.restoreAllMocks();
   });
 
-  const copy = (container: HTMLElement) => {
-    const button = container.querySelector('.copy-logs-button')
-      ?? Array.from(container.querySelectorAll('button'))
-        .find(b => /copy/i.test(b.textContent ?? ''));
-    if (!button) throw new Error('copy button not found');
-    fireEvent.click(button);
-    return (writeText.mock.calls[0]?.[0] as string | undefined) ?? '';
-  };
+  beforeEach(() => {
+    useLogStore.getState().clearLogs();
+  });
 
-  describe('clipboard export', () => {
-    // The defect this test exists for: handleCopyLogs iterated `log.events`
-    // only, so every plain entry — i.e. everything report() writes — was
-    // silently dropped from the text a user pastes into a bug report. It
-    // survived because LogsPanel had no test at all.
-    it('exports plain entries, not just realtime events', () => {
+  /** Clicks Export and reads back the file it saved, with its name. */
+  const exported = async (container: HTMLElement): Promise<{ name: string; text: string }> => {
+    const made: Blob[] = [];
+    Object.defineProperty(URL, 'createObjectURL', { value: (blob: Blob) => { made.push(blob); return 'blob:logs'; }, configurable: true });
+    Object.defineProperty(URL, 'revokeObjectURL', { value: () => {}, configurable: true });
+    let name = '';
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { name = this.download; });
+    fireEvent.click(container.querySelector('.export-logs-button')!);
+    // jsdom's Blob has no text(): read it as the page's FileReader would.
+    const text = await new Promise<string>((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.readAsText(made[0]); });
+    return { name, text };
+  };
+  const lines = (text: string) => text.split('\n').filter(Boolean).map((line) => JSON.parse(line));
+
+  describe('export', () => {
+    // The defect this test exists for: the export iterated `log.events` only, so every plain entry — i.e.
+    // everything report() writes — was silently dropped from the text a user sends with a bug report.
+    it('exports plain entries, not just realtime events', async () => {
       write(() => {
         useLogStore.getState().addLog('settings failed to load', 'error');
       });
       const { container } = render(<LogsPanel toggleLogs={() => {}} />);
-
-      const lines = copy(container).split('\n').filter(Boolean).map(l => JSON.parse(l));
-      expect(lines).toHaveLength(1);
-      expect(lines[0]).toMatchObject({ level: 'error', message: 'settings failed to load' });
+      const saved = lines((await exported(container)).text);
+      expect(saved).toHaveLength(1);
+      expect(saved[0]).toMatchObject({ level: 'error', message: 'settings failed to load' });
     });
 
-    it('keeps plain entries and events in the order they happened', () => {
+    it('keeps plain entries and events in the order they happened', async () => {
       write(() => {
         useLogStore.getState().addLog('first', 'error', 'speaker');
         useLogStore.getState().addRealtimeEvent(
@@ -86,34 +81,24 @@ describe('LogsPanel', () => {
         useLogStore.getState().addLog('third', 'warning', 'speaker');
       });
       const { container } = render(<LogsPanel toggleLogs={() => {}} />);
-
-      const parsed = copy(container).split('\n').filter(Boolean).map(l => JSON.parse(l));
-      expect(parsed.map(p => p.message ?? p.type))
-        .toEqual(['first', 'session.created', 'third']);
+      expect(lines((await exported(container)).text).map((p) => p.message ?? p.type)).toEqual(['first', 'session.created', 'third']);
     });
 
-    it('saves the same lines as a file', async () => {
+    it('saves a file, and offers no copy', async () => {
       write(() => {
         useLogStore.getState().addLog('settings failed to load', 'error');
       });
-      const made: Blob[] = [];
-      Object.defineProperty(URL, 'createObjectURL', { value: (blob: Blob) => { made.push(blob); return 'blob:logs'; }, configurable: true });
-      Object.defineProperty(URL, 'revokeObjectURL', { value: () => {}, configurable: true });
-      const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
       const { container } = render(<LogsPanel toggleLogs={() => {}} />);
-      fireEvent.click(container.querySelector('.export-logs-button')!);
-      expect(click).toHaveBeenCalledTimes(1);
-      // jsdom's Blob has no text(): read it as the page's FileReader would.
-      const saved = await new Promise<string>((resolve) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.readAsText(made[0]); });
-      expect(saved).toBe(copy(container));
+      expect((await exported(container)).name).toMatch(/^kotomimi-logs-.*\.jsonl$/);
+      expect(container.querySelector('.copy-logs-button:not(.export-logs-button)')).toBeNull();
     });
 
-    it('exports global entries under either tab', () => {
+    it('exports global entries under either tab', async () => {
       write(() => {
         useLogStore.getState().addLog('app-scope failure', 'error');
       });
       const { container } = render(<LogsPanel toggleLogs={() => {}} />);
-      expect(copy(container)).toContain('app-scope failure');
+      expect((await exported(container)).text).toContain('app-scope failure');
     });
   });
 

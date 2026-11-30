@@ -1,26 +1,29 @@
 @use '../../components/Settings/shared/variables' as vars;
 @use '../../styles/tokens' as tk;
 
-// Fork: the stages under the provider (LocalAIAssist.tsx) — the other device,
-// then a card per stage. A card is one surface holding everything of its
-// stage: the three places as a row of buttons, and under it the fields of the
-// place chosen. The controls are spelled out here rather than borrowed: the
-// settings' own input and section rules are scoped to pages this block is not
-// always drawn in (the Simple layout draws it too).
+// Fork: the stages under the provider (LocalAIAssist.tsx) — the plan, the other
+// device, then a card per stage, holding everything of its stage: the three
+// places as a row of buttons, and under it the fields of the place chosen. The
+// cards keep the room of the settings' sections around them (the user,
+// 2026-11-29: cards, but not stacked as tight as they were). The controls are
+// spelled out here rather than borrowed: the settings' own input and section
+// rules are scoped to pages this block is not always drawn in (the Simple layout
+// draws it too).
 
 .kt-stages-assist {
   display: flex;
   flex-direction: column;
   gap: vars.$space-3;
-  margin-bottom: vars.$space-3;
+  // Nothing under it of its own: the provider's section closes it (its padding and line), as every section is closed.
+  margin: vars.$space-3 0 0;
 
-  // A card: a stage, or the other device.
+  // A card: a stage, the plan, or the other device.
   .kt-card,
   .kt-device {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: vars.$space-3;
+    gap: vars.$space-3;
+    padding: 14px vars.$space-4;
     background: vars.$bg-surface;
     border: 1px solid vars.$border-subtle;
     border-radius: vars.$radius-lg;
@@ -44,28 +47,37 @@
   .kt-card__head {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: vars.$space-3;
     margin: 0;
-    font-size: vars.$font-body;
+    font-size: vars.$font-title;
     font-weight: vars.$weight-semibold;
     color: vars.$text-primary;
 
-    .tooltip-trigger {
+    // The help mark; not the icon that switches the stage, nor the card's action, which carry a tooltip too.
+    .tooltip-trigger:not(.kt-card__icon, .kt-card__corner) {
+      width: 15px;
+      height: 15px;
       color: vars.$text-muted;
       cursor: help;
     }
   }
 
+  // The stage's mark, on a tint of the accent; as tall as the name and the line under it.
   .kt-card__icon {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     color: vars.$color-primary;
     background: color-mix(in srgb, vars.$color-primary 12%, transparent);
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
   }
 
   .kt-card__title {
@@ -73,13 +85,112 @@
     min-width: 0;
   }
 
+  // Fork: a stage folds to its head, which opens it (`fold.tsx`); a switch, where the stage has one, and the chevron
+  // at its end. Folded, where it runs and with what is said on the line under the name, starting where the name does:
+  // beside names of two and four characters, the line had started somewhere else on every card.
+  .kt-card--fold .kt-card__head {
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .kt-card--fold .kt-card__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // A stage that can be switched off is switched by its icon (`StageCard`'s `on`). A ring says it can be pressed, where
+  // the other stages' icons have none: solid and lit while on, dashed and grey while off.
+  .kt-card__icon--switch {
+    box-sizing: border-box;
+    padding: 0;
+    font: inherit;
+    border: 1px solid color-mix(in srgb, vars.$color-primary 45%, transparent);
+    cursor: pointer;
+    transition: color vars.$transition-fast, background-color vars.$transition-fast, border-color vars.$transition-fast;
+
+    &.is-off {
+      color: vars.$text-muted;
+      background: transparent;
+      border-style: dashed;
+      border-color: vars.$border-strong;
+    }
+
+    &:hover:not(:disabled) { border-color: vars.$color-primary; }
+    &.is-off:hover:not(:disabled) { color: vars.$text-primary; border-color: vars.$text-muted; }
+    &:focus-visible { @include vars.focus-ring; }
+    &:disabled { cursor: default; opacity: 0.6; }
+  }
+
+  // All the room between the icon and what ends the head: the action and the chevron then sit at the end wherever the
+  // stage runs. Sized to its content, the column took the width of the line under the name even folded away, and the
+  // room left over moved the action (the user, 2026-11-29).
+  .kt-card__names {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .kt-card__name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .kt-card__summary {
+    max-height: 1.5em;
+    margin-top: 2px;
+    overflow: hidden;
+    font-size: vars.$font-caption;
+    font-weight: vars.$weight-normal;
+    color: vars.$text-secondary;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    // In step with the body (`useFold`): back as it folds, 240 ms; away as it opens, 280 ms.
+    transition: max-height 0.24s vars.$ease-fold, margin-top 0.24s vars.$ease-fold, opacity 0.24s ease;
+
+    // Open, it folds away with the body below: the name glides to the head's middle.
+    &.is-gone {
+      max-height: 0;
+      margin-top: 0;
+      opacity: 0;
+      transition-duration: 0.28s, 0.28s, 0.16s;
+    }
+
+    @media (prefers-reduced-motion: reduce) { transition: none; }
+  }
+
+  .kt-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    &[hidden] { display: none; }
+  }
+
+  // A folding card's room above its body is the body's own, so that it grows and shrinks with it (`useFold`). While it
+  // moves it is clipped at the card's edge, not its own: the library that closes the card reaches the card's padding.
+  .kt-card--fold {
+    gap: 0;
+
+    > .kt-card__body {
+      padding-top: vars.$space-3;
+      overflow-clip-margin: vars.$space-3;
+    }
+  }
+
   // What acts on the whole card (the two sides heard apart, or together again), at the head's far end.
   .kt-card__head > :has(> .kt-card__corner),
   .kt-card__head > .kt-card__corner {
     margin-left: auto;
+
+    + .kt-fold__chevron { margin-left: 0; }
   }
 
-  .kt-card__corner {
+  .kt-card__corner,
+  .kt-card__corner.tooltip-trigger {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -91,10 +202,14 @@
     border: none;
     border-radius: vars.$radius-sm;
     cursor: pointer;
+    // It comes with the open card: faded in, not dropped in.
+    transition: opacity 0.2s ease, color vars.$transition-fast, background-color vars.$transition-fast;
 
+    @starting-style { opacity: 0; }
     &:hover:not(:disabled) { color: vars.$text-primary; background: vars.$bg-hover; }
     &:focus-visible { @include vars.focus-ring; }
     &:disabled { opacity: 0.5; cursor: default; }
+    @media (prefers-reduced-motion: reduce) { transition: none; }
   }
 
   // The plans for this computer (PlanCard.tsx): three choices, the open one's models, and putting it to use.
@@ -105,13 +220,9 @@
     margin-left: auto;
   }
 
-  // Set up, the card is one line: the plan in use, a press away from the rest.
-  .kt-plan--folded {
-    padding-top: 8px;
-    padding-bottom: 8px;
-  }
-
-  .kt-plan--folded .kt-plan__fold { margin-left: auto; }
+  // Folded, the head is the card's control, as a stage's is.
+  .kt-plan--folded .kt-card__head { cursor: pointer; user-select: none; }
+  .kt-plan__unfold { margin-left: auto; }
 
   .kt-plan__fold {
     display: inline-flex;
@@ -281,7 +392,7 @@
     white-space: nowrap;
   }
 
-  // As the model library's button (`kt-here__browse`): a setting's action, not the session's.
+  // A setting's action, not the session's.
   .kt-plan__apply {
     display: inline-flex;
     align-self: flex-end;
@@ -326,6 +437,20 @@
 
     &:hover { color: vars.$text-primary; background: vars.$bg-hover; }
     &:focus-visible { @include vars.focus-ring; }
+  }
+
+  // Fork: the place switch (`PlaceSwitch`): each name on one line, never narrower than it, so that three that do not
+  // fit show as such and the row folds: the chosen place keeps its name and takes the room, the others keep only their
+  // marks. A long name had broken over two lines.
+  .kt-seg--places .kt-seg__option {
+    min-width: max-content;
+    padding: 3px 8px;
+    white-space: nowrap;
+  }
+
+  .kt-seg--places.is-folded .kt-seg__option:not(.is-active) {
+    flex: 0 0 auto;
+    padding: 3px 10px;
   }
 
   // The three places: one row, three equal buttons, the chosen one filled.
@@ -642,12 +767,10 @@
     gap: 10px;
   }
 
-  // The card's three parts — what reads, in what voice, who hears — are told apart by a line and room, not by words.
+  // The card's three parts — what reads, in what voice, who hears — are told apart by room, not by words.
   .kt-voice,
   .kt-voice__hearers {
-    margin-top: 2px;
-    padding-top: vars.$space-3;
-    border-top: 1px solid vars.$border-subtle;
+    margin-top: vars.$space-3;
   }
 
   .kt-voice__row {
@@ -807,22 +930,36 @@
     &:focus-visible { @include vars.focus-ring; }
   }
 
-  .kt-here__browse {
+  // The model menu and, joined to its end, the way into the library: a part of the menu, as tall as it, quiet until
+  // wanted. Beside the row's name it had looked like a second control of its own, at another size.
+  .kt-here__pick {
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+
+    > .select-dropdown {
+      flex: 1;
+      min-width: 0;
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+  }
+
+  .kt-here__browse,
+  .kt-here__browse.tooltip-trigger {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 5px;
-    height: vars.$control-height-compact;
-    padding: 0 9px;
-    font: inherit;
-    font-size: vars.$font-caption;
-    white-space: nowrap;
-    color: vars.$text-secondary;
+    justify-content: center;
+    width: vars.$control-height;
+    padding: 0;
+    color: vars.$text-tertiary;
     background: vars.$bg-control;
     border: 1px solid vars.$border-default;
-    border-radius: vars.$radius-sm;
+    border-left: none;
+    border-radius: 0 vars.$radius-sm vars.$radius-sm 0;
     cursor: pointer;
-    transition: background-color vars.$transition-fast, color vars.$transition-fast, border-color vars.$transition-fast;
+    transition: background-color vars.$transition-fast, color vars.$transition-fast;
 
     &:hover {
       color: vars.$text-primary;
@@ -831,7 +968,7 @@
 
     &.is-open {
       color: vars.$color-primary;
-      border-color: vars.$color-primary;
+      background: color-mix(in srgb, vars.$color-primary 10%, transparent);
     }
 
     &:focus-visible {
@@ -839,36 +976,41 @@
     }
   }
 
-  // The library, opened under the choice it serves: the card's full width, so its rows are as wide as on a page of their own.
+  // The library, opened under the choice it serves: a well in the card.
   .kt-here__library {
     display: flex;
     flex-direction: column;
     gap: vars.$space-2;
-    margin: 0 (-(vars.$space-3));
     padding: vars.$space-2;
     background: vars.$bg-page;
-    border-top: 1px solid vars.$border-subtle;
-    border-bottom: 1px solid vars.$border-subtle;
-  }
-
-  // The last thing in its card: it closes the card.
-  .kt-here:last-child > .kt-here__library:last-child {
-    margin-bottom: -(vars.$space-3);
-    border-bottom: none;
-    border-radius: 0 0 vars.$radius-lg vars.$radius-lg;
+    border: 1px solid vars.$border-subtle;
+    border-radius: vars.$radius-md;
   }
 
   // Whether all of it can start.
+  // One line says whether it can start, and why not, with the check at its end: the mark and the button sit on the
+  // reason's first line when it wraps.
   .kt-ready {
     display: flex;
     align-items: center;
     gap: 6px;
     min-height: 24px;
     font-size: vars.$font-caption;
+    line-height: 1.5;
     color: vars.$text-muted;
+
+    > svg { flex-shrink: 0; }
 
     &--ready {
       color: vars.$color-primary;
+    }
+
+    &--not-ready {
+      align-items: flex-start;
+      color: vars.$color-error;
+
+      > svg { margin-top: 2px; }
+      .kt-ready__actions { margin-top: -3px; }
     }
   }
 
@@ -970,9 +1112,11 @@
   // The readiness check's buttons, at the right of its line: the speed test's beside the check's.
   .kt-ready__actions {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     gap: 6px;
     margin-left: auto;
+    white-space: nowrap;
   }
 
   // A stage's speed, as the test found it: one quiet line under the stage, and where it falls behind, why and what
@@ -1130,7 +1274,7 @@
   // The library stands in a narrow card here. With its buttons beside it, a model's name had a third of the width
   // and broke over three or four lines, its size hanging beside them. So the name and size have the first line to
   // themselves, and the buttons stand on the second, to the right of the chips.
-  .kt-here__library .model-card:not(.model-card--downloading):not(.model-card--error) {
+  .kt-here__library .model-card:not(.model-card--downloading) {
     .model-card__content {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
@@ -1154,6 +1298,24 @@
     .model-card__actions {
       grid-column: 2;
       grid-row: 2;
+    }
+
+    .model-card__error-message {
+      grid-column: 1 / -1;
+    }
+
+    // A downloaded model's delete stands in the corner beside its name, so the state below it keeps the place the
+    // download button had.
+    .model-card__info:has(~ .model-card__corner) .model-card__header {
+      grid-column: 1;
+    }
+
+    .model-card__corner {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+      align-self: start;
+      margin: -4px -6px 0 0;
     }
   }
 }

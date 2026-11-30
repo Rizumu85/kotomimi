@@ -318,3 +318,24 @@
     }
   }
 }
+
+// Fork: icons only, once the buttons with their labels no longer fit the panel (`useFoldLevel`); each keeps its name
+// for the pointer and a screen reader.
+.logs-panel.is-folded .logs-actions button > span {
+  display: none;
+}
+
+// The tabs keep their width, so that a bar too narrow for them shows as such and folds (`useFoldLevel`), rather than
+// cutting their words part-way; folded, their names stay for a screen reader.
+.logs-panel .panel-bar .tab-bar {
+  flex-shrink: 0;
+}
+
+.logs-panel.is-folded-tabs .panel-bar .tab-bar__tab span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

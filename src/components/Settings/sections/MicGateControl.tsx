@@ -116,7 +116,9 @@ export default function MicGateControl({ isSessionActive, disabled = false, open
     <div className="kt-gate" data-testid="mic-gate">
       <div className="kt-gate__header">
         <label className="kt-gate__label" htmlFor={id}>{t('fork.audio.gate', 'Mic activation threshold')}</label>
-        <Tooltip content={t('fork.audio.gateTooltip', "Sound quieter than this is heard as silence — the other side's voice from your speakers, the keyboard, the room — so it is neither translated nor checked. The microphone is heard about 0.2 s later while this is on. Off: everything is heard.")} position="top" icon="help" maxWidth={320} />
+        {/* Fork: how to set it is in the help, and on screen only during the test it describes. */}
+        <Tooltip content={`${t('fork.audio.gateTooltip', "Sound quieter than this is heard as silence — the other side's voice from your speakers, the keyboard, the room — so it is neither translated nor checked. The microphone is heard about 0.2 s later while this is on. Off: everything is heard.")}
+${t('fork.audio.gateHint', 'Press the microphone, speak, and set the mark under where the bar reaches — and above where it sits while only your speakers are heard.')}`} position="top" icon="help" maxWidth={320} />
         <span className="kt-gate__value" data-testid="mic-gate-value">{shown}</span>
       </div>
       <div className="kt-gate__row">
@@ -153,12 +155,10 @@ export default function MicGateControl({ isSessionActive, disabled = false, open
           </button>
         )}
       </div>
-      {!live && !testing && (
-        <div className="kt-gate__hint">
-          {isSessionActive
-            ? t('fork.audio.gateQuiet', 'Nothing from the microphone yet.')
-            : t('fork.audio.gateHint', 'Press the microphone, speak, and set the mark under where the bar reaches — and above where it sits while only your speakers are heard.')}
-        </div>
+      {testing ? (
+        <div className="kt-gate__hint">{t('fork.audio.gateTesting', 'Speak: set the mark under where the bar reaches, and above where it sits while only your speakers play.')}</div>
+      ) : isSessionActive && !live && (
+        <div className="kt-gate__hint">{t('fork.audio.gateQuiet', 'Nothing from the microphone yet.')}</div>
       )}
     </div>
   );

@@ -91,8 +91,8 @@
     "regionNotSupported": "해당 서비스는 귀하의 지역에서 사용할 수 없습니다. 네트워크 환경을 확인하거나 다른 제공업체를 시도해 주세요.",
     "sessionActiveNotice": "세션이 활성 상태일 때 설정이 잠깁니다. 설정을 수정하려면 세션을 종료하세요.",
     "glossaryTitle": "개인 사전",
-    "glossaryWritten": "단어",
-    "glossaryHeard": "잘못 인식된 말",
+    "glossaryWritten": "올바른 표기",
+    "glossaryHeard": "인식된 표현",
     "glossaryOptional": "잘못 인식된 경우에만 입력",
     "glossarySearch": "검색",
     "glossaryTooltip": "이름이나 전문 용어를 말할 때 쓰는 언어로 적어 주세요. 잘못 인식된 적이 있다면 오른쪽에 잘못 인식된 말을 적어 주세요. 다음부터 자동으로 바로잡습니다. 일부 음성 인식 모델은 오른쪽 열만 참고합니다. 대화에서 잘못 인식된 단어를 선택해 바로 고칠 수도 있습니다.",
@@ -322,7 +322,9 @@
       "theySpeak": "상대방이 말하는 언어",
       "mirror": "상대방은 {{their}}로 말함 → 나는 {{mine}}로 읽음"
     },
-    "noiseSuppressionFallback": "현재 {{mode}}을(를) 사용 중입니다. 선택한 노이즈 억제를 사용할 수 없습니다."
+    "noiseSuppressionFallback": "현재 {{mode}}을(를) 사용 중입니다. 선택한 노이즈 억제를 사용할 수 없습니다.",
+    "glossaryExampleWritten": "예: Kotomimi",
+    "glossaryExampleHeard": "예: 고토미미"
   },
   "simpleSettings": {
     "autoAuthenticated": "계정을 통해 자동으로 인증됨",
@@ -335,7 +337,7 @@
     "recommendedOption": "{{name}} ({{label}})"
   },
   "audioPanel": {
-    "title": "오디오 설정",
+    "systemAudioAll": "시스템 소리 (모든 앱)",
     "virtualMicrophone": "가상 마이크",
     "virtualSpeaker": "가상 스피커",
     "virtualMicrophoneNotice": "가상 마이크 안내",
@@ -363,16 +365,11 @@
     "screenRecordingDeniedText1": "상대방 오디오는 시스템 오디오를 캡처하기 위해 화면 기록 권한이 필요합니다.",
     "screenRecordingDeniedText2": "시스템 환경설정 > 개인 정보 보호 및 보안 > 화면 기록으로 이동하여 Sokuji를 활성화하세요.",
     "screenRecordingDeniedText3": "권한을 활성화한 후 앱을 다시 시작하세요.",
-    "turnOnMicrophone": "마이크 켜기",
-    "turnOffMicrophone": "마이크 끄기",
-    "turnOnMonitor": "스피커 모니터 켜기",
-    "turnOffMonitor": "스피커 모니터 끄기",
     "monitorLockedByMode": "스피커 모니터링은 \"{{mode}}\" 모드에서만 사용할 수 있습니다. 상대방 오디오와 동시에 사용하면 에코가 발생합니다. 다시 사용하려면 번역 모드를 \"{{mode}}\"(으)로 전환하세요.",
     "refreshDevices": "장치 새로고침",
     "unknownDevice": "알 수 없는 장치",
     "participantSource": "상대방 오디오 소스",
     "participantSourceDesc": "번역할 애플리케이션을 선택하세요. '시스템 오디오'는 게임과 음악을 포함해 들리는 모든 소리를 캡처합니다.",
-    "turnOffParticipant": "상대방 오디오 끄기",
     "openSystemSettings": "시스템 설정 열기",
     "screenRecordingDeniedText2Named": "시스템 설정 > 개인정보 보호 및 보안 > 화면 기록으로 이동하여 \"{{app}}\"을(를) 활성화하세요.",
     "audioCaptureDeniedText2Named": "시스템 설정 > 개인정보 보호 및 보안 > 시스템 오디오 녹음만을 열고 \"{{app}}\"을(를) 활성화하세요.",
@@ -558,7 +555,6 @@
       "choiceDevice": "이 컴퓨터 사용",
       "endpoint": "주소",
       "endpointPlaceholder": "e.g. 192.168.1.10:8790",
-      "serverNeedsKey": "액세스 키 필요",
       "bySentence": "문장별 번역",
       "bySentenceTooltip": "켜짐: 상대방이 한 문장을 마칠 때마다 바로 번역합니다. 번역은 빨리 나오지만 앞뒤 문맥이 부족합니다. 꺼짐: 상대방이 말을 멈추면 전체 내용을 번역합니다. 문맥을 온전히 반영하지만 더 오래 기다려야 합니다.",
       "speedTesting": "속도 테스트 중: 약 10초 분량의 녹음 파일을 평소 말하는 속도로 각 단계에 전달합니다. 마이크를 사용하거나 소리를 재생하지 않습니다.",
@@ -585,7 +581,6 @@
       "speedVerdictSlow": "일부 단계가 말하는 속도를 따라가지 못합니다. 위 안내를 확인하세요.",
       "speedFailed": "테스트를 완료하지 못했습니다: {{reason}}",
       "speedNoClip": "아직 이 언어의 테스트 녹음 파일이 없습니다.",
-      "serverNeedsKeyTooltip": "다른 기기에 액세스 키가 설정되어 있다면 켜세요. 예를 들어 상대 기기의 Kotomimi에서 공유 설정의 '옵션'에 키를 설정한 경우입니다.",
       "serverKey": "액세스 키",
       "phoneKey": "{{name}}의 액세스 키",
       "phoneKeyNote": "이 기기는 액세스 키를 설정했습니다. 기기의 「기기 연결」에서 확인할 수 있습니다.",
@@ -602,10 +597,8 @@
       "auto": "자동 · {{name}}",
       "modelGone": "{{name}} (해당 기기에 더 이상 없음)",
       "deviceDefault": "해당 기기에서 결정",
-      "advanced": "고급",
       "apiKey": "API 키",
       "asrApiBaseUrl": "API 주소",
-      "asrApiNeedsKey": "이 API는 키가 필요함",
       "apiService": "서비스",
       "apiServiceCustom": "직접 입력한 주소",
       "apiServiceArk": "Doubao (Volcengine Ark)",
@@ -643,8 +636,6 @@
       "kotomimiThere": "해당 기기의 Kotomimi로 연결",
       "kotomimiThereLooking": "찾는 중…",
       "kotomimiThereNone": "해당 기기에 공유 중인 Kotomimi가 없어요. 해당 기기에서 Kotomimi를 열고 ‘다른 기기에 공유’를 켠 뒤 다시 시도하세요.",
-      "pipelineModel": "해당 기기의 구성 이름",
-      "pipelineNote": "보통은 바꾸지 않아도 돼요. 해당 기기가 LocalAI이고 음성 인식과 번역 조합을 여러 개 설정한 경우에만 바꾸세요.",
       "asrApiBaseUrlPlaceholder": "예: https://api.openai.com/v1",
       "asrApiModelPlaceholder": "예: whisper-1, whisper-large-v3",
       "hearApiNote": "OpenAI 음성 전사 API를 제공하는 서비스라면 사용할 수 있어요(OpenAI, Groq, LocalAI 등). 이 컴퓨터에서 문장을 나누고 한 문장씩 업로드해 인식하므로, 문장이 끝나야 글이 나타나요.",
@@ -677,7 +668,7 @@
       "phoneNoMemory": "다른 기기의 메모리가 부족해 지금 이 모델을 실행할 수 없습니다. 카드에서 더 작은 모델을 선택하거나 해당 기기의 다른 앱을 닫으세요.",
       "phoneModelTooBig": "{{name}} (해당 기기의 메모리 부족)",
       "phoneModelGone": "{{device}}에서 지금 {{name}}을(를) 빌려주지 않습니다. 카드에서 다른 모델을 선택하세요.",
-      "apiKeyNeeded": "API({{address}})에 키가 필요해요. 해당 카드에서 ‘이 API에 키 필요’를 켜고 키를 입력하세요.",
+      "apiKeyNeeded": "API({{address}})에 키가 필요합니다. 해당 카드에 API 키를 입력해 주세요.",
       "apiKeyRefused": "API({{address}})에서 키를 거부했어요. 해당 카드의 API 키를 확인하세요.",
       "serverNoAsr": "다른 기기에 {{source}}을(를) 인식할 음성 인식 모델이 없습니다. 해당 기기의 공유 카드에서 다운로드하거나, 이 컴퓨터가 대신 인식하게 할 수 있습니다.",
       "serverNoDetect": "다른 기기에 언어를 자동으로 구분하는 음성 인식 모델이 없어요. '내 언어'에 다른 언어를 추가하거나 상대방의 언어를 자동으로 감지하려면 이 모델이 필요해요. 먼저 해당 기기에 Qwen3-ASR 같은 모델을 다운로드하거나, 추가한 언어를 빼 주세요.",
@@ -788,7 +779,8 @@
       "noteQwen3Tts": "가장 자연스럽고 바로 말하기 시작해요. 일본어, 중국어, 영어로 직접 테스트했을 때 잘못 읽는 부분이 없었어요. 비디오 메모리 약 3 GB를 사용하며, 10개 언어를 지원해요.",
       "noteIrodori": "일본어만 지원해요. 직접 테스트했을 때 잘못 읽는 부분이 없었고, 문장당 약 0.5초가 걸렸어요. 비디오 메모리 약 1.7 GB를 사용해요.",
       "noteQwen3TtsBase": "10초 정도 말한 내용을 녹음하면 내 목소리를 복제해 글을 읽어 줍니다. 목소리마다 처음 사용할 때는 몇 초에서 20여 초 걸리고, 그다음부터는 말하자마자 소리가 나옵니다. 그래픽 메모리를 약 3 GB 사용하며 10개 언어를 지원합니다.",
-      "noteQwen3TtsBaseSmall": "1.7B처럼 내 목소리로 읽어 줍니다. 더 가볍고 빠르며, 테스트에서도 1.7B만큼 내 목소리와 비슷했습니다. 그래픽 메모리는 약 2 GB를 사용하며, 10개 언어를 지원합니다."
+      "noteQwen3TtsBaseSmall": "1.7B처럼 내 목소리로 읽어 줍니다. 더 가볍고 빠르며, 테스트에서도 1.7B만큼 내 목소리와 비슷했습니다. 그래픽 메모리는 약 2 GB를 사용하며, 10개 언어를 지원합니다.",
+      "apiKeyOptional": "필요 없으면 비워 두세요"
     }
   },
   "logsPanel": {
@@ -1551,7 +1543,7 @@
       "models": {
         "title": "모델",
         "content": "여기서 모델을 다운로드하세요 — 단계마다 하나씩입니다. 여러 개를 시도해 보세요. 처음 선택한 것만 정답은 아닙니다.",
-        "content_kotomimi": "맨 위의 ‘추천 구성’에는 이 컴퓨터에 맞춘 세 가지 구성이 있어요. 하나를 고르고 ‘이 구성 사용’을 누르면 자동으로 다운로드하고 전환해요. 양쪽에 서로 다른 모델을 쓸 수도 있어요. 하나는 프로세서에서, 다른 하나는 그래픽 카드에서 실행하면 그래픽 메모리를 아낄 수 있어요. 직접 고르려면 단계 카드에서 ‘모델 라이브러리’를 여세요. 각 모델에 이 컴퓨터에서 원활하게 실행되는지 표시되어 있어요."
+        "content_kotomimi": "맨 위의 ‘로컬 프리셋’에는 이 컴퓨터에 맞춘 세 가지 구성이 있어요. 하나를 고르고 ‘이 구성 사용’을 누르면 자동으로 다운로드하고 전환해요. 양쪽에 서로 다른 모델을 쓸 수도 있어요. 하나는 프로세서에서, 다른 하나는 그래픽 카드에서 실행하면 그래픽 메모리를 아낄 수 있어요. 직접 고르려면 단계 카드에서 ‘모델 라이브러리’를 여세요. 각 모델에 이 컴퓨터에서 원활하게 실행되는지 표시되어 있어요."
       },
       "start": {
         "title": "시작",
@@ -1783,7 +1775,7 @@
       "notConnected": "연결 안 됨",
       "turnOnOsc": "VRChat 빠른 메뉴에서 OSC를 켜세요",
       "muteGate": "VRChat에서 마이크를 끄면 내 음성 인식 중지",
-      "chatbox": "머리 위에 표시",
+      "chatbox": "채팅창",
       "chatboxOff": "끄기",
       "chatboxSource": "원문",
       "chatboxTranslation": "번역문",
@@ -1952,7 +1944,8 @@
       "gateTestStop": "테스트 중지",
       "gateHint": "마이크 아이콘을 누르고 몇 마디 말해 보세요. 기준 표시를 내 목소리가 날 때의 막대 높이보다 낮게, 스피커 소리만 날 때보다 높게 맞춰 주세요.",
       "gateQuiet": "아직 마이크에서 소리가 들어오지 않아요.",
-      "echoAction": "헤드폰을 사용하면 소리가 되풀이되는 현상을 막을 수 있어요. 또는 설정 → 마이크에서 마이크 활성화 기준을 높여 주세요."
+      "echoAction": "헤드폰을 사용하면 소리가 되풀이되는 현상을 막을 수 있어요. 또는 설정 → 마이크에서 마이크 활성화 기준을 높여 주세요.",
+      "gateTesting": "몇 마디 말해 보세요. 표시를 말할 때 막대가 닿는 위치보다 낮게, 스피커에서만 소리가 날 때의 위치보다 높게 맞추세요."
     },
     "lan": {
       "title": "다른 기기에 공유",
@@ -2020,7 +2013,7 @@
       "muted": "VRChat에서 음소거됨",
       "title": "VR 헤드셋",
       "help": "SteamVR에서는 상대방의 말이 시야 아래에 표시됩니다. 손목 패널은 데스크톱의 작은 창입니다. XSOverlay에서 창으로 추가하면 손목에 띄워 언어 변경, 일시정지, 머리 위 표시 켜기/끄기, 다른 모델 사용을 할 수 있습니다.",
-      "chatbox": "머리 위 표시",
+      "chatbox": "Chatbox",
       "panelTitle": "Kotomimi 손목 패널",
       "strip": "자막",
       "wrist": "손목 패널",
@@ -2065,7 +2058,7 @@
       }
     },
     "plans": {
-      "title": "설정 조합",
+      "title": "로컬 프리셋",
       "light": "경량",
       "balanced": "균형",
       "accurate": "정확",

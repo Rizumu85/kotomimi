@@ -110,7 +110,7 @@ const AdvancedSettings: React.FC<AdvancedSettingsProps> = ({ toggleSettings, act
           <>
             <SpeechSection locked={locked} />
             <div className="settings-section audio-section">
-              <h2>{t('audioPanel.title', 'Audio Settings')}</h2>
+              {/* Fork: no heading of its own: the tab is the audio's, and a title here sat between sections like an empty one. */}
 
               <AudioDeviceSection
                 isSessionActive={locked}
