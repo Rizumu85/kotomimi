@@ -464,7 +464,7 @@ export function getAppSession(): AppSession {
   if (!session) {
     session = createAppSession(configured);
     // The building call only: code outside React reads this session's phase from now on (ruling 5).
-    registerRunPhase(() => session!.runner.state.getState().phase);
+    registerRunPhase(() => session!.runner.state.getState().phase, (onChange) => { session!.runner.state.subscribe(onChange); });
   }
   return session;
 }

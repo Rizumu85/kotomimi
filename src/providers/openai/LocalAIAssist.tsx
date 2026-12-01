@@ -48,7 +48,8 @@ import { usePlans } from './usePlans';
 import { selectedNativeModels, nativeModelFit, type NativeFitStage, type NativeStage } from './nativePlans';
 import { settingsOtherGpuMemory } from './nativeMemory';
 import { sessionLags } from '../../app/sessionLags';
-import { useRunPhase } from '../../app/useRun';
+// Not `useRun`: it imports the session, and the session the provider registry this file's provider is in.
+import { useCurrentRunPhase } from '../../app/runPhase';
 import { useStore } from 'zustand';
 import { useNativeEngineStore } from '../../stores/nativeEngineStore';
 import './LocalAIAssist.scss';
@@ -894,7 +895,7 @@ function DeviceChat({ disabled, native, kind = 'coach', fit }: { disabled?: bool
 export function LocalAIAssist({ settings, values, set, fill, update, disabled, pair, legs, models, readiness, check }: Props) {
   const { t, i18n } = useTranslation();
   // Speaking and feedback switch on and off while a run is on: it goes on with them (`liveReads`).
-  const running = useRunPhase() === 'running';
+  const running = useCurrentRunPhase() === 'running';
   // The voice's and the feedback's models are told how they fit beside the run's others, as the stages' lists are.
   const fitOf = useNativeModelFit(settings, pair);
   // The places an earlier build's settings were read into are written together by the first edit made here (`PLACE_FIELDS`).
