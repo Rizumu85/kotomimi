@@ -10,6 +10,8 @@ import type { LegName } from '../lib/conversation/types';
 import type { Entry } from '../lib/projection/types';
 import type { LegFilters } from '../lib/view/filter';
 
+export type VrStep = 'small' | 'mid' | 'large';
+
 export type VrSurface = 'strip' | 'wrist';
 
 export interface VrLine {
@@ -17,6 +19,9 @@ export interface VrLine {
   leg: LegName;
   source: string;
   translation: string;
+  /** Fork: what each is written in, for its reading aids on the wrist (`useAnnotation`). */
+  sourceLanguage: string;
+  translationLanguage: string;
   final: boolean;
 }
 
@@ -64,6 +69,12 @@ export interface VrWords {
   heightHigh: string;
   heightMid: string;
   heightLow: string;
+  /** The strip's size and its writing's, and their three. */
+  size: string;
+  text: string;
+  small: string;
+  medium: string;
+  large: string;
   /** The panel window's title, which a wrist tool lists it by. */
   panel: string;
 }
@@ -94,6 +105,9 @@ export interface VrState {
   chatbox: boolean;
   /** How high the strip sits (`VrHeight`). */
   height: 'high' | 'mid' | 'low';
+  /** How large the strip is in the view, in hundredths of a metre wide (`VR_SIZE`), and its writing on it (`STRIP_TEXT`). */
+  size: number;
+  text: VrStep;
   /** What the strip draws, as the computer's subtitle does (`SubtitleLanes`). */
   captions: VrCaptions;
 }
@@ -136,6 +150,8 @@ export type VrCommand =
   | { type: 'strip'; on: boolean }
   | { type: 'chatbox'; on: boolean }
   | { type: 'height'; value: 'high' | 'mid' | 'low' }
+  | { type: 'size'; value: number }
+  | { type: 'text'; value: VrStep }
   | { type: 'hear'; id: string }
   | { type: 'translate'; id: string };
 

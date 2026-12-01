@@ -9,6 +9,7 @@ import { Fragment, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { annotateText, holdLastReading, needsJapanese } from '../../lib/annotate/annotate';
 import { japaneseTokenizer, loadJapanese, subscribeJapanese } from '../../lib/annotate/japaneseStore';
 import { annotatedLanguage, isChinese } from '../../lib/annotate/script';
+import { READING_LEAST, readingSize } from '../../lib/annotate/readingSize';
 import type { AnnotatedLine } from '../../lib/annotate/types';
 import { useAnnotationStore } from '../../stores/annotationStore';
 import './AnnotatedText.scss';
@@ -51,6 +52,12 @@ export interface AnnotatedLinesProps {
   className?: string;
 }
 
+/** A reading above its word, as large as it fits there where it is kana (`readingSize`). */
+function Reading({ word, reading }: { word: string; reading: string }) {
+  const size = readingSize(word, reading);
+  return <rt style={size === READING_LEAST ? undefined : { fontSize: `${size}em` }}>{reading}</rt>;
+}
+
 export function AnnotatedLines({ lines, inline = false, className }: AnnotatedLinesProps) {
   return (
     <span className={`annot${inline ? ' annot--inline' : ''}${className ? ` ${className}` : ''}`}>
@@ -64,7 +71,7 @@ export function AnnotatedLines({ lines, inline = false, className }: AnnotatedLi
           <span className="annot-text">
             {line.parts.map((part, j) => (part.ruby === undefined
               ? <Fragment key={j}>{part.text}</Fragment>
-              : <ruby key={j}>{part.text}<rt>{part.ruby}</rt></ruby>))}
+              : <ruby key={j}>{part.text}<Reading word={part.text} reading={part.ruby} /></ruby>))}
           </span>
           {line.roman !== undefined && line.roman !== '' && <span className="annot-roman">{line.roman}</span>}
         </span>

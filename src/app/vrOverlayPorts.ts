@@ -150,6 +150,11 @@ export function vrWords(t: T): VrWords {
     heightHigh: t('fork.vr.heightHigh', 'High'),
     heightMid: t('fork.vr.heightMid', 'Middle'),
     heightLow: t('fork.vr.heightLow', 'Low'),
+    size: t('fork.vr.size', 'Caption size'),
+    text: t('fork.vr.text', 'Text size'),
+    small: t('fork.vr.small', 'Small'),
+    medium: t('fork.vr.medium', 'Medium'),
+    large: t('fork.vr.large', 'Large'),
     panel: t('fork.vr.panelTitle', 'Kotomimi wrist panel'),
   };
 }

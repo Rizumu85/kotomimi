@@ -1455,6 +1455,10 @@
     "en": "Not listening",
     "text": "Lyssnar inte"
   },
+  "fork.vr.large": {
+    "en": "Large",
+    "text": "Stor"
+  },
   "fork.vr.left": {
     "en": "Left wrist",
     "text": "Vänster handled"
@@ -1478,6 +1482,10 @@
   "fork.vr.me": {
     "en": "Me",
     "text": "Jag"
+  },
+  "fork.vr.medium": {
+    "en": "Medium",
+    "text": "Mellan"
   },
   "fork.vr.mine": {
     "en": "I speak",
@@ -1523,6 +1531,14 @@
     "en": "Show headset captions",
     "text": "Visa undertexter i headset"
   },
+  "fork.vr.size": {
+    "en": "Caption size",
+    "text": "Undertextstorlek"
+  },
+  "fork.vr.small": {
+    "en": "Small",
+    "text": "Liten"
+  },
   "fork.vr.stopped": {
     "en": "Recognition stopped. Turn your wrist to start again.",
     "text": "Taligenkänningen stoppades. Vrid handleden för att starta igen."
@@ -1538,6 +1554,10 @@
   "fork.vr.switching": {
     "en": "Switching to {name}, back in a few seconds",
     "text": "Byter till {name}, tillbaka om några sekunder"
+  },
+  "fork.vr.text": {
+    "en": "Text size",
+    "text": "Textstorlek"
   },
   "fork.vr.theirs": {
     "en": "They speak",

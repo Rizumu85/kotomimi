@@ -10,12 +10,16 @@
  * card's memory, for trying a model out while playing.
  */
 import { useEffect, useState, type ReactNode } from 'react';
-import { Captions, CaptionsOff, ChevronLeft, MessageSquare, MessageSquareOff, MicOff, Pause, Play, Plus, SlidersHorizontal } from 'lucide-react';
+import { Captions, CaptionsOff, ChevronLeft, MessageSquare, MessageSquareOff, MicOff, Minus, Pause, Play, Plus, SlidersHorizontal } from 'lucide-react';
 import Tooltip from '../components/Tooltip/Tooltip';
+import { AnnotatedLines, useAnnotation } from '../components/Annotated/AnnotatedText';
 import { fill, send } from './bridge';
 import type { VrModel, VrPerf, VrState, VrWords } from './types';
+import { VR_SIZE } from '../stores/vrStore';
 
 const ICON = 18;
+/** Fork: what − and + change the strip's size by, in hundredths of a metre. */
+const SIZE_STEP = 5;
 // Lucide's captions box is shorter than its other icons' and its lines small: drawn larger, at the same stroke, to weigh as they do.
 const CAPTIONS = 22;
 const ICON_STROKE = (2 * ICON) / 24;
@@ -41,15 +45,23 @@ function Dots({ state }: { state: VrState }) {
   );
 }
 
+/** Fork: a line with the reading aids switched on in the app, as the conversation draws them (`useAnnotation`). */
+function Said({ text, language, growing }: { text: string; language: string; growing: boolean }) {
+  const annotated = useAnnotation(text, language, undefined, growing);
+  return annotated ? <AnnotatedLines lines={annotated} inline /> : <>{text}</>;
+}
+
 function Recent({ state }: { state: VrState }) {
   return (
     <div className="recent">
       {state.lines.slice(-6).map((line) => (line.leg === 'speaker' ? (
-        <div key={line.id} className="line line--mine"><span className="line__who">{state.words.me} · </span>{line.source}</div>
+        <div key={line.id} className="line line--mine"><span className="line__who">{state.words.me} · </span><Said text={line.source} language={line.sourceLanguage} growing={!line.final} /></div>
       ) : (
         <div key={line.id} className="line">
-          {line.translation ? <small>{line.source}</small> : null}
-          {line.translation || line.source}
+          {line.translation ? <small><Said text={line.source} language={line.sourceLanguage} growing={!line.final} /></small> : null}
+          {line.translation
+            ? <Said text={line.translation} language={line.translationLanguage} growing={!line.final} />
+            : <Said text={line.source} language={line.sourceLanguage} growing={!line.final} />}
         </div>
       )))}
     </div>
@@ -186,6 +198,34 @@ function Tune({ state, perf, onBack }: { state: VrState; perf: VrPerf | null; on
             <button key={value} type="button" className={`chip${state.height === value ? ' is-on' : ''}`}
               onClick={() => { if (value !== state.height) send({ type: 'height', value }); }}>
               {value === 'high' ? words.heightHigh : value === 'mid' ? words.heightMid : words.heightLow}
+            </button>
+          ))}
+        </div>
+      </div>
+      {/* Fork: how large the strip is — three to start from, and a step either way between and beyond them (`VR_SIZE`). */}
+      <div className="group">
+        <div className="group__head">{words.size}<span className="group__value">{state.size}%</span></div>
+        <div className="chips chips--size">
+          <button type="button" className="chip" aria-label={`${words.size} −`} disabled={state.size <= VR_SIZE.least}
+            onClick={() => send({ type: 'size', value: state.size - SIZE_STEP })}><Minus size={ICON} /></button>
+          {VR_SIZE.presets.map((value, i) => (
+            <button key={value} type="button" className={`chip${state.size === value ? ' is-on' : ''}`}
+              onClick={() => { if (value !== state.size) send({ type: 'size', value }); }}>
+              {[words.small, words.medium, words.large][i]}
+            </button>
+          ))}
+          <button type="button" className="chip" aria-label={`${words.size} +`} disabled={state.size >= VR_SIZE.most}
+            onClick={() => send({ type: 'size', value: state.size + SIZE_STEP })}><Plus size={ICON} /></button>
+        </div>
+      </div>
+      {/* And its writing on it (`STRIP_TEXT`). */}
+      <div className="group">
+        <div className="group__head">{words.text}</div>
+        <div className="chips chips--height">
+          {(['small', 'mid', 'large'] as const).map((value) => (
+            <button key={value} type="button" className={`chip${state.text === value ? ' is-on' : ''}`}
+              onClick={() => { if (value !== state.text) send({ type: 'text', value }); }}>
+              {value === 'small' ? words.small : value === 'mid' ? words.medium : words.large}
             </button>
           ))}
         </div>

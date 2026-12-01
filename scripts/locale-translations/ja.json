@@ -1451,6 +1451,10 @@
     "en": "Not listening",
     "text": "聞き取り停止中"
   },
+  "fork.vr.large": {
+    "en": "Large",
+    "text": "大"
+  },
   "fork.vr.left": {
     "en": "Left wrist",
     "text": "左手"
@@ -1474,6 +1478,10 @@
   "fork.vr.me": {
     "en": "Me",
     "text": "自分"
+  },
+  "fork.vr.medium": {
+    "en": "Medium",
+    "text": "中"
   },
   "fork.vr.mine": {
     "en": "I speak",
@@ -1519,6 +1527,14 @@
     "en": "Show headset captions",
     "text": "ヘッドセット字幕を表示"
   },
+  "fork.vr.size": {
+    "en": "Caption size",
+    "text": "字幕の大きさ"
+  },
+  "fork.vr.small": {
+    "en": "Small",
+    "text": "小"
+  },
   "fork.vr.stopped": {
     "en": "Recognition stopped. Turn your wrist to start again.",
     "text": "音声認識が停止しました。手首を返すと再開できます。"
@@ -1534,6 +1550,10 @@
   "fork.vr.switching": {
     "en": "Switching to {name}, back in a few seconds",
     "text": "{name} に切り替え中。数秒後に聞き取りを再開します"
+  },
+  "fork.vr.text": {
+    "en": "Text size",
+    "text": "文字の大きさ"
   },
   "fork.vr.theirs": {
     "en": "They speak",

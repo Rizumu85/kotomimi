@@ -2021,7 +2021,12 @@
       "height": "कैप्शन की ऊँचाई",
       "heightHigh": "उच्च",
       "heightMid": "मध्यम",
-      "heightLow": "कम"
+      "heightLow": "कम",
+      "size": "सबटाइटल का आकार",
+      "text": "अक्षरों का आकार",
+      "small": "छोटा",
+      "medium": "मध्यम",
+      "large": "बड़ा"
     },
     "storage": {
       "title": "मॉडल स्टोरेज",

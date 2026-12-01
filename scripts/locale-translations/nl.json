@@ -1455,6 +1455,10 @@
     "en": "Not listening",
     "text": "Luistert niet"
   },
+  "fork.vr.large": {
+    "en": "Large",
+    "text": "Groot"
+  },
   "fork.vr.left": {
     "en": "Left wrist",
     "text": "Linkerpols"
@@ -1478,6 +1482,10 @@
   "fork.vr.me": {
     "en": "Me",
     "text": "Ik"
+  },
+  "fork.vr.medium": {
+    "en": "Medium",
+    "text": "Gemiddeld"
   },
   "fork.vr.mine": {
     "en": "I speak",
@@ -1523,6 +1531,14 @@
     "en": "Show headset captions",
     "text": "Ondertiteling in headset weergeven"
   },
+  "fork.vr.size": {
+    "en": "Caption size",
+    "text": "Grootte van ondertitels"
+  },
+  "fork.vr.small": {
+    "en": "Small",
+    "text": "Klein"
+  },
   "fork.vr.stopped": {
     "en": "Recognition stopped. Turn your wrist to start again.",
     "text": "Spraakherkenning gestopt. Draai je pols om opnieuw te starten."
@@ -1538,6 +1554,10 @@
   "fork.vr.switching": {
     "en": "Switching to {name}, back in a few seconds",
     "text": "Overschakelen naar {name}, over een paar seconden gaan we verder"
+  },
+  "fork.vr.text": {
+    "en": "Text size",
+    "text": "Lettergrootte"
   },
   "fork.vr.theirs": {
     "en": "They speak",

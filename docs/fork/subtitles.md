@@ -22,7 +22,7 @@ Subtitle view is the default (`compactMode`); list view is the conversation list
 
 ## What stays fixed
 
-Layout computed from live text jumped every second, so nothing is sized by content.
+Layout from live text jumped, so nothing is sized by content.
 
 - Text is always the chosen size. Too long, a row drops its sentence, then any text its oldest whole line (`Slot`).
 - Each text has a fixed slot, written in or not; feedback's is kept while grammar feedback is on. A silent lane keeps its room.
@@ -65,12 +65,13 @@ Each side shows source, translation, both or off.
 - Slots keep room for aids. `plannedRoom` plans it from the run's languages, so the first answer does not raise the window; `useRoom` keeps it while the switch is on.
 - Each sentence uses its own language. Romanization sits under stretches split at spaces and between Japanese words (`romanStretches`).
 - `romanization` is the master switch; `romanizationOff` turns off ja, ko, ru or uk.
+- A kana reading grows to fit its word, up to 0.7 em (`readingSize`); pinyin stays 0.5.
 
 ## Sentence by sentence
 
 A recognizer closes a stretch at a pause (1.4 s) or its longest turn (15 s by default). With `translateBySentence` on (the default), a translating leg closes finished sentences as they come. Sound is not cut, only text; off, a stretch is translated whole.
 
-A closed caption cannot be taken back, so right beats early. `cutAt` (`src/providers/openai/sentenceCut.ts`) cuts only:
+A closed caption stays, so right beats early. `cutAt` (`src/providers/openai/sentenceCut.ts`) cuts only:
 
 - at a sentence end (`src/lib/segmentation/sentenceEnd.ts`), never at a comma or a pause: half a Japanese sentence has no verb yet;
 - with about two seconds said after it (`PIECE_LEAST_DENSE`, `PIECE_LEAST`), because recognizers rewrite their newest words and end any partial on a full stop;
@@ -87,7 +88,7 @@ Each piece is a segment of its own (`kotomimi_piece_N`), so answers pair one to 
 
 ## Translation context
 
-A request carries only its sentence, except Hunyuan MT's Chinese form (`wrapAfter` in `src/providers/openai/nativeTranslators.ts`), which adds this side's sentence before: within 15 s, its last 120 characters (`src/providers/openai/pipeline.ts`). Index-Translate is asked alone: given context it sometimes translated the earlier sentence.
+A request carries only its sentence, except Hunyuan MT's Chinese form (`wrapAfter`, `nativeTranslators.ts`), which adds this side's sentence before: within 15 s, its last 120 characters (`pipeline.ts`). Index-Translate is asked alone: given context it sometimes translated the earlier sentence.
 
 ## How long a translation stays
 
@@ -95,7 +96,7 @@ A request carries only its sentence, except Hunyuan MT's Chinese form (`wrapAfte
 
 ## Glossary
 
-Up to 50 hand-kept rows (`src/lib/glossary/glossary.ts`): a word, and what it was misheard as. Qwen3-ASR gets the words (`takesContext`), some cloud providers a list or prompt; Apple Speech gets none. Misheard forms are folded in before translation (`PipelineLeg.complete`) and for display (`Run.glossaryEvent`). `WordFix.tsx` adds a word from a selection in the main list; it holds from the next sentence.
+Up to 50 hand-kept rows (`glossary.ts`): a word, and what it was misheard as. Qwen3-ASR gets the words (`takesContext`), some cloud providers a list or prompt; Apple Speech gets none. Misheard forms are folded in before translation (`PipelineLeg.complete`) and for display (`Run.glossaryEvent`). `WordFix.tsx` adds a word from a selection in the main list; it holds from the next sentence.
 
 ## Limits
 

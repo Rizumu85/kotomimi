@@ -55,6 +55,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC'
 }
 .line { font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; }
 .line small { display: block; font-size: 13px; color: $text-source; }
+// With readings over it or a romanization under it, the original is drawn larger: at 13 px its readings were 7 to 9 px,
+// too small on a wrist.
+.line small:has(rt, .annot-roman) { font-size: 15px; }
 .line--mine { color: $text-muted; font-size: 15px; }
 .line__who { color: tk.$color-primary; }
 
@@ -101,6 +104,12 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC'
 .chips--mine { grid-template-columns: repeat(4, 1fr); }
 .chips--mine .chip { font-size: 15px; }
 .chips--height { grid-template-columns: repeat(3, 1fr); }
+// Fork: the strip's size: a step down, the three to start from, a step up (`Wrist.tsx`).
+.chips--size { grid-template-columns: 48px repeat(3, 1fr) 48px; }
+.chips--size .chip { display: inline-flex; align-items: center; justify-content: center; }
+.chip:disabled { opacity: 0.4; cursor: default; }
+.group__head { display: flex; }
+.group__value { margin-left: auto; color: $text-secondary; font-variant-numeric: tabular-nums; }
 .rows { display: flex; flex-direction: column; gap: 6px; }
 .row {
   min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid $border-default; background: $bg-control;

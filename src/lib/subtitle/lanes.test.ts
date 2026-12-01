@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { LegName } from '../conversation/types';
 import type { Entry, Row } from '../projection/types';
 import type { LegFilters } from '../view/filter';
-import { buildLanes, furtherIn, lanesHeight, linesFor, READ_LINE, ROMAN_LINE, ROOMY, rowLegOf, ROW_SCALE, SOURCE_SCALE, spacingAt, squeezeOf, TIGHT, withAnswerAids, withFeedbackRoom, withRoman, withSmallReads } from './lanes';
+import { buildLanes, furtherIn, lanesHeight, linesFor, READ_LINE, ROMAN_LINE, ROOMY, rowLegOf, ROW_SCALE, SOURCE_SCALE, spacingAt, squeezeOf, TIGHT, withAnswerAids, withFeedbackRoom, withKanaReads, KANA_ROOM, withRoman, withSmallReads } from './lanes';
 
 const row = (segmentId: string, text: string, side: 'source' | 'translation' = 'source', language?: string): Row =>
   ({ key: `${segmentId}:0`, segmentId, side, start: 0, end: text.length, text, final: true, ...(language ? { language } : {}) });
@@ -525,5 +525,18 @@ describe('the lines grammar feedback has (fork)', () => {
     expect(Math.abs(lanesHeight(fed, 24) - lanesHeight(bare, 24) - (2 * line(ROOMY) + ROOMY.inner))).toBeLessThanOrEqual(1);
     expect(Math.abs(lanesHeight(fed, 24, TIGHT) - lanesHeight(bare, 24, TIGHT) - (line(TIGHT) + TIGHT.inner))).toBeLessThanOrEqual(1);
     expect(spacingAt(0.5).feedbackLines).toBe(1.5);
+  });
+});
+
+describe('the room kana readings take, grown to fit their words (fork)', () => {
+  it('adds a quarter of an em to the lines that may carry them, and nothing elsewhere', () => {
+    expect(withKanaReads(ROOMY, false, false)).toEqual(ROOMY);
+    const small = withKanaReads(ROOMY, true, false);
+    expect(small).toMatchObject({ sourceLine: ROOMY.sourceLine + KANA_ROOM, rowLine: ROOMY.rowLine + KANA_ROOM, answerLine: ROOMY.answerLine });
+    expect(withKanaReads(withAnswerAids(ROOMY, true, false), false, true).answerLine).toBeCloseTo(READ_LINE + KANA_ROOM);
+    // Squeezed, the small lines keep their roomy height under kana; the answer squeezes as before.
+    expect(withKanaReads(TIGHT, true, true)).toMatchObject({ sourceLine: ROOMY.sourceLine + KANA_ROOM, rowLine: ROOMY.rowLine + KANA_ROOM, answerLine: TIGHT.answerLine + KANA_ROOM });
+    const strip = lanes([said('p', 'participant', 'はい。', '好的。'), said('a', 'speaker', '我想去咖啡店。', 'カフェに行きたいです。')]);
+    expect(lanesHeight(strip, 24, small)).toBeGreaterThan(lanesHeight(strip, 24));
   });
 });

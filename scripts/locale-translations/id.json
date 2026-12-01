@@ -1451,6 +1451,10 @@
     "en": "Not listening",
     "text": "Tidak mendengarkan"
   },
+  "fork.vr.large": {
+    "en": "Large",
+    "text": "Besar"
+  },
   "fork.vr.left": {
     "en": "Left wrist",
     "text": "Pergelangan tangan kiri"
@@ -1474,6 +1478,10 @@
   "fork.vr.me": {
     "en": "Me",
     "text": "Saya"
+  },
+  "fork.vr.medium": {
+    "en": "Medium",
+    "text": "Sedang"
   },
   "fork.vr.mine": {
     "en": "I speak",
@@ -1519,6 +1527,14 @@
     "en": "Show headset captions",
     "text": "Tampilkan subtitle headset"
   },
+  "fork.vr.size": {
+    "en": "Caption size",
+    "text": "Ukuran subtitel"
+  },
+  "fork.vr.small": {
+    "en": "Small",
+    "text": "Kecil"
+  },
   "fork.vr.stopped": {
     "en": "Recognition stopped. Turn your wrist to start again.",
     "text": "Pengenalan berhenti. Putar pergelangan tangan untuk memulai lagi."
@@ -1534,6 +1550,10 @@
   "fork.vr.switching": {
     "en": "Switching to {name}, back in a few seconds",
     "text": "Beralih ke {name}, lanjut dalam beberapa detik"
+  },
+  "fork.vr.text": {
+    "en": "Text size",
+    "text": "Ukuran teks"
   },
   "fork.vr.theirs": {
     "en": "They speak",

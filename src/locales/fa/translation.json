@@ -2021,7 +2021,12 @@
       "height": "ارتفاع زیرنویس",
       "heightHigh": "بالا",
       "heightMid": "متوسط",
-      "heightLow": "پایین"
+      "heightLow": "پایین",
+      "size": "اندازهٔ زیرنویس",
+      "text": "اندازهٔ متن",
+      "small": "کوچک",
+      "medium": "متوسط",
+      "large": "بزرگ"
     },
     "storage": {
       "title": "محل ذخیره مدل‌ها",

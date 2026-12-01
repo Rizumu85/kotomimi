@@ -2021,7 +2021,12 @@
       "height": "Tekstityksen korkeus",
       "heightHigh": "Korkea",
       "heightMid": "Keskitaso",
-      "heightLow": "Matala"
+      "heightLow": "Matala",
+      "size": "Tekstityksen koko",
+      "text": "Tekstin koko",
+      "small": "Pieni",
+      "medium": "Keskikokoinen",
+      "large": "Suuri"
     },
     "storage": {
       "title": "Mallien tallennus",

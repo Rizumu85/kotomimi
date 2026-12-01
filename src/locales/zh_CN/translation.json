@@ -1845,7 +1845,12 @@
       "height": "字幕高度",
       "heightHigh": "高",
       "heightMid": "中",
-      "heightLow": "低"
+      "heightLow": "低",
+      "size": "字幕大小",
+      "text": "字号",
+      "small": "小",
+      "medium": "中",
+      "large": "大"
     },
     "languageMenu": {
       "search": "输入筛选语言",

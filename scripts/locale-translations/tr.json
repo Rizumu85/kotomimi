@@ -1451,6 +1451,10 @@
     "en": "Not listening",
     "text": "Dinlemiyor"
   },
+  "fork.vr.large": {
+    "en": "Large",
+    "text": "Büyük"
+  },
   "fork.vr.left": {
     "en": "Left wrist",
     "text": "Sol bilek"
@@ -1474,6 +1478,10 @@
   "fork.vr.me": {
     "en": "Me",
     "text": "Ben"
+  },
+  "fork.vr.medium": {
+    "en": "Medium",
+    "text": "Orta"
   },
   "fork.vr.mine": {
     "en": "I speak",
@@ -1519,6 +1527,14 @@
     "en": "Show headset captions",
     "text": "Başlık altyazılarını göster"
   },
+  "fork.vr.size": {
+    "en": "Caption size",
+    "text": "Altyazı boyutu"
+  },
+  "fork.vr.small": {
+    "en": "Small",
+    "text": "Küçük"
+  },
   "fork.vr.stopped": {
     "en": "Recognition stopped. Turn your wrist to start again.",
     "text": "Tanıma durdu. Yeniden başlatmak için bileğinizi çevirin."
@@ -1534,6 +1550,10 @@
   "fork.vr.switching": {
     "en": "Switching to {name}, back in a few seconds",
     "text": "{name} diline geçiliyor, birkaç saniye içinde devam edecek"
+  },
+  "fork.vr.text": {
+    "en": "Text size",
+    "text": "Yazı boyutu"
   },
   "fork.vr.theirs": {
     "en": "They speak",

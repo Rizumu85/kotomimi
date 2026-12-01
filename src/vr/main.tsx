@@ -13,6 +13,8 @@ import './vr.scss';
 import Strip from './Strip';
 import Wrist from './Wrist';
 import { bridge, surface } from './bridge';
+import { useAnnotationStore } from '../stores/annotationStore';
+import type { RomanizedLanguage } from '../lib/annotate/types';
 import type { VrPerf, VrState } from './types';
 
 document.documentElement.dataset.theme = 'dark';
@@ -21,6 +23,13 @@ function App() {
   const [state, setState] = useState<VrState | null>(null);
   const [perf, setPerf] = useState<VrPerf | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  // The reading aids switched on in the app, for the strip's captions and the wrist's lines alike (`useAnnotation`).
+  const aids = state?.captions.aids;
+  useEffect(() => {
+    if (!aids) return;
+    const { furigana, romanization, romanizationOff, pinyin, jyutping, sourceItalic } = aids;
+    useAnnotationStore.setState({ furigana, romanization, romanizationOff: romanizationOff as RomanizedLanguage[], pinyin, jyutping, sourceItalic });
+  }, [aids?.furigana, aids?.romanization, aids?.romanizationOff.join(','), aids?.pinyin, aids?.jyutping, aids?.sourceItalic]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     bridge?.receive('vr:state', (s) => setState(s as VrState));
     bridge?.receive('vr:perf', (p) => setPerf(p as VrPerf));

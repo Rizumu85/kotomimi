@@ -2021,7 +2021,12 @@
       "height": "Chiều cao phụ đề",
       "heightHigh": "Cao",
       "heightMid": "Trung bình",
-      "heightLow": "Thấp"
+      "heightLow": "Thấp",
+      "size": "Kích thước phụ đề",
+      "text": "Cỡ chữ",
+      "small": "Nhỏ",
+      "medium": "Vừa",
+      "large": "Lớn"
     },
     "storage": {
       "title": "Nơi lưu model",

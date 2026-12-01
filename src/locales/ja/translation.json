@@ -2021,7 +2021,12 @@
       "height": "字幕の高さ",
       "heightHigh": "高",
       "heightMid": "中",
-      "heightLow": "低"
+      "heightLow": "低",
+      "size": "字幕の大きさ",
+      "text": "文字の大きさ",
+      "small": "小",
+      "medium": "中",
+      "large": "大"
     },
     "storage": {
       "title": "モデルの保存先",

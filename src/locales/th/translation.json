@@ -2021,7 +2021,12 @@
       "height": "ความสูงคำบรรยาย",
       "heightHigh": "สูง",
       "heightMid": "ปานกลาง",
-      "heightLow": "ต่ำ"
+      "heightLow": "ต่ำ",
+      "size": "ขนาดคำบรรยาย",
+      "text": "ขนาดตัวอักษร",
+      "small": "เล็ก",
+      "medium": "กลาง",
+      "large": "ใหญ่"
     },
     "storage": {
       "title": "ที่เก็บโมเดล",

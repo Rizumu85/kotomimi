@@ -1503,6 +1503,10 @@
     "en": "Not listening",
     "text": "Hindi nakikinig"
   },
+  "fork.vr.large": {
+    "en": "Large",
+    "text": "Malaki"
+  },
   "fork.vr.left": {
     "en": "Left wrist",
     "text": "Kaliwang pulso"
@@ -1526,6 +1530,10 @@
   "fork.vr.me": {
     "en": "Me",
     "text": "Ako"
+  },
+  "fork.vr.medium": {
+    "en": "Medium",
+    "text": "Katamtaman"
   },
   "fork.vr.mine": {
     "en": "I speak",
@@ -1571,6 +1579,14 @@
     "en": "Show headset captions",
     "text": "Ipakita ang mga subtitle sa headset"
   },
+  "fork.vr.size": {
+    "en": "Caption size",
+    "text": "Laki ng subtitle"
+  },
+  "fork.vr.small": {
+    "en": "Small",
+    "text": "Maliit"
+  },
   "fork.vr.stopped": {
     "en": "Recognition stopped. Turn your wrist to start again.",
     "text": "Huminto ang pagkilala. Iikot ang pulso para magsimulang muli."
@@ -1586,6 +1602,10 @@
   "fork.vr.switching": {
     "en": "Switching to {name}, back in a few seconds",
     "text": "Lumilipat sa {name}, babalik pagkalipas ng ilang segundo"
+  },
+  "fork.vr.text": {
+    "en": "Text size",
+    "text": "Laki ng teksto"
   },
   "fork.vr.theirs": {
     "en": "They speak",

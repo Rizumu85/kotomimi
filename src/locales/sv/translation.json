@@ -2021,7 +2021,12 @@
       "height": "Undertextens höjd",
       "heightHigh": "Hög",
       "heightMid": "Medel",
-      "heightLow": "Låg"
+      "heightLow": "Låg",
+      "size": "Undertextstorlek",
+      "text": "Textstorlek",
+      "small": "Liten",
+      "medium": "Mellan",
+      "large": "Stor"
     },
     "storage": {
       "title": "Modellagring",

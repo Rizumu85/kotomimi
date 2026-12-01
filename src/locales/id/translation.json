@@ -2021,7 +2021,12 @@
       "height": "Tinggi subtitle",
       "heightHigh": "Tinggi",
       "heightMid": "Sedang",
-      "heightLow": "Rendah"
+      "heightLow": "Rendah",
+      "size": "Ukuran subtitel",
+      "text": "Ukuran teks",
+      "small": "Kecil",
+      "medium": "Sedang",
+      "large": "Besar"
     },
     "storage": {
       "title": "Penyimpanan model",

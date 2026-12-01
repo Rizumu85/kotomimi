@@ -27,7 +27,7 @@ import { addTheirs, pressTheirs, type TheirLanguages, type TheirNext } from '../
 import { toViewerEntry } from '../lib/share/viewerEntry';
 import { describeCause, reportError } from '../lib/diagnostics/report';
 import type { VrCaptions, VrChoice, VrCommand, VrLine, VrModel, VrState, VrWords } from '../vr/types';
-import { useVrStore, type VrHeight, type VrLink } from '../stores/vrStore';
+import { useVrStore, VR_STEPS, type VrHeight, type VrLink } from '../stores/vrStore';
 import type { ChatboxShows } from '../stores/vrchatStore';
 
 export interface VrIpc {
@@ -113,7 +113,10 @@ export function vrLines(entries: readonly Entry[]): VrLine[] {
     const translation = textOf(viewer.translation);
     if (!source && !translation) continue;
     const final = viewer.source.every((r) => r.final) && viewer.translation.every((r) => r.final);
-    out.push({ id: viewer.id, leg: viewer.leg, source, translation, final });
+    // Fork: the language a row was heard or written in, where it says; else its side of the leg's pair.
+    const sourceLanguage = viewer.source.find((r) => r.language)?.language ?? viewer.languages.source;
+    const translationLanguage = viewer.translation.find((r) => r.language)?.language ?? viewer.languages.target;
+    out.push({ id: viewer.id, leg: viewer.leg, source, translation, sourceLanguage, translationLanguage, final });
   }
   return out.reverse();
 }
@@ -130,6 +133,8 @@ export function quickLanguages(current: string, offered: readonly string[], pins
 
 /** Degrees under the horizon the strip sits at, looking about level, for each height (`vr-overlay/src/geometry.cpp`). */
 export const STRIP_BELOW: Readonly<Record<VrHeight, number>> = { high: 14, mid: 22, low: 30 };
+/** Fork: the strip's width in metres, 1.4 m away (`vr-overlay/src/main.cpp`), from its size (`VR_SIZE`): its writing grows with it. */
+export const stripWidth = (size: number): number => size / 100;
 
 /** How many of the conversation's entries the strip is sent: enough for each side's newest and the ones still held. */
 const CAPTION_ENTRIES = 24;
@@ -187,6 +192,8 @@ export function startVrOverlay(deps: VrOverlayDeps): VrOverlayController {
       strip: store.getState().on,
       chatbox: deps.chatbox() !== 'off',
       height: store.getState().height,
+      size: store.getState().size,
+      text: store.getState().text,
       captions: {
         entries: captionEntries(deps.view.get().entries),
         legs: [...deps.legs()],
@@ -314,6 +321,12 @@ export function startVrOverlay(deps: VrOverlayDeps): VrOverlayController {
       case 'height':
         if (command.value === 'high' || command.value === 'mid' || command.value === 'low') store.getState().setHeight(command.value);
         break;
+      case 'size':
+        if (typeof command.value === 'number' && Number.isFinite(command.value)) store.getState().setSize(command.value);
+        break;
+      case 'text':
+        if (VR_STEPS.includes(command.value)) store.getState().setText(command.value);
+        break;
       case 'chatbox':
         deps.turnChatbox(command.on === true);
         break;
@@ -350,6 +363,10 @@ export function startVrOverlay(deps: VrOverlayDeps): VrOverlayController {
   const sendHeight = () => { void ipc.invoke('vr:tune', { lines: [`strip.below ${STRIP_BELOW[store.getState().height]}`] }).catch(() => {}); };
   sendHeight();
   offs.push(store.subscribe((s) => s.height, () => { sendHeight(); publish(); }));
+  const sendSize = () => { void ipc.invoke('vr:tune', { lines: [`strip.width ${stripWidth(store.getState().size)}`] }).catch(() => {}); };
+  sendSize();
+  offs.push(store.subscribe((s) => s.size, () => { sendSize(); publish(); }));
+  offs.push(store.subscribe((s) => s.text, publish));
   sendOn(store.getState().on);
   if (store.getState().panel) sendPanel(true);
   offs.push(store.subscribe((s) => s.on, (on) => { sendOn(on); publish(); }));

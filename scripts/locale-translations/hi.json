@@ -1451,6 +1451,10 @@
     "en": "Not listening",
     "text": "सुनना बंद है"
   },
+  "fork.vr.large": {
+    "en": "Large",
+    "text": "बड़ा"
+  },
   "fork.vr.left": {
     "en": "Left wrist",
     "text": "बायाँ हाथ"
@@ -1474,6 +1478,10 @@
   "fork.vr.me": {
     "en": "Me",
     "text": "मैं"
+  },
+  "fork.vr.medium": {
+    "en": "Medium",
+    "text": "मध्यम"
   },
   "fork.vr.mine": {
     "en": "I speak",
@@ -1519,6 +1527,14 @@
     "en": "Show headset captions",
     "text": "हेडसेट के कैप्शन दिखाएँ"
   },
+  "fork.vr.size": {
+    "en": "Caption size",
+    "text": "सबटाइटल का आकार"
+  },
+  "fork.vr.small": {
+    "en": "Small",
+    "text": "छोटा"
+  },
   "fork.vr.stopped": {
     "en": "Recognition stopped. Turn your wrist to start again.",
     "text": "बोली की पहचान बंद है। फिर शुरू करने के लिए कलाई घुमाएँ।"
@@ -1534,6 +1550,10 @@
   "fork.vr.switching": {
     "en": "Switching to {name}, back in a few seconds",
     "text": "{name} पर बदल रहे हैं, कुछ सेकंड में फिर सुनेंगे"
+  },
+  "fork.vr.text": {
+    "en": "Text size",
+    "text": "अक्षरों का आकार"
   },
   "fork.vr.theirs": {
     "en": "They speak",

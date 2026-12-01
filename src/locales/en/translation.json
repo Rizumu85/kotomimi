@@ -1845,7 +1845,12 @@
       "height": "Caption height",
       "heightHigh": "High",
       "heightMid": "Middle",
-      "heightLow": "Low"
+      "heightLow": "Low",
+      "size": "Caption size",
+      "text": "Text size",
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large"
     },
     "languageMenu": {
       "search": "Type to find a language",

@@ -1451,6 +1451,10 @@
     "en": "Not listening",
     "text": "கேட்கவில்லை"
   },
+  "fork.vr.large": {
+    "en": "Large",
+    "text": "பெரியது"
+  },
   "fork.vr.left": {
     "en": "Left wrist",
     "text": "இடது கை"
@@ -1474,6 +1478,10 @@
   "fork.vr.me": {
     "en": "Me",
     "text": "நான்"
+  },
+  "fork.vr.medium": {
+    "en": "Medium",
+    "text": "நடுத்தரம்"
   },
   "fork.vr.mine": {
     "en": "I speak",
@@ -1519,6 +1527,14 @@
     "en": "Show headset captions",
     "text": "தலைக்கவச வசனங்களைக் காட்டு"
   },
+  "fork.vr.size": {
+    "en": "Caption size",
+    "text": "வசன அளவு"
+  },
+  "fork.vr.small": {
+    "en": "Small",
+    "text": "சிறியது"
+  },
   "fork.vr.stopped": {
     "en": "Recognition stopped. Turn your wrist to start again.",
     "text": "பேச்சை எழுத்தாக்குவது நின்றுவிட்டது. மீண்டும் தொடங்க மணிக்கட்டைத் திருப்புங்கள்."
@@ -1534,6 +1550,10 @@
   "fork.vr.switching": {
     "en": "Switching to {name}, back in a few seconds",
     "text": "{name} மொழிக்கு மாறுகிறது, சில நொடிகளில் மீண்டும் கேட்கும்"
+  },
+  "fork.vr.text": {
+    "en": "Text size",
+    "text": "எழுத்து அளவு"
   },
   "fork.vr.theirs": {
     "en": "They speak",

@@ -2021,7 +2021,12 @@
       "height": "Untertitelhöhe",
       "heightHigh": "Hoch",
       "heightMid": "Mittel",
-      "heightLow": "Niedrig"
+      "heightLow": "Niedrig",
+      "size": "Untertitelgröße",
+      "text": "Schriftgröße",
+      "small": "Klein",
+      "medium": "Mittel",
+      "large": "Groß"
     },
     "storage": {
       "title": "Modellspeicher",

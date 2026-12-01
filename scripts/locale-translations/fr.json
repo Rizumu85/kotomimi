@@ -1455,6 +1455,10 @@
     "en": "Not listening",
     "text": "Écoute inactive"
   },
+  "fork.vr.large": {
+    "en": "Large",
+    "text": "Grande"
+  },
   "fork.vr.left": {
     "en": "Left wrist",
     "text": "Gauche"
@@ -1478,6 +1482,10 @@
   "fork.vr.me": {
     "en": "Me",
     "text": "Moi"
+  },
+  "fork.vr.medium": {
+    "en": "Medium",
+    "text": "Moyenne"
   },
   "fork.vr.mine": {
     "en": "I speak",
@@ -1523,6 +1531,14 @@
     "en": "Show headset captions",
     "text": "Afficher les sous-titres du casque"
   },
+  "fork.vr.size": {
+    "en": "Caption size",
+    "text": "Taille des sous-titres"
+  },
+  "fork.vr.small": {
+    "en": "Small",
+    "text": "Petite"
+  },
   "fork.vr.stopped": {
     "en": "Recognition stopped. Turn your wrist to start again.",
     "text": "Transcription arrêtée. Tournez le poignet pour la relancer."
@@ -1538,6 +1554,10 @@
   "fork.vr.switching": {
     "en": "Switching to {name}, back in a few seconds",
     "text": "Passage à {name}, reprise de l’écoute dans quelques secondes"
+  },
+  "fork.vr.text": {
+    "en": "Text size",
+    "text": "Taille du texte"
   },
   "fork.vr.theirs": {
     "en": "They speak",

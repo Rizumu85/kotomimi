@@ -2021,7 +2021,12 @@
       "height": "Hoogte ondertitels",
       "heightHigh": "Hoog",
       "heightMid": "Midden",
-      "heightLow": "Laag"
+      "heightLow": "Laag",
+      "size": "Grootte van ondertitels",
+      "text": "Lettergrootte",
+      "small": "Klein",
+      "medium": "Gemiddeld",
+      "large": "Groot"
     },
     "storage": {
       "title": "Modelopslag",

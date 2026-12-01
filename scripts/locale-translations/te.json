@@ -1451,6 +1451,10 @@
     "en": "Not listening",
     "text": "వినడం లేదు"
   },
+  "fork.vr.large": {
+    "en": "Large",
+    "text": "పెద్దది"
+  },
   "fork.vr.left": {
     "en": "Left wrist",
     "text": "ఎడమ చేయి"
@@ -1474,6 +1478,10 @@
   "fork.vr.me": {
     "en": "Me",
     "text": "నేను"
+  },
+  "fork.vr.medium": {
+    "en": "Medium",
+    "text": "మధ్యస్థం"
   },
   "fork.vr.mine": {
     "en": "I speak",
@@ -1519,6 +1527,14 @@
     "en": "Show headset captions",
     "text": "హెడ్‌సెట్ క్యాప్షన్లను చూపు"
   },
+  "fork.vr.size": {
+    "en": "Caption size",
+    "text": "సబ్‌టైటిళ్ల పరిమాణం"
+  },
+  "fork.vr.small": {
+    "en": "Small",
+    "text": "చిన్నది"
+  },
   "fork.vr.stopped": {
     "en": "Recognition stopped. Turn your wrist to start again.",
     "text": "మాటలను గుర్తించడం ఆగింది. మళ్లీ ప్రారంభించడానికి మణికట్టును తిప్పండి."
@@ -1534,6 +1550,10 @@
   "fork.vr.switching": {
     "en": "Switching to {name}, back in a few seconds",
     "text": "{name}కి మారుతోంది, కొన్ని సెకన్లలో మళ్లీ వింటుంది"
+  },
+  "fork.vr.text": {
+    "en": "Text size",
+    "text": "అక్షరాల పరిమాణం"
   },
   "fork.vr.theirs": {
     "en": "They speak",

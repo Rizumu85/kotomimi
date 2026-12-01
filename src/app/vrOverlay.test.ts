@@ -5,7 +5,7 @@ import type { Entry } from '../lib/projection/types';
 import type { RunState } from '../lib/session/types';
 import type { LanguagePair } from '../lib/provider/types';
 import type { VrState, VrWords } from '../vr/types';
-import { useVrStore } from '../stores/vrStore';
+import { useVrStore, VR_SIZE } from '../stores/vrStore';
 import type { ChatboxShows } from '../stores/vrchatStore';
 import { quickLanguages, startVrOverlay, vrLines, type VrOverlayDeps, type VrSettingsPort } from './vrOverlay';
 
@@ -27,7 +27,13 @@ describe('vrLines', () => {
     ];
     const lines = vrLines(entries);
     expect(lines.map((l) => l.id)).toEqual(['e2', 'e3', 'e4', 'e5', 'e6', 'e7']);
-    expect(lines[5]).toEqual({ id: 'e7', leg: 'participant', source: 's7', translation: 't7', final: true });
+    expect(lines[5]).toEqual({ id: 'e7', leg: 'participant', source: 's7', translation: 't7', sourceLanguage: 'ja', translationLanguage: 'zh', final: true });
+  });
+
+  it('takes the language a row says it is in over its side of the pair', () => {
+    const entry = exchange('a', '我想去。', '行きたい。');
+    entry.source[0] = { ...entry.source[0], language: 'zh' };
+    expect(vrLines([entry])[0]).toMatchObject({ sourceLanguage: 'zh', translationLanguage: 'zh' });
   });
 
   it('says a line still being written is not final', () => {
@@ -128,7 +134,7 @@ function setup(over: Partial<VrOverlayDeps> = {}) {
 
 describe('startVrOverlay', () => {
   beforeEach(() => {
-    useVrStore.setState({ on: false, panel: false, link: 'off', height: 'mid' });
+    useVrStore.setState({ on: false, panel: false, link: 'off', height: 'mid', size: 115, text: 'mid' });
   });
 
   it('asks for the helper and the panel window as the settings say', async () => {
@@ -225,6 +231,28 @@ describe('startVrOverlay', () => {
     expect(useVrStore.getState().height).toBe('low');
     expect(t.invoked).toContainEqual(['vr:tune', { lines: ['strip.below 30'] }]);
     useVrStore.setState({ height: 'mid' });
+    t.controller.stop();
+  });
+
+  it('tells the helper the strip’s width, and changes its size and its writing’s from the wrist (fork)', async () => {
+    const t = setup();
+    await flush();
+    expect(t.invoked).toContainEqual(['vr:tune', { lines: ['strip.width 1.15'] }]);
+    t.command({ type: 'size', value: 120 });
+    t.command({ type: 'text', value: 'small' });
+    await flush();
+    expect(useVrStore.getState()).toMatchObject({ size: 120, text: 'small' });
+    expect(t.invoked).toContainEqual(['vr:tune', { lines: ['strip.width 1.2'] }]);
+    // Any size between the least and the most; past them, the nearest.
+    t.command({ type: 'size', value: 500 });
+    await flush();
+    expect(useVrStore.getState().size).toBe(VR_SIZE.most);
+    // A value the page cannot have asked for changes nothing.
+    t.command({ type: 'size', value: 'huge' } as never);
+    t.command({ type: 'text', value: 'huge' } as never);
+    await flush();
+    expect(useVrStore.getState()).toMatchObject({ size: VR_SIZE.most, text: 'small' });
+    useVrStore.setState({ size: VR_SIZE.start, text: 'mid' });
     t.controller.stop();
   });
 

@@ -2021,7 +2021,12 @@
       "height": "Hauteur des sous-titres",
       "heightHigh": "Élevée",
       "heightMid": "Moyenne",
-      "heightLow": "Faible"
+      "heightLow": "Faible",
+      "size": "Taille des sous-titres",
+      "text": "Taille du texte",
+      "small": "Petite",
+      "medium": "Moyenne",
+      "large": "Grande"
     },
     "storage": {
       "title": "Stockage des modèles",

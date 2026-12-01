@@ -1455,6 +1455,10 @@
     "en": "Not listening",
     "text": "Nie nasłuchuje"
   },
+  "fork.vr.large": {
+    "en": "Large",
+    "text": "Duży"
+  },
   "fork.vr.left": {
     "en": "Left wrist",
     "text": "Lewy nadgarstek"
@@ -1478,6 +1482,10 @@
   "fork.vr.me": {
     "en": "Me",
     "text": "Ja"
+  },
+  "fork.vr.medium": {
+    "en": "Medium",
+    "text": "Średni"
   },
   "fork.vr.mine": {
     "en": "I speak",
@@ -1523,6 +1531,14 @@
     "en": "Show headset captions",
     "text": "Pokaż napisy w goglach"
   },
+  "fork.vr.size": {
+    "en": "Caption size",
+    "text": "Rozmiar napisów"
+  },
+  "fork.vr.small": {
+    "en": "Small",
+    "text": "Mały"
+  },
   "fork.vr.stopped": {
     "en": "Recognition stopped. Turn your wrist to start again.",
     "text": "Rozpoznawanie zatrzymane. Obróć nadgarstek, aby uruchomić ponownie."
@@ -1538,6 +1554,10 @@
   "fork.vr.switching": {
     "en": "Switching to {name}, back in a few seconds",
     "text": "Przełączanie na {name}, wrócimy za kilka sekund"
+  },
+  "fork.vr.text": {
+    "en": "Text size",
+    "text": "Rozmiar czcionki"
   },
   "fork.vr.theirs": {
     "en": "They speak",

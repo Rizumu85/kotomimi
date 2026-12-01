@@ -2021,7 +2021,12 @@
       "height": "Altezza dei sottotitoli",
       "heightHigh": "Alta",
       "heightMid": "Media",
-      "heightLow": "Bassa"
+      "heightLow": "Bassa",
+      "size": "Dimensione dei sottotitoli",
+      "text": "Dimensione del testo",
+      "small": "Piccola",
+      "medium": "Media",
+      "large": "Grande"
     },
     "storage": {
       "title": "Archiviazione modelli",

@@ -2021,7 +2021,12 @@
       "height": "Altura das legendas",
       "heightHigh": "Alta",
       "heightMid": "Média",
-      "heightLow": "Baixa"
+      "heightLow": "Baixa",
+      "size": "Tamanho das legendas",
+      "text": "Tamanho do texto",
+      "small": "Pequeno",
+      "medium": "Médio",
+      "large": "Grande"
     },
     "storage": {
       "title": "Armazenamento de modelos",

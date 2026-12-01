@@ -2021,7 +2021,12 @@
       "height": "Wysokość napisów",
       "heightHigh": "Wysoka",
       "heightMid": "Średnia",
-      "heightLow": "Niska"
+      "heightLow": "Niska",
+      "size": "Rozmiar napisów",
+      "text": "Rozmiar czcionki",
+      "small": "Mały",
+      "medium": "Średni",
+      "large": "Duży"
     },
     "storage": {
       "title": "Miejsce przechowywania modeli",

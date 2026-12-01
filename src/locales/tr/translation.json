@@ -2021,7 +2021,12 @@
       "height": "Altyazı yüksekliği",
       "heightHigh": "Yüksek",
       "heightMid": "Orta",
-      "heightLow": "Düşük"
+      "heightLow": "Düşük",
+      "size": "Altyazı boyutu",
+      "text": "Yazı boyutu",
+      "small": "Küçük",
+      "medium": "Orta",
+      "large": "Büyük"
     },
     "storage": {
       "title": "Model depolama",

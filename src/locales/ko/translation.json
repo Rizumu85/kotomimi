@@ -2021,7 +2021,12 @@
       "height": "자막 높이",
       "heightHigh": "높음",
       "heightMid": "중간",
-      "heightLow": "낮음"
+      "heightLow": "낮음",
+      "size": "자막 크기",
+      "text": "글자 크기",
+      "small": "작게",
+      "medium": "보통",
+      "large": "크게"
     },
     "storage": {
       "title": "모델 저장 위치",

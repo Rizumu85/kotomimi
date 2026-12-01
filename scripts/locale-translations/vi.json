@@ -1455,6 +1455,10 @@
     "en": "Not listening",
     "text": "Không nghe"
   },
+  "fork.vr.large": {
+    "en": "Large",
+    "text": "Lớn"
+  },
   "fork.vr.left": {
     "en": "Left wrist",
     "text": "Tay trái"
@@ -1478,6 +1482,10 @@
   "fork.vr.me": {
     "en": "Me",
     "text": "Tôi"
+  },
+  "fork.vr.medium": {
+    "en": "Medium",
+    "text": "Vừa"
   },
   "fork.vr.mine": {
     "en": "I speak",
@@ -1523,6 +1531,14 @@
     "en": "Show headset captions",
     "text": "Hiện phụ đề trên kính"
   },
+  "fork.vr.size": {
+    "en": "Caption size",
+    "text": "Kích thước phụ đề"
+  },
+  "fork.vr.small": {
+    "en": "Small",
+    "text": "Nhỏ"
+  },
   "fork.vr.stopped": {
     "en": "Recognition stopped. Turn your wrist to start again.",
     "text": "Đã dừng nhận dạng giọng nói. Lật cổ tay để bắt đầu lại."
@@ -1538,6 +1554,10 @@
   "fork.vr.switching": {
     "en": "Switching to {name}, back in a few seconds",
     "text": "Đang chuyển sang {name}, sẽ nghe tiếp sau vài giây"
+  },
+  "fork.vr.text": {
+    "en": "Text size",
+    "text": "Cỡ chữ"
   },
   "fork.vr.theirs": {
     "en": "They speak",

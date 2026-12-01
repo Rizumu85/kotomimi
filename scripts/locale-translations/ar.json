@@ -1451,6 +1451,10 @@
     "en": "Not listening",
     "text": "لا يستمع الآن"
   },
+  "fork.vr.large": {
+    "en": "Large",
+    "text": "كبير"
+  },
   "fork.vr.left": {
     "en": "Left wrist",
     "text": "اليسار"
@@ -1474,6 +1478,10 @@
   "fork.vr.me": {
     "en": "Me",
     "text": "أنا"
+  },
+  "fork.vr.medium": {
+    "en": "Medium",
+    "text": "متوسط"
   },
   "fork.vr.mine": {
     "en": "I speak",
@@ -1519,6 +1527,14 @@
     "en": "Show headset captions",
     "text": "إظهار ترجمات النظارة"
   },
+  "fork.vr.size": {
+    "en": "Caption size",
+    "text": "حجم الترجمة"
+  },
+  "fork.vr.small": {
+    "en": "Small",
+    "text": "صغير"
+  },
   "fork.vr.stopped": {
     "en": "Recognition stopped. Turn your wrist to start again.",
     "text": "توقف التعرّف على الكلام. أدر معصمك لبدئه مجددًا."
@@ -1534,6 +1550,10 @@
   "fork.vr.switching": {
     "en": "Switching to {name}, back in a few seconds",
     "text": "جارٍ التبديل إلى {name}، سيُستأنف الاستماع بعد ثوانٍ"
+  },
+  "fork.vr.text": {
+    "en": "Text size",
+    "text": "حجم الخط"
   },
   "fork.vr.theirs": {
     "en": "They speak",

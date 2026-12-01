@@ -1447,6 +1447,10 @@
     "en": "Not listening",
     "text": "Не слушает"
   },
+  "fork.vr.large": {
+    "en": "Large",
+    "text": "Большой"
+  },
   "fork.vr.left": {
     "en": "Left wrist",
     "text": "Левое запястье"
@@ -1470,6 +1474,10 @@
   "fork.vr.me": {
     "en": "Me",
     "text": "Я"
+  },
+  "fork.vr.medium": {
+    "en": "Medium",
+    "text": "Средний"
   },
   "fork.vr.mine": {
     "en": "I speak",
@@ -1515,6 +1523,14 @@
     "en": "Show headset captions",
     "text": "Показать субтитры в гарнитуре"
   },
+  "fork.vr.size": {
+    "en": "Caption size",
+    "text": "Размер субтитров"
+  },
+  "fork.vr.small": {
+    "en": "Small",
+    "text": "Маленький"
+  },
   "fork.vr.stopped": {
     "en": "Recognition stopped. Turn your wrist to start again.",
     "text": "Распознавание остановлено. Поверните запястье, чтобы начать снова."
@@ -1530,6 +1546,10 @@
   "fork.vr.switching": {
     "en": "Switching to {name}, back in a few seconds",
     "text": "Переключение на {name}, продолжим через несколько секунд"
+  },
+  "fork.vr.text": {
+    "en": "Text size",
+    "text": "Размер шрифта"
   },
   "fork.vr.theirs": {
     "en": "They speak",

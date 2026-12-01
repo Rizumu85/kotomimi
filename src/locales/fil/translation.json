@@ -2021,7 +2021,12 @@
       "height": "Taas ng subtitle",
       "heightHigh": "Mataas",
       "heightMid": "Katamtaman",
-      "heightLow": "Mababa"
+      "heightLow": "Mababa",
+      "size": "Laki ng subtitle",
+      "text": "Laki ng teksto",
+      "small": "Maliit",
+      "medium": "Katamtaman",
+      "large": "Malaki"
     },
     "storage": {
       "title": "Imbakan ng modelo",

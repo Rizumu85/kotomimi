@@ -2021,7 +2021,12 @@
       "height": "גובה הכתוביות",
       "heightHigh": "גבוה",
       "heightMid": "בינוני",
-      "heightLow": "נמוך"
+      "heightLow": "נמוך",
+      "size": "גודל הכתוביות",
+      "text": "גודל הטקסט",
+      "small": "קטן",
+      "medium": "בינוני",
+      "large": "גדול"
     },
     "storage": {
       "title": "אחסון מודלים",

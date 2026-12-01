@@ -1451,6 +1451,10 @@
     "en": "Not listening",
     "text": "در حال شنیدن نیست"
   },
+  "fork.vr.large": {
+    "en": "Large",
+    "text": "بزرگ"
+  },
   "fork.vr.left": {
     "en": "Left wrist",
     "text": "دست چپ"
@@ -1474,6 +1478,10 @@
   "fork.vr.me": {
     "en": "Me",
     "text": "من"
+  },
+  "fork.vr.medium": {
+    "en": "Medium",
+    "text": "متوسط"
   },
   "fork.vr.mine": {
     "en": "I speak",
@@ -1519,6 +1527,14 @@
     "en": "Show headset captions",
     "text": "نمایش زیرنویس هدست"
   },
+  "fork.vr.size": {
+    "en": "Caption size",
+    "text": "اندازهٔ زیرنویس"
+  },
+  "fork.vr.small": {
+    "en": "Small",
+    "text": "کوچک"
+  },
   "fork.vr.stopped": {
     "en": "Recognition stopped. Turn your wrist to start again.",
     "text": "تشخیص گفتار متوقف شد. برای شروع دوباره، مچ دستتان را بچرخانید."
@@ -1534,6 +1550,10 @@
   "fork.vr.switching": {
     "en": "Switching to {name}, back in a few seconds",
     "text": "در حال تغییر به {name}، تا چند ثانیه دیگر شنیدن ادامه پیدا می‌کند"
+  },
+  "fork.vr.text": {
+    "en": "Text size",
+    "text": "اندازهٔ متن"
   },
   "fork.vr.theirs": {
     "en": "They speak",

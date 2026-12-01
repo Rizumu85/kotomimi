@@ -1451,6 +1451,10 @@
     "en": "Not listening",
     "text": "ไม่ได้ฟังอยู่"
   },
+  "fork.vr.large": {
+    "en": "Large",
+    "text": "ใหญ่"
+  },
   "fork.vr.left": {
     "en": "Left wrist",
     "text": "ข้อมือซ้าย"
@@ -1474,6 +1478,10 @@
   "fork.vr.me": {
     "en": "Me",
     "text": "ฉัน"
+  },
+  "fork.vr.medium": {
+    "en": "Medium",
+    "text": "กลาง"
   },
   "fork.vr.mine": {
     "en": "I speak",
@@ -1519,6 +1527,14 @@
     "en": "Show headset captions",
     "text": "แสดงคำบรรยายบนเฮดเซ็ต"
   },
+  "fork.vr.size": {
+    "en": "Caption size",
+    "text": "ขนาดคำบรรยาย"
+  },
+  "fork.vr.small": {
+    "en": "Small",
+    "text": "เล็ก"
+  },
   "fork.vr.stopped": {
     "en": "Recognition stopped. Turn your wrist to start again.",
     "text": "หยุดถอดเสียงแล้ว พลิกข้อมือเพื่อเริ่มใหม่"
@@ -1534,6 +1550,10 @@
   "fork.vr.switching": {
     "en": "Switching to {name}, back in a few seconds",
     "text": "กำลังเปลี่ยนเป็น {name} จะกลับมาฟังต่อในไม่กี่วินาที"
+  },
+  "fork.vr.text": {
+    "en": "Text size",
+    "text": "ขนาดตัวอักษร"
   },
   "fork.vr.theirs": {
     "en": "They speak",

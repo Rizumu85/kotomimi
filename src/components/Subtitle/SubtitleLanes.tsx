@@ -9,7 +9,7 @@ import { japaneseTokenizer, subscribeJapanese } from '../../lib/annotate/japanes
 import { annotatedLanguage, isChinese, romanizedText } from '../../lib/annotate/script';
 import type { JapaneseTokenizer } from '../../lib/annotate/types';
 import { answeredOf, answerTurn, fedOf, holdMs, nextShown, rowSentences, rowTurn, type RowShown, type TurnShown } from '../../lib/subtitle/dwell';
-import { buildLanes, furtherIn, lanesHeight, linesFor, rowLegOf, ROOMY, ROW_SCALE, spacingAt, squeezeOf, TIGHT, withAnswerAids, withFeedbackRoom, withRoman, withSmallReads, type Lane, type LanePiece, type LaneSpacing, type LaneText } from '../../lib/subtitle/lanes';
+import { buildLanes, furtherIn, lanesHeight, linesFor, rowLegOf, ROOMY, ROW_SCALE, spacingAt, squeezeOf, TIGHT, withAnswerAids, withFeedbackRoom, withKanaReads, withRoman, withSmallReads, type Lane, type LanePiece, type LaneSpacing, type LaneText } from '../../lib/subtitle/lanes';
 import { useAnnotationStore } from '../../stores/annotationStore';
 import type { LegFilters } from '../../lib/view/filter';
 import type { Beside } from '../../lib/subtitle/session';
@@ -228,9 +228,14 @@ function plannedRoom(lanes: readonly Lane[], aids: ReadingAids, pair: LanePair |
   const known = (code: string | undefined) => !!code && code !== 'auto';
   const roman = (code: string | undefined) => aids.romanization && (!known(code) || romanizedText('', code, aids.romanOff));
   const reads = (code: string | undefined) => readsAbove(code, aids);
+  const kana = (code: string | undefined) => aids.furigana && annotatedLanguage(code) === 'ja';
   const pairs = lanes.filter((lane) => lane.shape === 'pair');
   const oneLanguage = pair?.source.toLowerCase() === pair?.target.toLowerCase();
   return {
+    // Fork: the room kana readings take, grown where they fit (`KANA_ROOM`).
+    smallKana: lanes.some((lane) => (lane.shape === 'pair' ? !!lane.source && written(lane, 'source').some(kana)
+      : (!!lane.source && written(lane, 'source').some(kana)) || (!!lane.answer && written(lane, 'answer').some(kana)) || !!lane.feedback)),
+    answerKana: pairs.some((lane) => !!lane.answer && written(lane, 'answer').some(kana)),
     pairRoman: pairs.some((lane) => lane.source && written(lane, 'source').some(roman)),
     rowRoman: lanes.some((lane) => lane.shape === 'row' && ((!!lane.source && written(lane, 'source').some(roman)) || (!!lane.answer && written(lane, 'answer').some(roman)))),
     answerReads: pairs.some((lane) => lane.answer && written(lane, 'answer').some(reads)),
@@ -249,7 +254,7 @@ export function restingHeights(legs: readonly LegName[], filters: LegFilters, fo
   if (lanes.length === 0) return null;
   const planned = plannedRoom(lanes, aids, pair, beside);
   const readings = aids.furigana || aids.pinyin || !!aids.jyutping;
-  const aided = (spacing: LaneSpacing) => withAnswerAids(withSmallReads(withRoman(spacing, planned.pairRoman, planned.rowRoman), readings && planned.pairRoman, readings && planned.rowRoman), planned.answerReads, planned.answerRoman);
+  const aided = (spacing: LaneSpacing) => withKanaReads(withAnswerAids(withSmallReads(withRoman(spacing, planned.pairRoman, planned.rowRoman), readings && planned.pairRoman, readings && planned.rowRoman), planned.answerReads, planned.answerRoman), planned.smallKana, planned.answerKana);
   return { height: lanesHeight(lanes, fontSize, aided(ROOMY)) + addedBefore(), least: lanesHeight(lanes, fontSize, aided(TIGHT)) };
 }
 
@@ -419,9 +424,13 @@ export function SubtitleLanes({ entries, lit, legs, filters, fontSize, onHeight,
   const answering = lanes.filter((lane) => lane.shape === 'pair');
   const answerReads = useRoom(furigana || pinyin || jyutping, answering.some((lane) => reads(lane.answer) || lane.more?.some(reads)), planned.answerReads);
   const answerRoman = useRoom(romanization, answering.some((lane) => (romanized(lane.answer) && !(lane.said && reads(lane.answer))) || lane.more?.some(romanized)), planned.answerRoman);
-  const roman = `${pairRoman}:${rowNeeds}:${answerReads}:${answerRoman}:${furigana || pinyin || jyutping}`;
   const readings = furigana || pinyin || jyutping;
-  const aided = (spacing: LaneSpacing) => withAnswerAids(withSmallReads(withRoman(spacing, pairRoman, rowNeeds), readings && pairRoman, readings && rowNeeds), answerReads, answerRoman);
+  // Fork: and the room kana readings take, grown where they fit: planned from the run's languages, kept once seen.
+  const kanaIn = (text: LaneText | undefined) => !!text?.pieces.some((piece) => annotatedLanguage(piece.language ?? text.language) === 'ja' || /[\u3040-\u30ff]/.test(piece.text));
+  const smallKana = useRoom(furigana, [...pairTexts, ...rowTexts].some(kanaIn) || lanes.some((lane) => !!lane.feedback?.text), planned.smallKana);
+  const answerKana = useRoom(furigana, answering.some((lane) => kanaIn(lane.answer) || !!lane.more?.some(kanaIn)), planned.answerKana);
+  const roman = `${pairRoman}:${rowNeeds}:${answerReads}:${answerRoman}:${furigana || pinyin || jyutping}:${smallKana}:${answerKana}`;
+  const aided = (spacing: LaneSpacing) => withKanaReads(withAnswerAids(withSmallReads(withRoman(spacing, pairRoman, rowNeeds), readings && pairRoman, readings && rowNeeds), answerReads, answerRoman), smallKana, answerKana);
   const [roomySpacing, tightSpacing] = [aided(ROOMY), aided(TIGHT)];
   const [roomy, least] = useMemo(() => [lanesHeight(lanes, fontSize, roomySpacing), lanesHeight(lanes, fontSize, tightSpacing)], [shape, fontSize, roman]); // eslint-disable-line react-hooks/exhaustive-deps
   const strip = useRef<HTMLDivElement>(null);

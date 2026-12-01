@@ -1463,6 +1463,10 @@
     "en": "Not listening",
     "text": "Non in ascolto"
   },
+  "fork.vr.large": {
+    "en": "Large",
+    "text": "Grande"
+  },
   "fork.vr.left": {
     "en": "Left wrist",
     "text": "Polso sinistro"
@@ -1486,6 +1490,10 @@
   "fork.vr.me": {
     "en": "Me",
     "text": "Io"
+  },
+  "fork.vr.medium": {
+    "en": "Medium",
+    "text": "Media"
   },
   "fork.vr.mine": {
     "en": "I speak",
@@ -1531,6 +1539,14 @@
     "en": "Show headset captions",
     "text": "Mostra i sottotitoli nel visore"
   },
+  "fork.vr.size": {
+    "en": "Caption size",
+    "text": "Dimensione dei sottotitoli"
+  },
+  "fork.vr.small": {
+    "en": "Small",
+    "text": "Piccola"
+  },
   "fork.vr.stopped": {
     "en": "Recognition stopped. Turn your wrist to start again.",
     "text": "Riconoscimento interrotto. Ruota il polso per riavviarlo."
@@ -1546,6 +1562,10 @@
   "fork.vr.switching": {
     "en": "Switching to {name}, back in a few seconds",
     "text": "Passaggio a {name}, riprenderemo tra pochi secondi"
+  },
+  "fork.vr.text": {
+    "en": "Text size",
+    "text": "Dimensione del testo"
   },
   "fork.vr.theirs": {
     "en": "They speak",

@@ -404,6 +404,24 @@ export const withSmallReads = (spacing: LaneSpacing, pair: boolean, row: boolean
  */
 export const READ_LINE = 2.12;
 /**
+ * Fork: what a line with kana readings above it takes more, in ems of its text: a kana reading is drawn as large as it
+ * fits over its word, up to 0.7 of it where it was half (`readingSize`), and reaches a quarter of an em higher,
+ * measured in the app's fonts (`.dev/tools/scratch/ruby-fit.html`, 2026-12-01). Pinyin and Jyutping keep their size.
+ */
+export const KANA_ROOM = 0.25;
+/**
+ * Fork: a spacing whose small lines (`small`) or answer (`answer`) may carry kana readings, with the room they take.
+ * Small lines keep their roomy height however the strip is squeezed, as with `withSmallReads`: only half of a line's
+ * room is above it, and on a tight one a grown reading lost two pixels off its top.
+ */
+export const withKanaReads = (spacing: LaneSpacing, small: boolean, answer: boolean): LaneSpacing => ({
+  ...spacing,
+  sourceLine: small ? Math.max(spacing.sourceLine, ROOMY.sourceLine) + KANA_ROOM : spacing.sourceLine,
+  rowLine: small ? Math.max(spacing.rowLine, ROOMY.rowLine) + KANA_ROOM : spacing.rowLine,
+  answerLine: spacing.answerLine + (answer ? KANA_ROOM : 0),
+});
+
+/**
  * Fork: a spacing whose answer's lines have readings above them, or a romanization under them. Laid out for a bare
  * line, a second line of Chinese lost the pinyin of its first, and a squeezed strip showed a Korean answer's
  * romanization and not the answer (2026-10-31).

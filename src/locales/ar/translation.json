@@ -2021,7 +2021,12 @@
       "height": "ارتفاع الترجمة النصية",
       "heightHigh": "مرتفع",
       "heightMid": "متوسط",
-      "heightLow": "منخفض"
+      "heightLow": "منخفض",
+      "size": "حجم الترجمة",
+      "text": "حجم الخط",
+      "small": "صغير",
+      "medium": "متوسط",
+      "large": "كبير"
     },
     "storage": {
       "title": "تخزين النماذج",

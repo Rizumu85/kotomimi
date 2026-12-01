@@ -2021,7 +2021,12 @@
       "height": "Ketinggian sari kata",
       "heightHigh": "Tinggi",
       "heightMid": "Sederhana",
-      "heightLow": "Rendah"
+      "heightLow": "Rendah",
+      "size": "Saiz sari kata",
+      "text": "Saiz teks",
+      "small": "Kecil",
+      "medium": "Sederhana",
+      "large": "Besar"
     },
     "storage": {
       "title": "Storan model",

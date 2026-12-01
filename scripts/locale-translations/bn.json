@@ -1451,6 +1451,10 @@
     "en": "Not listening",
     "text": "শুনছে না"
   },
+  "fork.vr.large": {
+    "en": "Large",
+    "text": "বড়"
+  },
   "fork.vr.left": {
     "en": "Left wrist",
     "text": "বাম কবজি"
@@ -1474,6 +1478,10 @@
   "fork.vr.me": {
     "en": "Me",
     "text": "আমি"
+  },
+  "fork.vr.medium": {
+    "en": "Medium",
+    "text": "মাঝারি"
   },
   "fork.vr.mine": {
     "en": "I speak",
@@ -1519,6 +1527,14 @@
     "en": "Show headset captions",
     "text": "হেডসেট সাবটাইটেল দেখান"
   },
+  "fork.vr.size": {
+    "en": "Caption size",
+    "text": "সাবটাইটেলের আকার"
+  },
+  "fork.vr.small": {
+    "en": "Small",
+    "text": "ছোট"
+  },
   "fork.vr.stopped": {
     "en": "Recognition stopped. Turn your wrist to start again.",
     "text": "শনাক্তকরণ থেমে গেছে। আবার শুরু করতে কবজি ঘুরিয়ে নিন।"
@@ -1534,6 +1550,10 @@
   "fork.vr.switching": {
     "en": "Switching to {name}, back in a few seconds",
     "text": "{name}-এ বদলানো হচ্ছে, কয়েক সেকেন্ড পর আবার শুনবে"
+  },
+  "fork.vr.text": {
+    "en": "Text size",
+    "text": "অক্ষরের আকার"
   },
   "fork.vr.theirs": {
     "en": "They speak",

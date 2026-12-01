@@ -275,6 +275,145 @@
   }
 }
 
+// Fork: the headset's captions, where they sit and how large (`VrHeadsetSection.tsx`): a row each, its name at the left
+// and its control at the right, as the subtitle display's sliders (`SubtitleLook.scss`). Three full-width bars of
+// filled segments, one over the other, were heavy (the user, 2026-12-01).
+.kt-vr-rows {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 12px;
+  margin-top: 16px;
+}
+
+.kt-vr-rows__name {
+  font-size: 12px;
+  color: vars.$text-secondary;
+
+  // Level with the slider: the size keeps room under it for its marks, and a row centres what it holds with that room.
+  &:has(+ .kt-vr-size) { margin-bottom: 12px; }
+}
+
+// A few, as a small group: the one on is raised off a faint well, not filled.
+.kt-vr-choice {
+  justify-self: start;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: color-mix(in srgb, vars.$text-primary 6%, transparent);
+
+  button {
+    min-width: 40px;
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: vars.$text-tertiary;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+
+    &:hover:not(.is-on) { color: vars.$text-secondary; }
+
+    &.is-on {
+      background: vars.$bg-elevated;
+      color: vars.$text-primary;
+      font-weight: vars.$weight-medium;
+      box-shadow: 0 1px 2px vars.$shadow-strong;
+    }
+
+    &:focus-visible {
+      outline: 2px solid tk.$color-primary;
+      outline-offset: -2px;
+    }
+  }
+}
+
+// The size: a slider, its three to start from as marks under it, and what it is at.
+.kt-vr-size {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 10px;
+  // The marks hang under the slider: room for them, under the row.
+  margin-bottom: 12px;
+}
+
+.kt-vr-size__track {
+  position: relative;
+
+  // Drawn here, not the browser's: its track had an outline (the user, 2026-12-01). A thin track filled up to the thumb
+  // (`--fill`, set by `StripSize`), and a plain round thumb.
+  input[type='range'] {
+    display: block;
+    width: 100%;
+    height: 16px;
+    margin: 0;
+    appearance: none;
+    background: none;
+    cursor: pointer;
+
+    &::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 2px;
+      background: linear-gradient(to right, tk.$color-primary var(--fill, 50%), color-mix(in srgb, vars.$text-primary 14%, transparent) var(--fill, 50%));
+    }
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      margin-top: -5px;
+      border: 0;
+      border-radius: 50%;
+      background: tk.$color-primary;
+      box-shadow: 0 1px 2px vars.$shadow-strong;
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::-webkit-slider-thumb { box-shadow: 0 0 0 3px color-mix(in srgb, tk.$color-primary 35%, transparent); }
+    }
+  }
+}
+
+// Inset by half the thumb, so a mark stands under the thumb where it would stop.
+.kt-vr-size__marks {
+  position: absolute;
+  top: 100%;
+  left: 7px;
+  right: 7px;
+  height: 14px;
+
+  button {
+    position: absolute;
+    top: 2px;
+    transform: translateX(-50%);
+    padding: 0 3px;
+    border: 0;
+    background: none;
+    color: vars.$text-muted;
+    font: inherit;
+    font-size: 11px;
+    line-height: 12px;
+    cursor: pointer;
+
+    &:hover { color: vars.$text-secondary; }
+    &.is-on { color: tk.$color-primary; }
+  }
+}
+
+.kt-vr-size__value {
+  font-size: 12px;
+  text-align: right;
+  color: vars.$text-primary;
+  font-variant-numeric: tabular-nums;
+}
+
 .kt-vrchat__label {
   margin: 14px 0 0;
   font-size: 13px;

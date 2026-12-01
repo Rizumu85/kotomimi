@@ -2021,7 +2021,12 @@
       "height": "Altura de subtítulos",
       "heightHigh": "Alto",
       "heightMid": "Medio",
-      "heightLow": "Bajo"
+      "heightLow": "Bajo",
+      "size": "Tamaño de los subtítulos",
+      "text": "Tamaño del texto",
+      "small": "Pequeño",
+      "medium": "Mediano",
+      "large": "Grande"
     },
     "storage": {
       "title": "Almacenamiento de modelos",
