@@ -33,7 +33,7 @@ import { NativeEngineCard, nativeStoreOf, type NativeCardModel, type NativeKind 
 import { NATIVE_TRANSLATORS, nativeTranslates, nativeTranslator } from './nativeTranslators';
 import { NATIVE_COACHES, nativeCoach } from './nativeCoaches';
 import { NATIVE_VOICES, nativeVoice } from './nativeVoices';
-import { lentVoices, serverLendsVoice, serverVoiceModel, speaksAtServer, speaksByEdge, type VoiceChoice } from './localaiVoice';
+import { lentVoices, serverLendsVoice, serverVoiceModel, speaksAtServer, speaksByEdge, voiceOnPhone, type VoiceChoice } from './localaiVoice';
 import { VoiceRows } from './VoiceRows';
 import { VoiceHearers } from './VoiceHearers';
 import { lentChoice } from './phoneText';
@@ -47,6 +47,7 @@ import { PlanCard, gb } from './PlanCard';
 import { usePlans } from './usePlans';
 import { currentNativeModels, nativeModelFit, type NativeStage } from './nativePlans';
 import { sessionLags } from '../../app/sessionLags';
+import { useRunPhase } from '../../app/useRun';
 import { useStore } from 'zustand';
 import { useNativeEngineStore } from '../../stores/nativeEngineStore';
 import './LocalAIAssist.scss';
@@ -866,6 +867,8 @@ function DeviceChat({ disabled, native, kind = 'coach' }: { disabled?: boolean; 
  */
 export function LocalAIAssist({ settings, values, set, fill, update, disabled, pair, legs, models, readiness, check }: Props) {
   const { t, i18n } = useTranslation();
+  // Speaking and feedback switch on and off while a run is on: it goes on with them (`liveReads`).
+  const running = useRunPhase() === 'running';
   // The places an earlier build's settings were read into are written together by the first edit made here (`PLACE_FIELDS`).
   const pinned = useRef(false);
   const latest = useRef(settings);
@@ -900,15 +903,15 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
   const found: readonly LocalAIModel[] = models;
   // Something to ask now: this computer's model downloaded, the other device lending one, or an API named.
   const voiceHere = voice.at === 'device' ? nativeDownloaded(voiceStatus, nativeVoice(voice.nativeModel).id)
-    : voice.at === 'server' ? (values.endpoint ?? '').trim() !== '' && serverLendsVoice(voice, found)
+    : voice.at === 'server' ? (voiceOnPhone(voice) || (values.endpoint ?? '').trim() !== '') && serverLendsVoice(voice, found)
       : speaksByEdge(voice) || (voice.apiBaseUrl.trim() !== '' && voice.apiModel.trim() !== '');
-  const voiceOptions = lentVoices(found);
-  const voiceDefault = serverVoiceModel({ serverModel: '' }, found);
+  const voiceOptions = lentVoices(found, voice);
+  const voiceDefault = serverVoiceModel({ serverModel: '', other: voice.other, otherModel: '' }, found);
 
   // On the device the stages share: a device of the hearing stage's own (a phone) is none of what follows.
   const onServer = hearingPlace(settings) === 'server';
   // Either side's: the user's own may alone be heard there (`asrMine`).
-  const serverInUse = needsServer(settings) || needsServer(hearingOf(settings, 'speaker')) || speaksAtServer(voice);
+  const serverInUse = needsServer(settings) || needsServer(hearingOf(settings, 'speaker')) || (speaksAtServer(voice) && !voiceOnPhone(voice));
   const address = values.endpoint ?? '';
   // The address names this computer itself: a model server running here (a LocalAI), reached the way another device is.
   const onThisComputer = /^(?:[a-z]+:\/\/)?(?:127\.0\.0\.1|localhost|\[::1\])(?::|\/|$)/i.test(address.trim());
@@ -1021,6 +1024,15 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
   // The shared device by the name the search knew it by, where it found it.
   const sharedName = seen.find((server) => server.kind !== 'phone' && plainAddress(server.address) === plainAddress(address))?.name ?? '';
   const sharedLabel = address.trim() ? sharedName || plainAddress(address) : t('providers.localai.sharedDeviceNone');
+  // The voice's own device: a phone or tablet that lends a voice model, by its address, as the text stages have.
+  const ownVoice = plainAddress(voice.other);
+  const voicePhones = textPhones('voice', ownVoice);
+  /** The voice given a phone (or, blank, the shared device again), with the voice model it lends that suits the run. */
+  const voiceOn = (picked: string, found?: FoundServer): Pick<VoiceChoice, 'other' | 'otherModel'> => {
+    const phone = found ?? seen.find((server) => server.kind === 'phone' && plainAddress(server.address) === picked);
+    const model = !picked ? '' : phone ? lentChoice(phone.text ?? [], 'voice', pair, voice.otherModel) : picked === ownVoice ? voice.otherModel : '';
+    return { other: phone ? phone.address : picked, otherModel: model };
+  };
   /** A text stage given a phone (or, with a blank address, the shared device again), with the model it lends that suits it. */
   const textOn = (kind: PhoneTextModel['kind'], picked: string, found?: FoundServer): Partial<S> => {
     const phone = found ?? seen.find((server) => server.kind === 'phone' && plainAddress(server.address) === picked);
@@ -1049,13 +1061,14 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
     // same one named by the stages themselves — it is replaced wherever it is used. With several, only the stages
     // that follow the card change: a stage pointed at a device of its own keeps it. The list says what each device
     // runs, so a pick shows what it changed, and picking the other again puts it back.
-    const own = { asr: hearsAtOwn ? ownHearing : '', mine: mineAtOwn ? ownMine : '', translate: translatesAtOwn ? ownTranslate : '', coach: coachesAtOwn ? ownCoach : '' };
+    const own = { asr: hearsAtOwn ? ownHearing : '', mine: mineAtOwn ? ownMine : '', translate: translatesAtOwn ? ownTranslate : '', coach: coachesAtOwn ? ownCoach : '', voice: voiceOnPhone(voice) ? ownVoice : '' };
     const inUse = new Set([serverInUse && address.trim() !== '' ? plainAddress(address) : '', ...Object.values(own)].filter((one) => one !== ''));
     const one = inUse.size <= 1;
     const mineFollows = mine !== null && mine.asrVia === 'server' && !mineAtOwn;
     if (server.kind === 'phone') {
       const translates = phoneLends(server, 'translate').length > 0;
       const coaches = phoneLends(server, 'coach').length > 0;
+      const speaks = phoneLends(server, 'voice').length > 0;
       const address = plainAddress(server.address);
       const hearing = { asrVia: 'server' as const, asrOther: server.address, asrOtherModel: server.model ?? '' };
       let patch: Partial<S> = {
@@ -1063,6 +1076,7 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
         ...(phoneHears(server) && mine !== null && (mineFollows || (one && own.mine !== '')) ? { asrMine: { ...mine, ...hearing } } : {}),
         ...(translates && settings.translateAt === 'server' && (one || !translatesAtOwn) ? textOn('translate', address, server) : {}),
         ...(coaches && settings.coachAt === 'server' && (one || !coachesAtOwn) ? textOn('coach', address, server) : {}),
+        ...(speaks && voice.on && voice.at === 'server' && (one || !voiceOnPhone(voice)) ? { speak: { ...latest.current.speak, ...voiceOn(address, server) } } : {}),
       } as Partial<S>;
       if (Object.keys(patch).length === 0 && one) {
         patch = translates ? { translateAt: 'server', ...textOn('translate', address, server) } : coaches ? { coachAt: 'server', ...textOn('coach', address, server) } : {};
@@ -1078,6 +1092,7 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
       ...(one && own.mine !== '' && mine !== null ? { asrMine: { ...mine, asrOther: '', asrOtherModel: '' } } : {}),
       ...(one && own.translate !== '' ? textOn('translate', '') : {}),
       ...(one && own.coach !== '' ? textOn('coach', '') : {}),
+      ...(one && own.voice !== '' ? { speak: { ...latest.current.speak, other: '', otherModel: '' } } : {}),
     } as Partial<S>;
     if (Object.keys(patch).length > 0) put(patch);
     fill('endpoint', server.address);
@@ -1523,12 +1538,19 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
         icon={<Volume2 size={14} />}
         title={t('fork.voice.stage')}
         tooltip={t('fork.voice.stageTooltip')}
-        on={{ checked: voice.on, onChange: () => putVoice({ on: !voice.on }), label: t('fork.voice.on'), disabled }}
+        on={{ checked: voice.on, onChange: () => putVoice({ on: !voice.on }), label: t('fork.voice.on'), disabled: disabled && !running }}
       >
         {voice.on && (
           <>
             <PlaceSwitch label={t('fork.voice.stage')} value={voice.at} onChange={(at) => putVoice({ at })} disabled={disabled} />
-            {voice.at === 'server' && (
+            {/* Which device, where there is more than the shared one to choose from: the phones that lend a voice. */}
+            {voice.at === 'server' && voicePhones.length > 0 && (
+              <StageDevice value={ownVoice} shared={sharedLabel} phones={voicePhones} onChange={(picked) => putVoice(voiceOn(picked))} disabled={disabled} />
+            )}
+            {voiceOnPhone(voice) && (
+              <PhoneModel value={voice.otherModel} lent={lentBy(ownVoice, 'voice')} onChange={(otherModel) => putVoice({ otherModel })} disabled={disabled} />
+            )}
+            {voice.at === 'server' && !voiceOnPhone(voice) && (
               <>
                 {connectFirst}
                 {/* A device that says what its models are for, and lends none that speaks: a phone, an older Kotomimi. */}
@@ -1595,7 +1617,7 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
         icon={<GraduationCap size={14} />}
         title={t('providers.localai.coachStage')}
         tooltip={t('providers.localai.coachStageTooltip')}
-        on={{ checked: settings.coach, onChange: () => put({ coach: !settings.coach }), label: t('providers.localai.coach'), disabled }}
+        on={{ checked: settings.coach, onChange: () => put({ coach: !settings.coach }), label: t('providers.localai.coach'), disabled: disabled && !running }}
       >
         {/* Feedback answers what the user says: with the other side alone heard there is nothing for it to answer. */}
         {settings.coach && !legs.includes('speaker') && <p className="kt-note kt-note--todo" role="status">{t('providers.localai.coachNeedsSpeaker')}</p>}

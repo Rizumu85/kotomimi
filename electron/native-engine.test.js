@@ -109,7 +109,7 @@ describe('the Windows audio builds', () => {
   it('counts both pinned archives in one download and starts the CUDA recognizer without voice options', async () => {
     const audio = audioBuildChoice(card, dir);
     const { world, engine } = computer({ catalog, served, audio, hasCudaDevice: async () => true });
-    expect(ENGINE.builds['win32-x64'].cuda.bytes).toBe(854645866);
+    expect(ENGINE.builds['win32-x64'].cuda.bytes).toBe(859903965);
     expect(engine.status().engineBytes).toBe(cuda.bytes);
     await engine.download('m1');
     expect(world.requests.map((r) => r.url)).toEqual([...archives.map((a) => a.url), CATALOG.models.m1.url]);

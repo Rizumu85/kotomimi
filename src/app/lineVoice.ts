@@ -11,7 +11,8 @@ import { describeCause, reportWarning } from '../lib/diagnostics/report';
 import { getAppAudio } from '../lib/audio/appAudio';
 import { liveVoiceDeps } from '../lib/voice/liveVoice';
 import { holdNative, nativeDownloaded, voiceUp } from '../providers/openai/localaiNative';
-import { chosenVoice, serverLendsVoice, speaksByEdge, voiceLanguages, voiceSource, voiceSpeaks, voiceStageOf, VOICE_DEFAULTS, type VoiceChoice } from '../providers/openai/localaiVoice';
+import { phoneKey } from '../lib/lan/phoneKeys';
+import { chosenVoice, serverLendsVoice, voiceOnPhone, speaksByEdge, voiceLanguages, voiceSource, voiceSpeaks, voiceStageOf, VOICE_DEFAULTS, type VoiceChoice } from '../providers/openai/localaiVoice';
 import { localaiEndpoint } from '../providers/openai/localai';
 import type { LocalAIModel } from '../providers/openai/localaiModels';
 import { httpBaseOf } from '../providers/openai/textModel';
@@ -50,7 +51,7 @@ function serverNow(): { baseUrl: string; key: string | undefined } | null {
 export function voiceReady(choice: VoiceChoice = voiceChoiceNow()): boolean {
   if (!choice.on) return false;
   if (choice.at === 'device') return nativeDownloaded(useNativeVoiceStore.getState().status, nativeVoice(choice.nativeModel).id);
-  if (choice.at === 'server') return serverNow() !== null && serverLendsVoice(choice, lentNow());
+  if (choice.at === 'server') return (voiceOnPhone(choice) || serverNow() !== null) && serverLendsVoice(choice, lentNow());
   return speaksByEdge(choice) || (choice.apiBaseUrl.trim() !== '' && choice.apiModel.trim() !== '');
 }
 
@@ -90,8 +91,8 @@ export async function sayLine(id: string, text: string, language: string, using?
   const choice = using ?? voiceChoiceNow();
   const said = spokenText(text);
   const lent = lentNow();
-  const server = choice.at === 'server' ? serverNow() : null;
-  const made = said && (choice.at !== 'server' || server) ? voiceStageOf(choice, [language], lent) : null;
+  const server = choice.at === 'server' && !voiceOnPhone(choice) ? serverNow() : null;
+  const made = said && (choice.at !== 'server' || voiceOnPhone(choice) || server) ? voiceStageOf(choice, [language], lent) : null;
   const stage = made && server ? atServer(made, server.baseUrl) : made;
   current?.abort(new Error('another line'));
   const control = new AbortController();
@@ -113,7 +114,7 @@ export async function sayLine(id: string, text: string, language: string, using?
     const mine = queue.clears;
     if (stage.engine) await voiceUp(stage.model);
     if (control.signal.aborted) return;
-    const key = stage.server ? server?.key : stage.key ? useProviderStore.getState().entries[LOCALAI]?.credentials[stage.key] : undefined;
+    const key = stage.phone ? phoneKey(stage.baseUrl) || undefined : stage.server ? server?.key : stage.key ? useProviderStore.getState().entries[LOCALAI]?.credentials[stage.key] : undefined;
     // In the tone the run would read it in: only the line itself is at hand here, and the cues are in every language.
     await speakText(stage, { text: said, language, tone: toneOf('', said) }, key, { ...liveVoiceDeps, fetch: (input, init) => fetch(input, init), clock: realClock }, control.signal, (pcm) => {
       if (control.signal.aborted) return;

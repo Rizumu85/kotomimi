@@ -165,6 +165,10 @@ describe('a sentence spoken', () => {
       // Only another Kotomimi is warmed: an API, this computer's engine and Edge are not asked.
       for (const other of [API, NATIVE, EDGE]) await warmVoice(other, 'k', d, never);
       expect(fetch).toHaveBeenCalledTimes(1);
+      // A phone's voice is, at its own address.
+      const { server: _shared, key: _key, ...phone } = LENT;
+      await warmVoice({ ...phone, phone: true, baseUrl: 'http://192.168.1.30:8792/v1' }, 'phone-key', d, never);
+      expect(String(fetch.mock.calls[1][0])).toBe('http://192.168.1.30:8792/v1/audio/speech');
     });
 
     it('never fails a start, and gives up on a device that does not answer', async () => {

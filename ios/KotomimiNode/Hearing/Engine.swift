@@ -119,6 +119,7 @@ nonisolated final class HearingEngine: @unchecked Sendable {
         // The words to expect go as the request's text, as the desktop's server passes its form's `text`; only
         // Qwen3-ASR reads it.
         if let context, !context.isEmpty, model.family == "qwen3_asr" { _ = audiocpp_request_set_text(request, context, nil) }
+        for (name, value) in model.options { _ = audiocpp_request_set_option(request, name, value) }
         var result: OpaquePointer?
         let ran = audiocpp_session_run(session, request, &result)
         guard ran == AUDIOCPP_OK, let result else { throw HearingEngine.failure("\(model.name) could not read the sound", ran) }
@@ -130,6 +131,18 @@ nonisolated final class HearingEngine: @unchecked Sendable {
         guard got == AUDIOCPP_OK, let text else { throw HearingEngine.failure("\(model.name) gave no text", got) }
         // Told one, the model only says it back.
         let said = language == nil ? heard.map { String(cString: $0).trimmingCharacters(in: .whitespaces) } : nil
-        return (String(cString: text).trimmingCharacters(in: .whitespacesAndNewlines), said.flatMap { $0.isEmpty || $0.lowercased() == "none" ? nil : $0 })
+        let written = String(cString: text).trimmingCharacters(in: .whitespacesAndNewlines)
+        return (model.unspaced ? HearingEngine.unspaced(written) : written, said.flatMap { $0.isEmpty || $0.lowercased() == "none" || $0 == "nospeech" ? nil : $0 })
+    }
+
+    /// Kana, Chinese characters, and the marks and full-width forms written with them.
+    private static let unspacedLetters = #"\u3000-\u30ff\u3400-\u9fff\uff00-\uffef"#
+    private static let spaceInside = try! NSRegularExpression(pattern: #"(?<=[\#(unspacedLetters)])\s+(?=[\#(unspacedLetters)\d])|(?<=\d)\s+(?=[\#(unspacedLetters)])"#)
+
+    /// A text without the spaces a model put where the writing has none: between two characters of Japanese or Chinese,
+    /// and between such a character and a figure (「あと 15 秒」), as the Android app takes them out (`unspaced` in
+    /// Share.kt). SenseVoice writes them now and then. Korean keeps its spaces, and so do Latin words.
+    static func unspaced(_ text: String) -> String {
+        spaceInside.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "")
     }
 }

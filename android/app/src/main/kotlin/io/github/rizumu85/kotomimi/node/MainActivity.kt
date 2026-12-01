@@ -95,6 +95,11 @@ class MainActivity : Activity() {
     private lateinit var paperSaid: TextView
     private lateinit var paperFix: TextView
     private lateinit var paperWhy: TextView
+    private lateinit var speakTile: View
+    private lateinit var speakNumber: TextView
+    private lateinit var speakSub: TextView
+    private lateinit var speakState: TextView
+    private lateinit var speakSaid: TextView
     private lateinit var sheet: View
 
     // The small tiles.
@@ -229,6 +234,8 @@ class MainActivity : Activity() {
         // app has since become.
         release = updater.offered()
         updater.tidy(release)
+        // Recordings a computer handed over before the app last ended are not kept past it.
+        if (!Sharing.on) LentVoices.of(this).clear()
         setContentView(build())
         refresh()
         asked(intent)
@@ -422,7 +429,8 @@ class MainActivity : Activity() {
         hearTile = hearing()
         glassTile = translating()
         paperTile = reviewing()
-        for (tile in listOf(hearTile, glassTile, paperTile)) stage.addView(tile, LinearLayout.LayoutParams(MATCH_PARENT, px(STAGE_HEIGHT)))
+        speakTile = speaking()
+        for (tile in listOf(hearTile, glassTile, paperTile, speakTile)) stage.addView(tile, LinearLayout.LayoutParams(MATCH_PARENT, px(STAGE_HEIGHT)))
 
 
         // The small tiles: the kinds of work not in the large tile, the computer's side and the check — in a grid as
@@ -432,6 +440,7 @@ class MainActivity : Activity() {
             Task.HEAR to small(Thing(this, Thing.Kind.WATER), "语音识别") { open(modelsBox) },
             Task.TRANSLATE to small(Thing(this, Thing.Kind.PANES), "文本翻译") { open(modelsBox) },
             Task.COACH to small(Thing(this, Thing.Kind.NOTE), "语法反馈") { open(modelsBox) },
+            Task.SPEAK to small(Thing(this, Thing.Kind.VOICE), "朗读") { open(modelsBox) },
         )
 
 
@@ -452,7 +461,7 @@ class MainActivity : Activity() {
         }
         arrange()
 
-        modelsBox = box("模型管理", "识别、翻译与语法反馈的模型", Thing(this, Thing.Kind.PANES), modelsContent())
+        modelsBox = box("模型管理", "识别、翻译、语法反馈与朗读的模型", Thing(this, Thing.Kind.PANES), modelsContent())
         // The two panels' objects in their heads say how things stand: the dial at the speed found, the lens lit.
         checkDial = Thing(this, Thing.Kind.DIAL)
         devicesLens = Thing(this, Thing.Kind.LENS)
@@ -809,6 +818,21 @@ class MainActivity : Activity() {
         addView(paperDot, FrameLayout.LayoutParams(px(9), px(9), Gravity.END or Gravity.BOTTOM).apply { rightMargin = px(30); bottomMargin = px(118) })
     }
 
+    /** The large tile of a voice: the sentence read out last, on a pane as the translation's front one is. */
+    private fun speaking(): View = FrameLayout(this).apply {
+        background = flat(R.color.glass_tile, 30)
+        val (number, sub) = numberOf(this, R.color.glass_number, R.color.glass_sub)
+        speakNumber = number
+        speakSub = sub
+        speakState = corner(this, "朗读", R.color.glass_number, R.color.glass_sub)
+        speakSaid = text("", 12.5f, R.color.ink, bold = true).apply {
+            background = flat(R.color.tile, 16, alpha = 240)
+            elevation = px(6f)
+            setPadding(px(12), px(10), px(12), px(10)); maxLines = 3; ellipsize = TextUtils.TruncateAt.END; setLineSpacing(0f, 1.15f)
+        }
+        addView(speakSaid, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM).apply { leftMargin = px(16); rightMargin = px(16); bottomMargin = px(18) })
+    }
+
     /** A large tile's number, thin, and the line under it. */
     private fun numberOf(tile: FrameLayout, numberColor: Int, subColor: Int): Pair<TextView, TextView> {
         val number = text("", 34f, numberColor).apply { typeface = Typeface.create("sans-serif-light", Typeface.NORMAL); includeFontPadding = false }
@@ -877,7 +901,7 @@ class MainActivity : Activity() {
         modelsName = text("模型管理", 14f, R.color.ink, bold = true)
         addView(modelsName)
         modelsThings = LinearLayout(this@MainActivity)
-        for (kind in listOf(Thing.Kind.WATER, Thing.Kind.PANES, Thing.Kind.NOTE)) modelsThings.addView(Thing(this@MainActivity, kind))
+        for (kind in listOf(Thing.Kind.WATER, Thing.Kind.PANES, Thing.Kind.NOTE, Thing.Kind.VOICE)) modelsThings.addView(Thing(this@MainActivity, kind))
         addView(modelsThings)
         modelsSub = text("", 11.5f, R.color.ink_2)
         addView(modelsSub)
@@ -1290,7 +1314,8 @@ class MainActivity : Activity() {
         val here = ALL_MODELS.filter { store.has(it) }
         val lendable = choices.lendable(store)
         val lent = choices.shared(store)
-        val lentText = choices.lendableText(store)
+        // The text and voice models lent beside the recognizer: all of them, none chosen.
+        val lentText = choices.lendableText(store) + choices.lendableVoices(store)
         val sharing = Sharing.state
         val shared = Sharing.on
         val phase = sharing.phase
@@ -1303,9 +1328,7 @@ class MainActivity : Activity() {
             phase == Share.Phase.WORKING && sharing.task != null -> sharing.task
             done.any { it.second.count > 0 } -> done.maxBy { it.second.at }.first
             lent != null -> Task.HEAR
-            lentText.any { it.task == Task.TRANSLATE } -> Task.TRANSLATE
-            lentText.isNotEmpty() -> Task.COACH
-            else -> Task.HEAR
+            else -> lentText.firstOrNull()?.task ?: Task.HEAR
         }
         // Several kinds of work asked for together — hearing all the while, a translation after each sentence — the
         // large tile keeps to the one it shows while that goes on, rather than turning at every request; the others
@@ -1316,8 +1339,8 @@ class MainActivity : Activity() {
         val work = Sharing.work(focus)
 
         // The wallpaper: its colour, its pace, and an answer to each piece of work done since it was last drawn.
-        wall.moodFor(if (!shared) Mood.IDLE else when (focus) { Task.HEAR -> Mood.HEAR; Task.TRANSLATE -> Mood.TRANSLATE; Task.COACH -> Mood.COACH })
-        if (night()) switch.tint = getColor(if (!shared) R.color.accent_idle else when (focus) { Task.HEAR -> R.color.accent_hear; Task.TRANSLATE -> R.color.accent_translate; Task.COACH -> R.color.accent_coach })
+        wall.moodFor(if (!shared) Mood.IDLE else when (focus) { Task.HEAR -> Mood.HEAR; Task.TRANSLATE -> Mood.TRANSLATE; Task.COACH -> Mood.COACH; Task.SPEAK -> Mood.TRANSLATE })
+        if (night()) switch.tint = getColor(if (!shared) R.color.accent_idle else when (focus) { Task.HEAR -> R.color.accent_hear; Task.TRANSLATE -> R.color.accent_translate; Task.COACH -> R.color.accent_coach; Task.SPEAK -> R.color.accent_translate })
         wall.pace = when (phase) { Share.Phase.WORKING -> 1f; Share.Phase.WAITING, Share.Phase.LOADING -> 0.6f; else -> 0.3f }
         for ((task, w) in done) {
             val before = seen[task] ?: w.count
@@ -1335,7 +1358,7 @@ class MainActivity : Activity() {
             Share.Phase.LOADING -> "LOADING"
             Share.Phase.WAITING -> "STANDBY"
             Share.Phase.FAILED -> "ERROR"
-            Share.Phase.WORKING -> when (sharing.task) { Task.TRANSLATE -> "TRANSLATING"; Task.COACH -> "REVIEWING"; else -> "LISTENING" }
+            Share.Phase.WORKING -> when (sharing.task) { Task.TRANSLATE -> "TRANSLATING"; Task.COACH -> "REVIEWING"; Task.SPEAK -> "SPEAKING"; else -> "LISTENING" }
         }
         val speed = speedOf(Sharing.work(Task.HEAR))
         when {
@@ -1347,6 +1370,7 @@ class MainActivity : Activity() {
             focus == Task.HEAR && speed != null -> lentFor()
             focus == Task.TRANSLATE && work.count > 0 -> big("${work.count}", "句")
             focus == Task.COACH && work.count > 0 -> big("${work.count}", "句已批改")
+            focus == Task.SPEAK && work.count > 0 -> big("${work.count}", "句已朗读")
             else -> big("待命")
         }
         from.text = when {
@@ -1358,6 +1382,7 @@ class MainActivity : Activity() {
             phase == Share.Phase.WORKING -> when (sharing.task) {
                 Task.TRANSLATE -> listOfNotNull(work.into?.let { "译为$it" } ?: "正在翻译", sharing.peer?.let { "来自 $it" }).joinToString(" · ")
                 Task.COACH -> listOfNotNull("正在批改", sharing.peer?.let { "来自 $it" }).joinToString(" · ")
+                Task.SPEAK -> listOfNotNull("正在朗读", sharing.peer?.let { "来自 $it" }).joinToString(" · ")
                 else -> listOfNotNull("正在识别", sharing.peer?.let { "来自 $it" }).joinToString(" · ")
             }
             recently -> "待命 · 最近连接 ${sharing.seen}"
@@ -1388,7 +1413,7 @@ class MainActivity : Activity() {
         val now = System.currentTimeMillis()
         val going = Task.values().filter { task -> (phase == Share.Phase.WORKING && sharing.task == task) || (Sharing.work(task).count > 0 && now - Sharing.work(task).at < HOLD_MS) }
         val large = if (shape == Shape.TABLET || shape == Shape.WIDE) Task.values().filter { it == focus || it in going } else listOf(focus)
-        val tiles = mapOf(Task.HEAR to hearTile, Task.TRANSLATE to glassTile, Task.COACH to paperTile)
+        val tiles = mapOf(Task.HEAR to hearTile, Task.TRANSLATE to glassTile, Task.COACH to paperTile, Task.SPEAK to speakTile)
         for ((task, tile) in tiles) tile.visibility = if (task in large) View.VISIBLE else View.GONE
         // Several large tiles each keep a large tile's height, the page scrolling if it must: shared out of one
         // tile's, their writing overlapped.
@@ -1430,6 +1455,12 @@ class MainActivity : Activity() {
                 paperSaid.paintFlags = if (!fine && lines.isNotEmpty()) paperSaid.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG else paperSaid.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
                 paperFix.text = if (fine) "没有问题" else lines.firstOrNull().orEmpty()
                 paperWhy.text = lines.drop(1).joinToString(" ")
+            }
+            Task.SPEAK -> {
+                speakNumber.text = if (work.count > 0) unit("%.1f".format(work.lastMs / 1000.0), " 秒 · 上一句") else "—"
+                speakSub.text = modelOf(Task.SPEAK)?.name.orEmpty()
+                speakState.text = stateOf(Task.SPEAK)
+                speakSaid.text = work.said ?: "朗读的句子将显示在这里"
             }
             }
         }
@@ -1629,7 +1660,7 @@ class MainActivity : Activity() {
     private fun lend(named: Model? = null, llamaBuild: String? = null) {
         // No recognizer to lend: the phone is lent with its text models alone, where it has any.
         val model = named?.takeIf { it in choices.lendable(store) } ?: choices.shared(store)
-        if (model == null && choices.lendableText(store).isEmpty()) { open(modelsBox); return }
+        if (model == null && !choices.lendsBeside(store)) { open(modelsBox); return }
         if (!engine.present || busy != null || Sharing.on) return
         // The notification that says the phone is lent: asked for once, and lent whatever the answer.
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -1661,7 +1692,7 @@ class MainActivity : Activity() {
     }
 
     private fun check(startWith: Llama.Build? = null) {
-        if (busy != null || !engine.present || ALL_MODELS.none { store.has(it) } || Sharing.on) return
+        if (busy != null || !engine.present || (MODELS + TEXT_MODELS).none { store.has(it) } || Sharing.on) return
         begin("check")
         // Every run is waited for with the phone cooling: it takes a good while, and says at each step what it is at.
         checked = 0f
@@ -1916,10 +1947,10 @@ class MainActivity : Activity() {
 
 
         /** Each kind of work's object. */
-        val THINGS = mapOf(Task.HEAR to Thing.Kind.WATER, Task.TRANSLATE to Thing.Kind.PANES, Task.COACH to Thing.Kind.NOTE)
+        val THINGS = mapOf(Task.HEAR to Thing.Kind.WATER, Task.TRANSLATE to Thing.Kind.PANES, Task.COACH to Thing.Kind.NOTE, Task.SPEAK to Thing.Kind.VOICE)
 
         /** Each kind of work by its full name, as the panels and tiles say it. */
-        val TASK_NAMES = mapOf(Task.HEAR to "语音识别", Task.TRANSLATE to "文本翻译", Task.COACH to "语法反馈")
+        val TASK_NAMES = mapOf(Task.HEAR to "语音识别", Task.TRANSLATE to "文本翻译", Task.COACH to "语法反馈", Task.SPEAK to "朗读")
 
         /**
          * Phone makers whose own power saving stops an app in the background though it shows a notification and

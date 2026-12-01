@@ -14,6 +14,7 @@ import { phoneBase, phoneRoom, phoneTextModels, plainAddress, type PhoneTextMode
 import { markKnownDevice, useKnownDeviceStore } from '../../lib/lan/knownDevices';
 import { NATIVE_COACHES } from './nativeCoaches';
 import { NATIVE_TRANSLATORS, nativeTranslates } from './nativeTranslators';
+import { NATIVE_VOICES } from './nativeVoices';
 import { chatUrl, NO_KEY } from './textModel';
 import { phoneKey } from '../../lib/lan/phoneKeys';
 
@@ -88,7 +89,7 @@ export function warmPhones(wanted: readonly PhoneWarm[], fetchIt: typeof fetch, 
 export function lentChoice(lent: readonly PhoneTextModel[], kind: PhoneTextModel['kind'], pair: { source: string; target: string }, current = ''): string {
   const mine = lent.filter((m) => m.kind === kind);
   if (mine.some((m) => m.id === current)) return current;
-  const order: readonly string[] = (kind === 'translate' ? NATIVE_TRANSLATORS : NATIVE_COACHES).map((m) => m.id);
+  const order: readonly string[] = (kind === 'translate' ? NATIVE_TRANSLATORS : kind === 'voice' ? NATIVE_VOICES : NATIVE_COACHES).map((m) => m.id);
   const rank = (m: PhoneTextModel) => {
     const at = order.indexOf(m.id);
     const fits = kind !== 'translate' || at < 0 || nativeTranslates(NATIVE_TRANSLATORS[at], pair.source, pair.target);

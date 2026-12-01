@@ -64,6 +64,19 @@ export const NATIVE_VOICES: readonly NativeVoiceModel[] = [
     any: QWEN_ALL,
   },
   {
+    id: 'qwen3-tts-0.6b-customvoice-q8',
+    name: 'Qwen3-TTS 0.6B',
+    bytes: 1710439392,
+    languages: ['zh', 'en', 'ja', 'ko', 'de', 'fr', 'ru', 'pt', 'es', 'it'],
+    voices: {
+      zh: [...QWEN_ZH, ...QWEN_EN, ...QWEN_JA, ...QWEN_KO],
+      en: [...QWEN_EN, ...QWEN_ZH, ...QWEN_JA, ...QWEN_KO],
+      ja: [...QWEN_JA, ...QWEN_ZH, ...QWEN_EN, ...QWEN_KO],
+      ko: [...QWEN_KO, ...QWEN_ZH, ...QWEN_EN, ...QWEN_JA],
+    },
+    any: QWEN_ALL,
+  },
+  {
     id: 'irodori-tts-v4.1-small-mf-q8',
     name: 'Irodori-TTS v4.1 Small',
     bytes: 1368276320,

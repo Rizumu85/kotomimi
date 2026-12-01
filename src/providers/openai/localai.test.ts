@@ -549,6 +549,14 @@ describe('the LocalAI Realtime definition', () => {
     expect(isPresent(localaiProvider, env('extension'))).toBe(false);
     expect(isPresent(localaiProvider, env('web'))).toBe(false);
   });
+
+  it('lets a run go on with speaking or feedback switched on or off', () => {
+    const reads = (s: typeof LOCALAI_DEFAULTS) => localaiProvider.liveReads!(s);
+    const before = reads(LOCALAI_DEFAULTS);
+    expect(reads({ ...LOCALAI_DEFAULTS, speak: { ...LOCALAI_DEFAULTS.speak, on: !LOCALAI_DEFAULTS.speak.on } })).not.toBe(before);
+    expect(reads({ ...LOCALAI_DEFAULTS, coach: !LOCALAI_DEFAULTS.coach })).not.toBe(before);
+    expect(reads({ ...LOCALAI_DEFAULTS })).toBe(before);
+  });
 });
 
 describe("a hearing stage on a device of its own, as everything past the cards reads it", () => {

@@ -1248,8 +1248,8 @@ function speakerOf(
   saying?: (text: string, from: number) => (until: number) => void,
 ): Speaker | null {
   if (!stage || !request.context.speech) return null;
-  // The shared device's access key is the Realtime credential's own.
-  const key = (stage.key === 'serverKey' ? request.credentials.apiKey : stage.key ? request.credentials[stage.key] : undefined) || undefined;
+  // The shared device's access key is the Realtime credential's own; a phone's, the one given for it.
+  const key = (stage.phone ? phoneKey(stage.baseUrl) : stage.key === 'serverKey' ? request.credentials.apiKey : stage.key ? request.credentials[stage.key] : undefined) || undefined;
   const speaker = new Speaker(atServer(stage, httpBaseOf(request.credentials.endpoint)), key, { ...voice, fetch: doFetch, clock: request.clock }, events, saying);
   speaker.warm();
   return speaker;

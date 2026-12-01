@@ -98,9 +98,9 @@ class ShareService : Service() {
         }
         val store = ModelStore(this)
         val choices = Choices(this)
-        // The recognition model that is lent; none on a phone that has text models alone, which are lent without it.
+        // The recognition model that is lent; none on a phone that has text or voice models alone, which are lent without it.
         val model = choices.lendable(store).firstOrNull { it.id == intent?.getStringExtra(MODEL) } ?: choices.shared(store)
-        if ((model == null && choices.lendableText(store).isEmpty()) || share != null) {
+        if ((model == null && !choices.lendsBeside(store)) || share != null) {
             if (share == null) stopSelf()
             return START_NOT_STICKY
         }
@@ -207,6 +207,7 @@ class ShareService : Service() {
                 Share.Phase.WORKING -> when (state.task) {
                     Task.TRANSLATE -> "正在翻译" to "来自 ${state.peer ?: "电脑"}"
                     Task.COACH -> "正在生成语法反馈" to "来自 ${state.peer ?: "电脑"}"
+                    Task.SPEAK -> "正在朗读" to "来自 ${state.peer ?: "电脑"}"
                     else -> "正在识别语音" to "来自 ${state.peer ?: "电脑"}$by"
                 }
                 Share.Phase.FAILED -> "未能启用共享" to (state.message ?: "")

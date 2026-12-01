@@ -10,19 +10,22 @@ nonisolated struct Request: Sendable {
     let peer: String?
 }
 
-/// What the door answers: a status, a body, and any headers beyond the ones every answer carries.
+/// What the door answers: a status, a body, and any headers beyond the ones every answer carries. With `more`, the
+/// body is only its start: the rest follows as it comes, with no length, and the line is closed at its end.
 nonisolated struct Response: Sendable {
     var status: Int
     var body: Data
     var headers: [(String, String)] = []
     var type = "application/json; charset=utf-8"
+    var more: AsyncStream<Data>? = nil
 
     static func json(_ status: Int, _ text: String, _ headers: [(String, String)] = []) -> Response {
         Response(status: status, body: Data(text.utf8), headers: headers)
     }
 
-    static func error(_ status: Int, _ message: String, _ headers: [(String, String)] = []) -> Response {
-        json(status, #"{"error":{"message":\#(jsonQuoted(message))}}"#, headers)
+    /// `code`: what a computer tells the refusal by, where it acts on it (`voice_ref_unknown`).
+    static func error(_ status: Int, _ message: String, _ headers: [(String, String)] = [], code: String? = nil) -> Response {
+        json(status, #"{"error":{"message":\#(jsonQuoted(message))\#(code.map { #","code":"\#($0)""# } ?? "")}}"#, headers)
     }
 }
 
@@ -132,7 +135,7 @@ nonisolated final class Door: @unchecked Sendable {
                 if Door.upgrades(request) {
                     switch await upgrade(request) {
                     case .refuse(let refusal):
-                        write(refusal, to: connection)
+                        await write(refusal, to: connection)
                     case .take(let run):
                         // Held open for as long as `run` keeps it: the request's own deadline is over.
                         connection.send(content: Socket.accepting(request.headers["sec-websocket-key"] ?? ""), completion: .contentProcessed { _ in })
@@ -148,7 +151,7 @@ nonisolated final class Door: @unchecked Sendable {
                 connection.cancel()
                 return
             }
-            write(response, to: connection)
+            await write(response, to: connection)
         }
     }
 
@@ -213,15 +216,25 @@ nonisolated final class Door: @unchecked Sendable {
         return Request(method: String(first[0]), path: String(first[1].split(separator: "?").first ?? ""), headers: headers, body: body, peer: peer)
     }
 
-    private func write(_ response: Response, to connection: NWConnection) {
+    private func write(_ response: Response, to connection: NWConnection) async {
         var head = "HTTP/1.1 \(response.status) \(Door.reason(response.status))\r\n"
         if response.type != "" { head += "Content-Type: \(response.type)\r\n" }
-        head += "Content-Length: \(response.body.count)\r\nConnection: close\r\n"
+        if response.more == nil { head += "Content-Length: \(response.body.count)\r\n" } else { head += "Cache-Control: no-cache\r\n" }
+        head += "Connection: close\r\n"
         for (name, value) in named() + response.headers { head += "\(name): \(value)\r\n" }
         head += "\r\n"
         var bytes = Data(head.utf8)
         bytes.append(response.body)
-        connection.send(content: bytes, completion: .contentProcessed { _ in connection.cancel() })
+        guard let more = response.more else {
+            connection.send(content: bytes, completion: .contentProcessed { _ in connection.cancel() })
+            return
+        }
+        connection.send(content: bytes, completion: .contentProcessed { _ in })
+        for await piece in more {
+            if connection.state != .ready { break }
+            connection.send(content: piece, completion: .contentProcessed { _ in })
+        }
+        connection.send(content: nil, contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { _ in connection.cancel() })
     }
 
     private static func reason(_ status: Int) -> String {
@@ -232,8 +245,10 @@ nonisolated final class Door: @unchecked Sendable {
         case 401: "Unauthorized"
         case 403: "Forbidden"
         case 404: "Not Found"
+        case 409: "Conflict"
         case 413: "Payload Too Large"
         case 429: "Too Many Requests"
+        case 500: "Internal Server Error"
         case 502: "Bad Gateway"
         case 503: "Service Unavailable"
         default: "OK"

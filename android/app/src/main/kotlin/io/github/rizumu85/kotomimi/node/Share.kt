@@ -36,7 +36,7 @@ import kotlin.concurrent.withLock
  * computer finds and sends its sound and its sentences to. The recognition engine is the one the lent model is for:
  * audio.cpp's server, or llama.cpp's. Which of them reads, a computer cannot tell: the door says the same and
  * answers the same. The text models — translation, grammar feedback — each have a server of llama.cpp's of their
- * own, started when one is first asked for.
+ * own, started when one is first asked for; and so does each voice model, a server of audio.cpp's.
  *
  * The door answers what a Kotomimi on a computer asks of another device:
  *
@@ -49,6 +49,8 @@ import kotlin.concurrent.withLock
  *   in the door's own words (`readByAudioCpp`). llama.cpp's has no such door: it is asked as a chat (`readByChat`).
  *   Either way what goes back is `{"text": …}` and nothing more.
  * - `POST /v1/chat/completions` — one answer of a text model, whole or as it is written (`chat`).
+ * - `POST /v1/audio/speech` — one sentence read out by a voice model, its sound sent as it is made (`speak`); and
+ *   `POST /v1/audio/voices`, a recording handed over for a cloning model to speak from (`handOver`).
  *
  * One thing is done at a time, in the order asked (`turn`): a reading, a translation, a line of feedback. Two
  * engines at work at once have more threads between them than the phone has cores, and llama.cpp's threads wait
@@ -148,6 +150,9 @@ class Share(private val context: Context, private val engine: Engine, private va
     private val asking = AtomicInteger(0)
     private val answers = AtomicInteger(0)
 
+    /** The recordings computers handed over to speak from: none from before this sharing, none after it. */
+    private val voices = LentVoices.of(context)
+
     /** The requests the door has in hand at once: each may hold a recording, and the app's own memory is small. */
     private val open = Semaphore(MOST_OPEN)
 
@@ -161,6 +166,7 @@ class Share(private val context: Context, private val engine: Engine, private va
     fun start(model: Model?, startWith: Llama.Build? = null) {
         stopping = false
         Sharing.forget()
+        voices.clear()
         this.model = model
         this.startWith = startWith
         tell(Phase.LOADING)
@@ -222,6 +228,12 @@ class Share(private val context: Context, private val engine: Engine, private va
                     if (running().size > 1 && device.memoryShort() && turn.tryTake()) {
                         try { running().minByOrNull { it.usedAt }?.let { end(it, "the system says memory is short") } } finally { turn.give() }
                     }
+                    // A voice nobody has asked for in a while is let go: it holds gigabytes, and a computer that
+                    // speaks with it asks every few seconds.
+                    val idle = running().firstOrNull { it.model.task == Task.SPEAK && System.currentTimeMillis() - it.usedAt > VOICE_IDLE_MS }
+                    if (idle != null && turn.tryTake()) {
+                        try { end(idle, "unused for ${VOICE_IDLE_MS / 60_000} minutes") } finally { turn.give() }
+                    }
                     tell(if (loading != null) Phase.LOADING else if (System.currentTimeMillis() - lastUse < WORKING_FOR_MS) Phase.WORKING else Phase.WAITING)
                     Thread.sleep(700)
                 }
@@ -244,6 +256,7 @@ class Share(private val context: Context, private val engine: Engine, private va
         for (running in synchronized(up) { up.toList().also { up.clear() } }) endOutright(running.process)
         rising?.let { endOutright(it.process) }
         rising = null
+        voices.clear()
     }
 
     private fun fail(message: String) {
@@ -421,11 +434,13 @@ class Share(private val context: Context, private val engine: Engine, private va
     /**
      * What audio.cpp's server is started with (its `server.json`): the one model, and with it what every reading
      * of that model is to be told (`default_request_options` — the server puts them under whatever a request
-     * says itself, and the door's requests say none of them).
+     * says itself, and the door's requests say none of them). A voice model speaks (`tts`), its sound as it is made where it
+     * `streams`, with what its family is started with (`Speech.session`).
      */
     private fun configOf(model: Model, way: Choices.Way, port: Int): String {
-        val always = model.options.entries.joinToString(",") { "${JSONObject.quote(it.key)}:${JSONObject.quote(it.value)}" }
-        val entry = """{"id":"${model.id}","family":"${model.family}","path":"${model.file.name}","task":"asr","mode":"offline","session_options":{},"default_request_options":{$always}}"""
+        fun objectOf(entries: Map<String, String>) = entries.entries.joinToString(",") { "${JSONObject.quote(it.key)}:${JSONObject.quote(it.value)}" }
+        val speech = model.speech
+        val entry = """{"id":"${model.id}","family":"${model.family}","path":"${model.file.name}","task":"${if (speech == null) "asr" else "tts"}","mode":"${if (speech?.streams == true) "streaming" else "offline"}","session_options":{${objectOf(speech?.session.orEmpty())}},"default_request_options":{${objectOf(model.options)}}}"""
         return """{"host":"$LOOPBACK","port":$port,"backend":"cpu","device":0,"threads":${way.threads},"lazy_load":false,"models":[$entry]}"""
     }
 
@@ -532,6 +547,8 @@ class Share(private val context: Context, private val engine: Engine, private va
                 reply(out, status, json, allow)
             }
             method == "POST" && (path == "/v1/chat/completions" || path == "/chat/completions") -> chat(client, input, out, headers, allow)
+            method == "POST" && (path == "/v1/audio/speech" || path == "/audio/speech") -> speak(client, input, out, headers, allow)
+            method == "POST" && (path == "/v1/audio/voices" || path == "/audio/voices") -> handOver(client, input, out, headers, allow)
             else -> reply(out, 404, errorOf("Not here."), allow)
         }
     }
@@ -623,7 +640,9 @@ class Share(private val context: Context, private val engine: Engine, private va
                     out.write("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream; charset=utf-8\r\nCache-Control: no-cache\r\nConnection: close\r\n${named()}$allow\r\n".toByteArray(Charsets.ISO_8859_1))
                     event(Chat.pieceOf(id, created, asked.model, JSONObject().put("role", "assistant").put("content", "")))
                 }
-                val written = Chat.ask(running.port, running.key, asked.body, TEXT_TIMEOUT_MS, gone) { piece ->
+                // An answer that has lost its way is stopped where it did (`Runaway`): the next sentence waits for it.
+                val cutAt = Chat.saidIn(asked.body)?.let { sentence -> { shown: String -> Runaway.at(shown, sentence) } }
+                val written = Chat.ask(running.port, running.key, asked.body, TEXT_TIMEOUT_MS, gone, cutAt) { piece ->
                     lastUse = System.currentTimeMillis()
                     if (asked.stream && !left) {
                         try {
@@ -671,6 +690,118 @@ class Share(private val context: Context, private val engine: Engine, private va
     private fun tell(asked: Chat.Asked, written: Chat.Reply) {
         val answer = written.text.trim().takeIf { it.isNotEmpty() } ?: return
         Sharing.work(asked.model.task).done(written.tookMs, Chat.saidIn(asked.body), answer, into = Chat.intoIn(asked.body))
+    }
+
+    /**
+     * One sentence read out by a voice model (`VOICE_MODELS`), as a sharing computer reads one for another
+     * (src/lib/lan/voice.ts): OpenAI's request — `model`, `input`, `voice` — with the sentence's `language` beside
+     * it, and for a cloning model `voice_ref`, the name of a recording handed over before (`handOver`). One the phone
+     * does not hold (any more) is answered 409 `voice_ref_unknown`, and the computer hands it over and asks again.
+     *
+     * The answer is the sound, raw 16-bit mono at the rate its type names (`audio/pcm;rate=24000`; Irodori's is
+     * 48000). A model that `streams` sends it on as it is made, with no length, the line closed at its end; any other
+     * once the sentence is made. A refusal says why in OpenAI's shape, with a `code`; once sound has gone, a failure
+     * can only close the line.
+     *
+     * A sentence waits its turn behind what the phone is doing, as everything does; its engine is brought up for
+     * the first one and kept (`ensure`), and let go once nobody has asked for it in a while (`VOICE_IDLE_MS`).
+     */
+    private fun speak(client: Socket, input: InputStream, out: OutputStream, headers: Map<String, String>, allow: String) {
+        fun refuse(status: Int, code: String, message: String, more: String = "") = reply(out, status, errorOf(message, code), allow + more)
+        val length = headers["content-length"]?.toIntOrNull()
+        if (length == null || length < 0 || length > CHAT_BODY_MOST) return refuseUnread(client, input, out, "The request is too long, or its length was not said.", allow)
+        val body = bodyOf(input, length) ?: return
+        val json = runCatching { JSONObject(String(body, Charsets.UTF_8)) }.getOrNull() ?: return refuse(400, "invalid_request", "The request is not JSON.")
+        val text = (json.opt("input") as? String)?.trim()?.take(MOST_SPOKEN).orEmpty()
+        if (text.isEmpty()) return refuse(400, "no_text", "There is nothing to say.")
+        val named = json.opt("model") as? String
+        val model = choices.lendableVoices(store).firstOrNull { it.id == named } ?: return refuse(404, "model_not_found", "This phone lends no such voice model.")
+        val speech = model.speech!!
+        val language = (json.opt("language") as? String)?.takeIf { Voice.LANGUAGE.matches(it) }?.let(Voice::baseOf)
+        val reference = if (!speech.clones) null else {
+            val id = (json.opt("voice_ref") as? String)?.takeIf { HEX_NAME.matches(it) }
+                ?: return refuse(400, "no_voice", "${model.name} speaks in the voice of a recording: name one handed over in voice_ref.")
+            voices.get(id) ?: return refuse(409, "voice_ref_unknown", "This phone does not hold the recording to speak from. Hand it over and ask again.")
+        }
+        val request = Voice.requestOf(model, text, (json.opt("voice") as? String)?.trim().orEmpty(), language, reference)
+
+        val gone = {
+            stopping || try { client.soTimeout = 1; input.read() < 0 } catch (waiting: SocketTimeoutException) { false } catch (broken: IOException) { true }
+        }
+        val running = when (val mine = turnFor(model, gone)) {
+            is Turn.No -> return if (mine.status == 503) refuse(503, "voice_busy", mine.message, "Retry-After: 5\r\n") else refuse(500, "server_error", mine.message)
+            is Turn.Mine -> mine.up
+        }
+        try {
+            lastPeer = client.inetAddress.hostAddress
+            lastTask = Task.SPEAK
+            val began = System.currentTimeMillis()
+            lastUse = began
+            var sent = 0L
+            var sentRate = 0
+            val onSound: ((ByteArray, Int, Int) -> Unit)? = if (!speech.streams) null else { piece, size, rate ->
+                if (sentRate == 0) {
+                    sentRate = rate
+                    out.write("HTTP/1.1 200 OK\r\nContent-Type: audio/pcm;rate=$rate\r\nCache-Control: no-cache\r\nConnection: close\r\n${named()}$allow\r\n".toByteArray(Charsets.ISO_8859_1))
+                }
+                out.write(piece, 0, size)
+                out.flush()
+                sent += size
+            }
+            val answer = Voice.ask(running.port, request, VOICE_QUIET_MS, { lastUse = System.currentTimeMillis(); gone() }, onSound = onSound)
+            running.usedAt = System.currentTimeMillis()
+            lastUse = running.usedAt
+            if (gone()) return
+            if (sentRate != 0) {
+                // The sound has gone as it came: what is left is to say how it went.
+                val soundMs = sent * 1000L / (2L * sentRate)
+                if (answer == null) {
+                    Log.w(TAG, "${model.id}: the voice broke off after $soundMs ms of sound")
+                    return
+                }
+                val tookMs = running.usedAt - began
+                Log.i(TAG, "${model.id}: $soundMs ms of sound in $tookMs ms")
+                Sharing.work(Task.SPEAK).done(tookMs, text, null, soundMs = soundMs)
+                return
+            }
+            if (answer == null) {
+                return refuse(500, "server_error", if (running.process.isAlive) "The voice engine did not answer in time." else "The voice engine stopped: ${whyEnded(running, forComputer = true)}.")
+            }
+            if (answer.status != 200) {
+                return refuse(500, "server_error", "The voice engine answered HTTP ${answer.status}: ${String(answer.body, Charsets.UTF_8).replace(Regex("""\s+"""), " ").take(300)}")
+            }
+            val sound = Voice.soundOf(answer.body) ?: return refuse(500, "server_error", "The voice engine answered with no sound that can be read.")
+            out.write("HTTP/1.1 200 OK\r\nContent-Type: audio/pcm;rate=${sound.rate}\r\nContent-Length: ${sound.pcm.size}\r\nConnection: close\r\n${named()}$allow\r\n".toByteArray(Charsets.ISO_8859_1))
+            out.write(sound.pcm)
+            out.flush()
+            val tookMs = running.usedAt - began
+            val soundMs = sound.pcm.size * 1000L / (2L * sound.rate)
+            Log.i(TAG, "${model.id}: $soundMs ms of sound in $tookMs ms")
+            Sharing.work(Task.SPEAK).done(tookMs, text, null, soundMs = soundMs)
+        } finally {
+            turn.give()
+        }
+    }
+
+    /**
+     * A recording handed over for a cloning model to speak from (`LentVoices`): `{ wav, text?, language? }`, the WAV
+     * in base64, and the words said in it and their language where they are known. The answer is its name, `{ id }`,
+     * which a sentence names it by. One at a time: each holds a recording of up to nine megabytes twice over.
+     */
+    private fun handOver(client: Socket, input: InputStream, out: OutputStream, headers: Map<String, String>, allow: String) {
+        val length = headers["content-length"]?.toIntOrNull()
+        if (length == null || length < 0 || length > LentVoices.BODY_MOST) return refuseUnread(client, input, out, "The recording is too long, or its length was not said.", allow)
+        val body = bodyOf(input, length) ?: return
+        val id = try {
+            synchronized(voices) {
+                val json = runCatching { JSONObject(String(body, Charsets.UTF_8)) }.getOrNull()
+                val wav = (json?.opt("wav") as? String)?.let { runCatching { Base64.decode(it, Base64.DEFAULT) }.getOrNull() }
+                wav?.let { voices.keep(it, json.opt("text") as? String, json.opt("language") as? String) }
+            }
+        } catch (failed: IOException) {
+            return reply(out, 500, errorOf("The recording could not be kept: ${failed.message.orEmpty().take(200)}", "server_error"), allow)
+        } ?: return reply(out, 400, errorOf("The recording is not a 16-bit WAV of a voice, of 1 to 34 seconds.", "voice_ref_unreadable"), allow)
+        reply(out, 200, """{"id":"$id"}""", allow)
     }
 
     /** The request's head, up to the empty line; null when it is not one. */
@@ -740,18 +871,24 @@ class Share(private val context: Context, private val engine: Engine, private va
      * And so that a computer can tell beforehand what this phone holds at once: what each model's engine keeps for
      * its own (`holds_mb`, on the text models and on the recognizer), and in `memory_mb` all the phone has and what
      * can be had of it now. Engines that do not fit together take turns, and every turn is a loading (`ensure`).
+     *
+     * The voice models stand in `text` too, of the kind `voice`, with the languages each speaks: a computer that
+     * does not know that kind passes over them.
      */
     private fun modelsJson(): String {
         fun entry(model: Model, more: String = "") = """{"id":"${model.lentAs}","object":"model","owned_by":"kotomimi-phone","holds_mb":${model.holdsMb}$more}"""
         val up = running().filter { it.process.isAlive }.map { it.model }
-        val text = choices.lendableText(store).joinToString(",") {
-            entry(it, ""","kind":"${if (it.task == Task.TRANSLATE) "translate" else "coach"}","name":${JSONObject.quote(it.name)},"loaded":${it in up}""")
-        }
+        fun lent(model: Model, kind: String, more: String = "") = entry(model, ""","kind":"$kind","name":${JSONObject.quote(model.name)},"loaded":${model in up}$more""")
+        val text = (
+            choices.lendableText(store).map { lent(it, if (it.task == Task.TRANSLATE) "translate" else "coach") } +
+                choices.lendableVoices(store).map { lent(it, "voice", ""","languages":[${it.speech!!.languages.joinToString(",") { code -> "\"$code\"" }}]""") }
+            ).joinToString(",")
         val (all, free) = device.memory()
         return """{"object":"list","data":[${model?.let { entry(it) }.orEmpty()}],"text":[$text],"memory_mb":{"total":$all,"available":$free}}"""
     }
 
-    private fun errorOf(message: String) = """{"error":{"message":${JSONObject.quote(message)}}}"""
+    private fun errorOf(message: String, code: String? = null) =
+        """{"error":{"message":${JSONObject.quote(message)}${code?.let { ""","code":"$it"""" }.orEmpty()}}}"""
 
     /** An address, `localhost`, a bare name, or a name that exists on a local network only — not a public name pointed here. */
     private fun localName(host: String?): Boolean {
@@ -954,8 +1091,8 @@ class Share(private val context: Context, private val engine: Engine, private va
         private const val LOOPBACK = "127.0.0.1"
         private const val TAG = "share"
 
-        /** Where a model's engine listens, on this phone alone: the recognizer at one port, each text model at one of its own after it. */
-        fun portOf(model: Model): Int = if (model.task == Task.HEAR) ENGINE_PORT else ENGINE_PORT + 1 + TEXT_MODELS.indexOf(model)
+        /** Where a model's engine listens, on this phone alone: the recognizer at one port, each text and voice model at one of its own after it. */
+        fun portOf(model: Model): Int = if (model.task == Task.HEAR) ENGINE_PORT else ENGINE_PORT + 1 + (TEXT_MODELS + VOICE_MODELS).indexOf(model)
 
         /**
          * What is to be over, in megabytes, once an engine is started beside others (`ensure`): for the pages of
@@ -992,6 +1129,19 @@ class Share(private val context: Context, private val engine: Engine, private va
          */
         private const val TEXT_TIMEOUT_MS = 180_000L
 
+        /**
+         * How long a voice engine may take over a sentence, which it answers whole: a cloning model reads a recording
+         * before the first sentence in it, which took the desktop's processor 2.7 s for each second of it with its
+         * words, and a phone's is slower. The desktop gives up after three minutes (`VOICE_PATIENT_MS`).
+         */
+        private const val VOICE_QUIET_MS = 180_000L
+        /** A voice engine nobody has asked for this long is let go, as a sharing computer lets its own go (`VOICE_IDLE_MS`). */
+        private const val VOICE_IDLE_MS = 10 * 60_000L
+        /** The longest text read out at once, as the asking side cuts its own (`VOICE_MOST_CHARS`). */
+        private const val MOST_SPOKEN = 400
+        /** A recording's name: its SHA-256. */
+        private val HEX_NAME = Regex("^[a-f0-9]{64}$")
+
         private fun gigabytes(megabytes: Long) = "%.1f".format(megabytes / 1024.0)
         private const val CONFIG = "server.json"
         private const val END = "\r\n\r\n"
@@ -1012,7 +1162,8 @@ class Share(private val context: Context, private val engine: Engine, private va
         private val PART_NAME = Regex("""(?i)content-disposition:[^\r\n]*?[;\s]name="([^"]*)"""")
         private val REASONS = mapOf(
             200 to "OK", 204 to "No Content", 400 to "Bad Request", 401 to "Unauthorized", 403 to "Forbidden", 404 to "Not Found",
-            413 to "Payload Too Large", 429 to "Too Many Requests", 502 to "Bad Gateway", 503 to "Service Unavailable",
+            409 to "Conflict", 413 to "Payload Too Large", 429 to "Too Many Requests", 500 to "Internal Server Error", 502 to "Bad Gateway",
+            503 to "Service Unavailable",
         )
 
         /** How a program ends when the system kills it for an instruction the processor does not have, and when it kills it outright. */

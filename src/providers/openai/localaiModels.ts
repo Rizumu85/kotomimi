@@ -20,7 +20,7 @@ export const KOTOMIMI_HOST = 'kotomimi';
 export interface LocalAIModel extends ModelOption {
   kind?: LocalAIModelKind;
   /** Listed by the translation or the feedback model's own server, or by the speech recognition API — not the Realtime server. */
-  from?: 'translate' | 'coach' | 'asr';
+  from?: 'translate' | 'coach' | 'asr' | 'voice';
   /** Served by another Kotomimi: it translates a named pair, and takes any of its recognizers in any session. */
   host?: typeof KOTOMIMI_HOST;
   /** The languages it takes, as another Kotomimi lists them (`src/lib/lan/protocol.ts`); empty or absent: any. */

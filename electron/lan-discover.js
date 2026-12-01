@@ -90,19 +90,20 @@ function targets(interfaces = os.networkInterfaces(), { ports = [KOTOMIMI_PORT, 
 const MOST_TEXT_MODELS = 16;
 
 /**
- * The text models a phone lends (`text` of its model list): what each is for — a translation or grammar feedback —
- * its name, and whether its engine is up now (the first request for one that is not waits for it to load). Anything
- * else in the list is left out.
+ * The text models a phone lends (`text` of its model list): what each is for — a translation, grammar feedback, or
+ * a voice, with the languages it speaks — its name, and whether its engine is up now (the first request for one that
+ * is not waits for it to load). Anything else in the list is left out.
  */
 function textModels(value, room = null) {
   if (!Array.isArray(value)) return [];
   const out = [];
   for (const m of value) {
-    if (!m || typeof m.id !== 'string' || !m.id || (m.kind !== 'translate' && m.kind !== 'coach')) continue;
+    if (!m || typeof m.id !== 'string' || !m.id || (m.kind !== 'translate' && m.kind !== 'coach' && m.kind !== 'voice')) continue;
     if (out.some((seen) => seen.id === m.id)) continue;
     const loaded = m.loaded === true;
     const holds = typeof m.holds_mb === 'number' && Number.isFinite(m.holds_mb) ? m.holds_mb : null;
-    out.push({ id: m.id.slice(0, 80), kind: m.kind, name: typeof m.name === 'string' ? m.name.slice(0, 80) : '', loaded, ...(room !== null && holds !== null ? { fits: loaded || holds <= room } : {}) });
+    const languages = m.kind === 'voice' && Array.isArray(m.languages) ? m.languages.filter((l) => typeof l === 'string' && /^[a-z]{2,3}([-_][A-Za-z0-9]{2,8})?$/i.test(l)).slice(0, 40) : [];
+    out.push({ id: m.id.slice(0, 80), kind: m.kind, name: typeof m.name === 'string' ? m.name.slice(0, 80) : '', loaded, ...(languages.length ? { languages } : {}), ...(room !== null && holds !== null ? { fits: loaded || holds <= room } : {}) });
     if (out.length >= MOST_TEXT_MODELS) break;
   }
   return out;

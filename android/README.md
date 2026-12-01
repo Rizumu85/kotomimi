@@ -15,7 +15,7 @@
 | 翻译 · PLaMo 3 Translate 2B | llama.cpp | 1.8 GB | 和电脑版同一个文件；仅限非商业使用 |
 | 语法反馈 · Gemma 4 E2B | llama.cpp | 2.9 GB | 和电脑版同一个文件；4 GB 的手机放不下 |
 
-[audio.cpp](https://github.com/0xShug0/audio.cpp) 0.9.0 是电脑版用的那个引擎（电脑版在 0.9.4）；[llama.cpp](https://github.com/ggml-org/llama.cpp) b12182 在手机处理器上读 Qwen3-ASR 快一倍左右。两个引擎都只在处理器上跑（见"量过、去掉了的三种"）。
+[audio.cpp](https://github.com/0xShug0/audio.cpp) 0.9.7 是电脑版用的那个引擎；[llama.cpp](https://github.com/ggml-org/llama.cpp) b12182 在手机处理器上读 Qwen3-ASR 快一倍左右。两个引擎都只在处理器上跑（见"量过、去掉了的三种"）。
 
 ## 给朋友测
 

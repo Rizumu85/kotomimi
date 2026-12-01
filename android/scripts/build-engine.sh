@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds the recognition engine (audio.cpp, the one the desktop app downloads) for Android arm64 and puts it where
-# the app's build picks it up. Nothing it makes is committed.
+# Builds the engine that hears and speaks (audio.cpp, the one the desktop app downloads) for Android arm64 and puts
+# it where the app's build picks it up. Nothing it makes is committed.
 #
 #   android/scripts/build-engine.sh
 #
@@ -18,13 +18,15 @@
 # (`.engine/build-<abi>/`), to be pushed to a phone by hand and tried with GGML_BACKEND_PATH.
 set -euo pipefail
 
-AUDIOCPP_TAG=v0.9.0
+AUDIOCPP_TAG=v0.9.7
 # The Vulkan headers audio.cpp's own releases are built against.
 VULKAN_TAG=vulkan-sdk-1.4.357.0
 # The model families the desktop app offers: Qwen3-ASR (both sizes), Nemotron, Confucius4 R2T2.
 # And SenseVoice-Small (sense_asr): on a phone it read 3.4x real time where
 # Qwen3-ASR 0.6B read 1.1x, in 0.3 GB, as right on real conversation as 0.6B (2026-10-13).
-MODELS="qwen3_asr,nemotron_asr,confucius4_r2t2,sense_asr"
+# And the voices the desktop app offers, which a phone lends as well: Qwen3-TTS (its packaged voices, and its Base
+# models that speak in the voice of a recording handed over) and Irodori-TTS for Japanese.
+MODELS="qwen3_asr,nemotron_asr,confucius4_r2t2,sense_asr,qwen3_tts,irodori_tts"
 ABI=arm64-v8a
 API=28
 
@@ -58,6 +60,10 @@ glslc="$(ls "$ndk"/shader-tools/*/glslc"$exe" | head -1)"
 src="${AUDIOCPP_SRC:-$work/audio.cpp}"
 if [ ! -f "$src/CMakeLists.txt" ]; then
   git clone --depth 1 --branch "$AUDIOCPP_TAG" https://github.com/0xShug0/audio.cpp.git "$src"
+elif [ -z "${AUDIOCPP_SRC:-}" ] && [ "$(git -C "$src" describe --tags 2>/dev/null)" != "$AUDIOCPP_TAG" ]; then
+  # A tree of an earlier tag, cloned by an earlier version of this script.
+  git -C "$src" fetch --depth 1 origin tag "$AUDIOCPP_TAG"
+  git -C "$src" checkout -q "$AUDIOCPP_TAG"
 fi
 src="$(norm "$src")"
 build="$(norm "$work")/build-$ABI"

@@ -740,6 +740,7 @@
       "nativeVoiceFailed": "The voice engine could not start. In the Voice card, press \"Try again\" — or choose another model.",
       "voiceUnnamed": "The voice has no model to run yet. Name one in the Voice card.",
       "noteQwen3Tts": "The most natural, and it starts speaking at once. Measured in Japanese, Chinese and English: nothing misread. About 3 GB of video memory, ten languages.",
+      "noteQwen3TtsSmall": "The same voices as the 1.7B, lighter. Measured: Chinese and English nearly always right, Japanese now and then misreads a word. About 1.7 GB of video memory, ten languages.",
       "noteIrodori": "Japanese only. Measured: nothing misread, about half a second a sentence. About 1.7 GB of video memory.",
       "noteQwen3TtsBase": "Reads in your own voice, cloned from about ten seconds of it. The first sentence in a voice waits from a few seconds to half a minute; after that it starts speaking at once. About 3 GB of video memory, ten languages.",
       "noteQwen3TtsBaseSmall": "Reads in your own voice like the 1.7B, lighter and faster, and measured just as like you. About 2 GB of video memory, ten languages.",

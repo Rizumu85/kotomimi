@@ -68,7 +68,7 @@ import { alsoFirst, alsoInto, theirsInto, alsoListed, alsoLit, alsoSpoken, backI
 import { NATIVE_MODELS, isApple, preferNative, type NativeModel, type NativePick } from './localaiNative';
 import { NATIVE_DEFAULT_MODEL, appleExtraGap, downloadedAppleLanguages, coachBaseUrl, coachGap, coachIdle, coachUp, hearingPick, hearsByDownloaded, holdNativeForRun, nativeEither, nativeGap, nativeUp, restNative, translatorUp, nativeIdle, nativePicked, translatorBaseUrl, translatorGap, translatorIdle, watchNativeEngine } from './localaiNative';
 import { NATIVE_COACH_EXTRA, NATIVE_COACHES, NATIVE_DEFAULT_COACH, nativeCoach } from './nativeCoaches';
-import { VOICE_DEFAULTS, clonedVoices, serverLendsVoice, speaksAlong, speaksAtServer, speaksByKeyedApi, speaksNatively, voiceChoice, voiceSpeaks, voiceStageOf, type VoiceChoice } from './localaiVoice';
+import { VOICE_DEFAULTS, clonedVoices, serverLendsVoice, speaksAlong, speaksAtServer, speaksByKeyedApi, speaksNatively, voiceChoice, voiceOnPhone, voiceSpeaks, voiceStageOf, type VoiceChoice } from './localaiVoice';
 import { voiceGap, voiceIdle, voiceUnrecorded, voiceUp, warmCloned } from './localaiNative';
 import { defaultPairedModel, namedAmong, pairedLanguages, recognitionLimits, speechDetection, tellingOf, toldLanguage, type Telling } from './hearingPlan';
 import { NATIVE_DEFAULT_TRANSLATOR, NATIVE_TRANSLATORS, nativeTranslates, nativeTranslator, translatorRequest } from './nativeTranslators';
@@ -482,7 +482,7 @@ export function settled(stored: LocalAISettings): LocalAISettings {
 
 const SIDES: readonly LegName[] = ['speaker', 'participant'];
 /** A stage of either side's run is on the shared device (`needsServer`, of each side's own hearing), or the voice is. */
-const needsServerEither = (s: LocalAISettings): boolean => SIDES.some((leg) => needsServer(hearingOf(s, leg))) || speaksAtServer(s.speak);
+const needsServerEither = (s: LocalAISettings): boolean => SIDES.some((leg) => needsServer(hearingOf(s, leg))) || (speaksAtServer(s.speak) && !voiceOnPhone(s.speak));
 
 /** Every field is drawn by the provider's own view, beside the stage it belongs to (`LocalAIAssist`): the address with the search that finds it, a key with the API it opens. */
 const own = (key: string, labelKey: string, secret: boolean, placeholderKey = labelKey): CredentialField => ({ key, labelKey, secret, placeholderKey, drawnByAssist: true });
@@ -806,7 +806,9 @@ export function createLocalAICheck(deps: LocalAICheckDeps = {}) {
     // The keys of phones that ask for one, read before any is asked (`phoneKeys.ts`).
     await loadPhoneKeys();
     const phones = phoneStages(s, ctx.legs);
-    const servers = needsServerEither(s) || otherServers(k, s).length > 0 || phones.length > 0
+    // Fork: a voice on a phone, read for what it lends while the voice is on.
+    const voicePhone = speaksAtServer(s.speak) && voiceOnPhone(s.speak) ? plainAddress(s.speak.other) : '';
+    const servers = needsServerEither(s) || otherServers(k, s).length > 0 || phones.length > 0 || voicePhone !== ''
       ? await boundedFetch({ clock, ms: CHECK_TIMEOUT_MS, signal: ctx.signal, late }, async (signal): Promise<CheckResult> => {
         const models: LocalAIModel[] = [];
         // The shared device's own list, into `models`. A refusal, or null.
@@ -963,6 +965,25 @@ export function createLocalAICheck(deps: LocalAICheckDeps = {}) {
           // It lends it, and would refuse every sentence for it: it has not the memory now (`phoneRoom`).
           if (chosen.fits === false) {
             return { ok: false, code: 'phone_model_too_big', params: { address: phone.address, name: nativeTextName(phone.model) }, reason: `The phone (${phone.address}) has not the memory for ${phone.model} now.` };
+          }
+        }
+
+        // Fork: the voice's phone, and the voice models it lends (`from: 'voice'`, read by `localaiVoice.ts`). Not reached
+        // stops only a run that speaks by itself; a line said on demand finds out then.
+        if (voicePhone) {
+          let lent: Awaited<ReturnType<typeof phoneTextList>>;
+          try {
+            lent = await phoneTextList(voicePhone, doFetch, signal);
+          } catch (error) {
+            if (signal.aborted) throw error;
+            lent = null;
+          }
+          if (lent === null && ctx.legs.includes('speaker') && speaksAlong(s.speak)) {
+            const label = knownDeviceLabel(voicePhone);
+            throw new CheckError(`The ${label.tablet ? 'tablet' : 'phone'} (${label.address}) could not be reached.`, 'phone_unreachable', { address: label.address, name: label.name, form: label.tablet ? 'tablet' : 'phone' });
+          }
+          for (const m of lent ?? []) {
+            if (m.kind === 'voice') models.push({ id: m.id, kind: 'voice', from: 'voice', host: KOTOMIMI_HOST, ...(m.languages?.length ? { languages: m.languages } : {}) });
           }
         }
         return { ok: true, models };
@@ -1768,8 +1789,9 @@ export const localaiProvider: Provider<LocalAISettings, LocalAICredentials, Loca
   // Fork: it speaks where the voice stage is on (`speaks`), not by the shared text-only switch; the speaker's leg only.
   speech: 'optional',
   speaks: (stored) => speaksAlong(stored.speak),
-  // Fork: the voice each language is read in can be changed while a run reads: it goes on in the new one.
-  liveReads: (stored) => JSON.stringify(stored.speak.voices),
+  // Fork: the voice each language is read in, and whether translations are spoken or feedback given, can be changed
+  // while a run is on: it goes on with them.
+  liveReads: (stored) => JSON.stringify([stored.speak.voices, stored.speak.on, stored.coach]),
   participantSpeech: false,
   // A coached speaker's session only transcribes: typed text is answered by the translation stage, which an API with no model named cannot be.
   textInput: (stored) => { const s = settled(stored); return !s.coach || s.translateAt !== 'api' || (s.translateBaseUrl.trim() !== '' && s.translateModel.trim() !== ''); },

@@ -22,10 +22,11 @@ enum class Reader(val words: String) { AUDIO_CPP("audio.cpp"), LLAMA_CPP("llama.
 
 /**
  * What a model is lent for, and the heading its rows stand under. Hearing is what the phone was made to lend. The
- * other two are text models, the desktop app's own (`TRANSLATORS` and `COACHES` in electron/native-engine.js), which
- * llama.cpp's server runs: one puts a sentence into another language, the other says what was wrong with one.
+ * next two are text models, the desktop app's own (`TRANSLATORS` and `COACHES` in electron/native-engine.js), which
+ * llama.cpp's server runs: one puts a sentence into another language, the other says what was wrong with one. The
+ * last reads a sentence out (`VOICE_MODELS`), with audio.cpp's server as the recognizers do.
  */
-enum class Task(val words: String) { HEAR("识别"), TRANSLATE("翻译"), COACH("语法反馈") }
+enum class Task(val words: String) { HEAR("识别"), TRANSLATE("翻译"), COACH("语法反馈"), SPEAK("朗读") }
 
 /**
  * A file that is fetched (`Downloads`): the name it is kept under here, the size and SHA-256 that tell it is the
@@ -99,7 +100,8 @@ class ModelFile(
  *   `default_request_options`).
  * - `unspaced`: whether it puts spaces into writing that has none, to be taken out again (`Share.unspaced`).
  *
- * `task` is what it is lent for; a text model (`TEXT_MODELS`) is one whose task is not hearing.
+ * `task` is what it is lent for; a text model (`TEXT_MODELS`) is one whose task is not hearing. A voice model
+ * (`VOICE_MODELS`) has `speech`, how it is asked.
  *
  * `holdsMb` is the memory its engine keeps that the system cannot take back while it runs (megabytes of the
  * engine's own, `RssAnon`): what the phone must have to spare before the engine is started beside another
@@ -110,7 +112,7 @@ class Model(
     val id: String, val name: String, val reader: Reader, val family: String, val files: List<ModelFile>, val accuracy: Int, val lentAs: String = id,
     val note: String? = null, val hears: Map<String, String>? = null, val options: Map<String, String> = emptyMap(),
     val unspaced: Boolean = false,
-    val task: Task = Task.HEAR, val holdsMb: Int = 0,
+    val task: Task = Task.HEAR, val holdsMb: Int = 0, val speech: Speech? = null,
 ) {
     val bytes: Long = files.sumOf { it.bytes }
 
@@ -129,6 +131,23 @@ class Model(
     /** What llama.cpp keeps in a file of its own beside the model: the part that hears (its `--mmproj`). */
     val projector: ModelFile? get() = files.getOrNull(1)
 }
+
+/**
+ * How a voice model speaks, as the desktop app asks its own (`VOICES` and `speechRequest` in
+ * electron/native-engine.js): the languages it speaks (told by its code, as the option `language`), whether its
+ * sound comes as it is made (`streams`; else a sentence whole), and its voice.
+ *
+ * - `voices`: the voices a computer may name, and what the engine is told for each under `voiceAs` (an option);
+ *   the first where none of them is named. A packaged voice is told by its own name, also as the request's `voice`.
+ * - `clones`: it has no voice of its own, and speaks in the one of a recording the computer hands over
+ *   (`LentVoices`).
+ * - `always`: what its family is told with every sentence; `session`: what its engine is started with.
+ */
+class Speech(
+    val languages: List<String>, val streams: Boolean = false, val clones: Boolean = false,
+    val voices: Map<String, String> = emptyMap(), val voiceAs: String = "voice_id",
+    val always: Map<String, Any> = emptyMap(), val session: Map<String, String> = emptyMap(),
+)
 
 /** A place a file is fetched from, and what it is called on the screen. */
 class Source(val name: String, val address: String)
@@ -285,6 +304,8 @@ val MODELS = listOf(
 
 private const val HUNYUAN = "tencent/Hy-MT2-1.8B-GGUF"
 private const val HUNYUAN_REVISION = "a0c709d9fac510f2c807aa3af52872340dc37a4a"
+private const val STREAM_REVISE = "febilly/Hy-MT2-1.8B-StreamRevise-v4-GGUF"
+private const val STREAM_REVISE_REVISION = "e831109ad7153a2476d298f2cb14ab930b5e9b4f"
 private const val INDEX_TRANSLATE = "IndexTeam/Index-Translate-2B-GGUF"
 private const val INDEX_TRANSLATE_REVISION = "449c9e6457b3632d328c6cbb78ae8e8e0c8059a5"
 private const val PLAMO = "pfnet/plamo-3-translate-2b-GGUF"
@@ -355,6 +376,29 @@ val TEXT_MODELS = listOf(
             ),
         ),
     ),
+    // Hunyuan MT 2 tuned to translate a sentence while it is still being said (febilly, Apache 2.0): the desktop
+    // asks it for live drafts (`reviseRequest`). Its file is a little smaller than Hunyuan MT 2's, so it is held as
+    // much. Hugging Face only: ModelScope has no copy.
+    Model(
+        id = "hy-mt2-streamrevise-v4",
+        name = "Hunyuan MT 2 StreamRevise",
+        reader = Reader.LLAMA_CPP,
+        family = "hunyuan",
+        task = Task.TRANSLATE,
+        accuracy = 2,
+        note = "边说边译 · 只译中英日",
+        holdsMb = 1400,
+        files = listOf(
+            ModelFile(
+                STREAM_REVISE, STREAM_REVISE_REVISION,
+                path = "Hy-MT2-1.8B-StreamRevise-v4-Q4_K_M.gguf",
+                name = "Hy-MT2-1.8B-StreamRevise-v4-Q4_K_M.gguf",
+                bytes = 1_069_288_640,
+                sha256 = "3bc3d83a15e9770338eee58183571f10b6af0adcef1bb65544feae4056266620",
+                onModelScope = false,
+            ),
+        ),
+    ),
     Model(
         id = "index-translate-2b",
         name = "Index-Translate 2B",
@@ -413,8 +457,139 @@ val TEXT_MODELS = listOf(
     ),
 )
 
+private const val VOICE_REVISION = "7a103b33f04120535bdfe97b5f65b79d3c90d708"
+private const val CLONING_REVISION = "047ec541cc3f7e50c583acd56e0177ae286c4078"
+private val QWEN_TTS_LANGUAGES = listOf("zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es", "it")
+
+/** Qwen3-TTS Base, of either size: it speaks in the voice of a recording, and keeps eight recordings read at once. */
+private val CLONING = Speech(QWEN_TTS_LANGUAGES, streams = true, clones = true, session = mapOf("qwen3_tts.voice_prompt_cache_slots" to "8"))
+
+/**
+ * The voice models: the desktop app's own (`VOICES` in electron/native-engine.js), the same files by the same
+ * checksums, under the desktop's names for them, which is what a computer asks for them by and what it knows each
+ * one's voices by. audio.cpp's server runs them, on the processor.
+ *
+ * `holdsMb` was not measured on a phone: the 0.6B held about 2.6 GB on an M2 Mac, and the desktop's graphics card
+ * held about 3.1 GB for the 1.7B and 1.7 GB for Irodori; a little is added to the last two for the processor's side.
+ */
+val VOICE_MODELS = listOf(
+    Model(
+        id = "qwen3-tts-1.7b-customvoice-q8",
+        name = "Qwen3-TTS 1.7B CustomVoice",
+        reader = Reader.AUDIO_CPP,
+        family = "qwen3_tts",
+        task = Task.SPEAK,
+        accuracy = 1,
+        note = "自带音色",
+        holdsMb = 3400,
+        speech = Speech(
+            QWEN_TTS_LANGUAGES, streams = true,
+            voices = listOf("vivian", "serena", "uncle_fu", "ryan", "aiden", "ono_anna", "sohee").associateWith { it },
+        ),
+        files = listOf(
+            ModelFile(
+                AUDIO_CPP_REPOSITORY, VOICE_REVISION,
+                path = "Qwen3-TTS-12Hz-1.7B-CustomVoice-GGUF/qwen3-tts-12hz-1.7b-customvoice-q8_0.gguf",
+                name = "qwen3-tts-12hz-1.7b-customvoice-q8_0.gguf",
+                bytes = 2_817_055_200,
+                sha256 = "c8ac3f94b6e73f137c0e7ecc9270bc8faec7a476ff799b87e48844d1d0987ac3",
+            ),
+        ),
+    ),
+    // The same voices in the smaller model, from audio.cpp v0.9.7 on, fetched where audio.cpp's own list fetches it.
+    Model(
+        id = "qwen3-tts-0.6b-customvoice-q8",
+        name = "Qwen3-TTS 0.6B CustomVoice",
+        reader = Reader.AUDIO_CPP,
+        family = "qwen3_tts",
+        task = Task.SPEAK,
+        accuracy = 1,
+        note = "自带音色",
+        holdsMb = 2300,
+        speech = Speech(
+            QWEN_TTS_LANGUAGES, streams = true,
+            voices = listOf("vivian", "serena", "uncle_fu", "ryan", "aiden", "ono_anna", "sohee").associateWith { it },
+        ),
+        files = listOf(
+            ModelFile(
+                "estebanstifli/audio.cpp-gguf", "ebba44113306dc996012876fda7ea0f0bd21b8f0",
+                path = "Qwen3-TTS-12Hz-0.6B-CustomVoice-GGUF/qwen3-tts-12hz-0.6b-customvoice-q8_0.gguf",
+                name = "qwen3-tts-12hz-0.6b-customvoice-q8_0.gguf",
+                bytes = 1_710_439_392,
+                sha256 = "7ab6102b0192cc140473334ff69eaabb862b78e3472ee824419092f21859416d",
+            ),
+        ),
+    ),
+    // It has no packaged voices: asked with none, every sentence came in another voice. A voice is a description it
+    // is told with each sentence, which keeps it the same one. A sentence comes whole, as on the desktop.
+    Model(
+        id = "irodori-tts-v4.1-small-mf-q8",
+        name = "Irodori-TTS v4.1 Small",
+        reader = Reader.AUDIO_CPP,
+        family = "irodori_tts",
+        task = Task.SPEAK,
+        accuracy = 1,
+        note = "只说日语",
+        holdsMb = 2100,
+        speech = Speech(
+            listOf("ja"),
+            voices = mapOf("woman" to "落ち着いた若い女性。やさしく自然に話している。", "man" to "落ち着いた大人の男性。穏やかに自然に話している。"),
+            voiceAs = "instruct", always = mapOf("no_ref" to true),
+        ),
+        files = listOf(
+            ModelFile(
+                AUDIO_CPP_REPOSITORY, VOICE_REVISION,
+                path = "Irodori-TTS-v4-Small-GGUF/irodori-tts-v4.1-small-mf-q8_0.gguf",
+                name = "irodori-tts-v4.1-small-mf-q8_0.gguf",
+                bytes = 1_368_276_320,
+                sha256 = "a450c277a29b771bde3ceb21fd753bfb9a61c93aef952e0a3b20ad8d3facbbcd",
+            ),
+        ),
+    ),
+    Model(
+        id = "qwen3-tts-1.7b-base-q8",
+        name = "Qwen3-TTS 1.7B Base",
+        reader = Reader.AUDIO_CPP,
+        family = "qwen3_tts",
+        task = Task.SPEAK,
+        accuracy = 1,
+        note = "用你的声音",
+        holdsMb = 3400,
+        speech = CLONING,
+        files = listOf(
+            ModelFile(
+                AUDIO_CPP_REPOSITORY, CLONING_REVISION,
+                path = "Qwen3-TTS-12Hz-1.7B-Base-GGUF/qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf",
+                name = "qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf",
+                bytes = 2_695_186_240,
+                sha256 = "92641a8022d521efd79a5db45e952589b3f2b781680f9abfcf26f075d37b86c6",
+            ),
+        ),
+    ),
+    Model(
+        id = "qwen3-tts-0.6b-base-q8",
+        name = "Qwen3-TTS 0.6B Base",
+        reader = Reader.AUDIO_CPP,
+        family = "qwen3_tts",
+        task = Task.SPEAK,
+        accuracy = 1,
+        note = "用你的声音 · 更轻",
+        holdsMb = 2600,
+        speech = CLONING,
+        files = listOf(
+            ModelFile(
+                AUDIO_CPP_REPOSITORY, CLONING_REVISION,
+                path = "Qwen3-TTS-12Hz-0.6B-Base-GGUF/qwen3-tts-12hz-0.6b-base-q8_0.gguf",
+                name = "qwen3-tts-12hz-0.6b-base-q8_0.gguf",
+                bytes = 1_991_217_728,
+                sha256 = "c7d0e6c9485a25ae1f6a4c0796f0023230a0051c44cbd2bd05d73770f2cce637",
+            ),
+        ),
+    ),
+)
+
 /** Every row of the screen, in the order of the screen. */
-val ALL_MODELS = MODELS + TEXT_MODELS
+val ALL_MODELS = MODELS + TEXT_MODELS + VOICE_MODELS
 
 /**
  * Where the models are kept — the app's own folder on shared storage, which goes when the app is removed — and how

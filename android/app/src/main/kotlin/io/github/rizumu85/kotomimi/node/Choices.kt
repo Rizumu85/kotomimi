@@ -21,7 +21,13 @@ class Choices(private val context: Context) {
      */
     fun lendableText(store: ModelStore): List<Model> = TEXT_MODELS.filter { store.has(it) && servesLlama && fits(it) }
 
-    /** Whether this phone could hold a text model's engine with nothing else of the app's running (`fitsIn`). */
+    /** The voice models lent while the phone is shared, as the text models are: audio.cpp's server, which every app has, runs them. */
+    fun lendableVoices(store: ModelStore): List<Model> = VOICE_MODELS.filter { store.has(it) && fits(it) }
+
+    /** Whether there is anything to lend beside a recognizer: a text model or a voice. */
+    fun lendsBeside(store: ModelStore): Boolean = lendableText(store).isNotEmpty() || lendableVoices(store).isNotEmpty()
+
+    /** Whether this phone could hold a text or voice model's engine with nothing else of the app's running (`fitsIn`). */
     fun fits(model: Model): Boolean = fitsIn(model, memoryMb)
 
     /** The model the user chose to lend, by touching its row, while it is still here. */

@@ -37,9 +37,12 @@ export interface FoundServer {
 /** A text model a phone lends: its id (the desktop's own native id), what it is for, its name, and whether it is loaded now. */
 export interface PhoneTextModel {
   id: string;
-  kind: 'translate' | 'coach';
+  /** `voice`: one of the desktop's voice models (`nativeVoices.ts`), lent at the phone's `/audio/speech`. */
+  kind: 'translate' | 'coach' | 'voice';
   name: string;
   loaded: boolean;
+  /** A voice's: the languages it speaks, by base code. */
+  languages?: readonly string[];
   /**
    * False: the phone has not the memory to load it now, even with its other engines ended (`phoneRoom`), and refuses
    * it (503). Absent where the phone did not say enough to tell.
@@ -74,15 +77,17 @@ export function phoneRoom(list: unknown): number | null {
 export function phoneTextModels(value: unknown, room: number | null = null): PhoneTextModel[] {
   if (!Array.isArray(value)) return [];
   const out: PhoneTextModel[] = [];
-  for (const m of value as Array<(Partial<PhoneTextModel> & { holds_mb?: unknown }) | null>) {
-    if (!m || typeof m.id !== 'string' || !m.id || (m.kind !== 'translate' && m.kind !== 'coach')) continue;
+  for (const m of value as Array<(Omit<Partial<PhoneTextModel>, 'languages'> & { holds_mb?: unknown; languages?: unknown }) | null>) {
+    if (!m || typeof m.id !== 'string' || !m.id || (m.kind !== 'translate' && m.kind !== 'coach' && m.kind !== 'voice')) continue;
     if (out.some((seen) => seen.id === m.id)) continue;
     const loaded = m.loaded === true;
     const holds = typeof m.holds_mb === 'number' && Number.isFinite(m.holds_mb) ? m.holds_mb : null;
     // Reckoned here from the phone's own list, or as the search already reckoned it (`electron/lan-discover.js`): its
     // answer has no `holds_mb` left to reckon from, and the settings never said a model was too big for the phone.
     const fits = room !== null && holds !== null ? loaded || holds <= room : typeof m.fits === 'boolean' ? m.fits : null;
-    out.push({ id: m.id.slice(0, 80), kind: m.kind, name: typeof m.name === 'string' ? m.name.slice(0, 80) : '', loaded, ...(fits !== null ? { fits } : {}) });
+    const languages = m.kind === 'voice' && Array.isArray(m.languages)
+      ? m.languages.filter((l): l is string => typeof l === 'string' && /^[a-z]{2,3}([-_][A-Za-z0-9]{2,8})?$/i.test(l)).slice(0, 40) : [];
+    out.push({ id: m.id.slice(0, 80), kind: m.kind, name: typeof m.name === 'string' ? m.name.slice(0, 80) : '', loaded, ...(languages.length ? { languages } : {}), ...(fits !== null ? { fits } : {}) });
     if (out.length >= 16) break;
   }
   return out;

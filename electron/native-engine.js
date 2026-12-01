@@ -52,28 +52,28 @@ const bunzip2 = require('./bunzip2');
 const { pullWhole, relaysOf, hfMirrorOf, inMainlandChina, ANSWER_WITHIN_MS } = require('./fetch-file');
 
 const LOOPBACK = '127.0.0.1';
-const AUDIO_RELEASE = 'https://github.com/0xShug0/audio.cpp/releases/download/v0.9.4/audio-v0.9.4';
+const AUDIO_RELEASE = 'https://github.com/0xShug0/audio.cpp/releases/download/v0.9.7/audio-v0.9.7';
 const CUDA_ARCHIVES = [
   {
-    url: `${AUDIO_RELEASE}-bin-windows-x64-cuda13.3.zip`, archive: 'engine.zip', bytes: 279188412,
-    sha256: 'b05eceb8aa0a29e618b3af87e0c2fd0fb665034d181096eb868ed856bf656b8b',
+    url: `${AUDIO_RELEASE}-bin-windows-x64-cuda13.3.zip`, archive: 'engine.zip', bytes: 284446511,
+    sha256: '151c940ec23a0cfa1b6daba554f086bc4e232762095350c6f519c104b30125c7',
   },
   {
     url: `${AUDIO_RELEASE}-cudart-windows-x64-cuda13.3.zip`, archive: 'cudart.zip', bytes: 575457454,
-    sha256: 'b93fa9b9cb875ccea1aa81cb09fd6b02c9afda133de73bd119a73ff5d8db6d96',
+    sha256: '09da3ba1498629ffd21a085ae14d66cc191f3c80faec30307a04301419da74b0',
   },
 ];
 
 /** The runtime: audio.cpp's own release archives, as published. */
 const ENGINE = {
-  version: '0.9.4',
+  version: '0.9.7',
   builds: {
     'win32-x64': {
       // The portable build: the plain one is compiled for the CPU of the machine that built it (AVX-512 there), and a
       // computer without it would crash (audio.cpp's own release notes, from v0.9.1).
-      url: 'https://github.com/0xShug0/audio.cpp/releases/download/v0.9.4/audio-v0.9.4-bin-windows-x64-vulkan-portable.zip',
-      bytes: 83953489,
-      sha256: '295ca309160e59ec3ce3cff0e07edb6709e28d43b4c0a5ad76760938ae6a4e5c',
+      url: 'https://github.com/0xShug0/audio.cpp/releases/download/v0.9.7/audio-v0.9.7-bin-windows-x64-vulkan-portable.zip',
+      bytes: 55515226,
+      sha256: '8adbafdc9156f6ed5b5e2d15c9e4ece773f5b21a532ff3e28f106b5e5222ae36',
       archive: 'engine.zip',
       exe: 'audiocpp_server.exe',
       backend: 'vulkan',
@@ -83,9 +83,9 @@ const ENGINE = {
       },
     },
     'darwin-arm64': {
-      url: 'https://github.com/0xShug0/audio.cpp/releases/download/v0.9.4/audio-v0.9.4-bin-macos-arm64-metal.tar.gz',
-      bytes: 36947118,
-      sha256: '5722c4f33e56114345965c0dee472a9239218f7499ace6393bba6a951a41b86a',
+      url: 'https://github.com/0xShug0/audio.cpp/releases/download/v0.9.7/audio-v0.9.7-bin-macos-arm64-metal.tar.gz',
+      bytes: 42090031,
+      sha256: '10a56675e169c68a3c61fbf87d9243e3cb549352e74babc919cdf93ab86f215f',
       archive: 'engine.tar.gz',
       exe: 'audiocpp_server',
       backend: 'metal',
@@ -374,6 +374,24 @@ const VOICES = {
     sampleRate: 24000,
     languages: ['zh', 'en', 'ja', 'ko', 'de', 'fr', 'ru', 'pt', 'es', 'it'],
     // A packaged voice by its name.
+    speech: { voiceAs: 'voice_id', languageAs: 'language' },
+    voice: 'vivian',
+  },
+  // Fork: the same packaged voices in the smaller model, from audio.cpp v0.9.7 on. It is not in audio.cpp's own
+  // repository: its model list (`model_specs/qwen3_tts.json`) fetches it from a contributor's. Measured 2026-11-30
+  // on the RTX 5070 Ti beside VRChat, engine 0.9.7, the 36 sentences four times (CUDA thrice, Vulkan once): first
+  // sound about 40 ms, a sentence 3-6 times faster than it is said, 1.6-1.7 GB of video memory; wrong readings
+  // ja/zh/en 3.9/0.2/1.0 % (one Japanese sentence of 144 garbled), where the 1.7B read 0.3/0.2/1.0 % in the same rounds.
+  // On the M2 Mac (Metal) about as fast as it speaks, 2.2 GB.
+  'qwen3-tts-0.6b-customvoice-q8': {
+    file: 'qwen3-tts-12hz-0.6b-customvoice-q8_0.gguf',
+    url: 'https://huggingface.co/estebanstifli/audio.cpp-gguf/resolve/ebba44113306dc996012876fda7ea0f0bd21b8f0/Qwen3-TTS-12Hz-0.6B-CustomVoice-GGUF/qwen3-tts-12hz-0.6b-customvoice-q8_0.gguf',
+    bytes: 1710439392,
+    sha256: '7ab6102b0192cc140473334ff69eaabb862b78e3472ee824419092f21859416d',
+    family: 'qwen3_tts',
+    mode: 'streaming',
+    sampleRate: 24000,
+    languages: ['zh', 'en', 'ja', 'ko', 'de', 'fr', 'ru', 'pt', 'es', 'it'],
     speech: { voiceAs: 'voice_id', languageAs: 'language' },
     voice: 'vivian',
   },
@@ -713,21 +731,23 @@ function speakLive({ host = LOOPBACK, port, model, input, voice, options = {}, f
  * Chinese recording carries its accent into Japanese and English (heard by the user, 2026-11-24). So too where the
  * words or their language are not known. The first sentence in a recording waits while it is read: `timeoutMs` says
  * how long that may take.
+ *
+ * Every Qwen3-TTS sentence is held to a length it can be (`max_tokens`): with a laugh in the recording, 2 of 9 cloned
+ * sentences ran to 8192 codes (655 s), and the 0.6B CustomVoice once made 34 s of one English sentence (the Mac,
+ * 2026-11-30). At 12.5 codes/s, max_tokens of 40 gave 3.1 s of sound. The engine ignores max_new_tokens.
  */
 function speechRequest(model, voice, language, text, reference) {
   const { voiceAs, languageAs, voices, options, clone } = model?.speech ?? {};
   const code = languageCode(language);
+  let cjk = 0;
+  let other = 0;
+  for (const character of text) {
+    if (/[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}ーｰ]/u.test(character)) cjk++;
+    else if (/[\p{L}\p{Nd}]/u.test(character)) other++;
+  }
+  const maxTokens = Math.ceil((4 + 0.5 * (cjk + other / 3)) * 12.5);
   if (clone) {
     const spokenOn = speaksFromWords(reference, language);
-    // With a laugh in the recording, 2 of 9 sentences ran to 8192 codes (655 s). At 12.5 codes/s,
-    // max_tokens of 40 gave 3.1 s of sound. The engine ignored max_new_tokens.
-    let cjk = 0;
-    let other = 0;
-    for (const character of text) {
-      if (/[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}ーｰ]/u.test(character)) cjk++;
-      else if (/[\p{L}\p{Nd}]/u.test(character)) other++;
-    }
-    const maxTokens = Math.ceil((4 + 0.5 * (cjk + other / 3)) * 12.5);
     return {
       fields: { voice_ref: reference.path, ...(spokenOn ? { reference_text: reference.text } : {}) },
       options: {
@@ -742,7 +762,10 @@ function speechRequest(model, voice, language, text, reference) {
   const told = voices ? voices[named] : named;
   return {
     ...(voiceAs === 'voice_id' && told ? { voice: told } : {}),
-    options: { ...(options ?? {}), ...(voiceAs && told ? { [voiceAs]: told } : {}), ...(languageAs && code ? { [languageAs]: code } : {}) },
+    options: {
+      ...(options ?? {}), ...(voiceAs && told ? { [voiceAs]: told } : {}), ...(languageAs && code ? { [languageAs]: code } : {}),
+      ...(model?.family === 'qwen3_tts' ? { max_tokens: maxTokens } : {}),
+    },
     whole: model?.mode === 'offline',
   };
 }

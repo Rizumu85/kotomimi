@@ -63,21 +63,22 @@ Accepted on purpose:
 
 ## The phone
 
-A phone lends recognition and text models on port 8792, answering the same whether audio.cpp or llama.cpp reads. Limits and memory rules: [android/README.md](../../android/README.md).
+A phone lends recognition, text and voice models on port 8792, answering the same whether audio.cpp or llama.cpp reads. Limits and memory rules: [android/README.md](../../android/README.md).
 
 | Request | Answer |
 |---|---|
-| `GET /v1/models` | `data`: only the recognizer lent, since a desktop takes every name there for one. `text`: `{id, kind, name, loaded, holds_mb}`, `kind` being `translate` or `coach`. `memory_mb: {total, available}` |
+| `GET /v1/models` | `data`: only the recognizer lent, since a desktop takes every name there for one. `text`: `{id, kind, name, loaded, holds_mb}`, `kind` being `translate`, `coach` or `voice` (with `languages`). `memory_mb: {total, available}` |
 | `POST /v1/audio/transcriptions` | Form with a WAV `file` and optional `language`, read whole; `{text}` |
 | `POST /v1/chat/completions` | OpenAI's shape, whole or SSE; `model` is the desktop's id |
+| `POST /v1/audio/speech`, `/audio/voices` | As the door's above; Qwen3-TTS's sound as it is made |
 
 Every answer carries `X-Kotomimi-Name` and `X-Kotomimi-Node: engine`; errors are `{error: {message}}`. 401 is a missing key; 403 a web `Origin` or a public `Host`; 404 nothing lent by that name; 429 with `Retry-After: 2` four text requests in hand; 503 with `Retry-After: 5` no memory for the model, which the client knows by the words `has not the memory`.
 
 The key is blank by default: any device on the Wi-Fi may use the phone. Its owner can generate a six-character key (`DoorKey`); every request then needs `Authorization: Bearer <key>`. Picking such a phone asks for the key, stores it by address in `settings.lan.phoneKeys` and searches again.
 
-A stage but the voice may name its own device as `host:port`: `asrOther`, `translateOther`, `coachOther`, each beside its `...Model`. Blank is the shared device. Only phones can be one, so two computers cannot each run a stage. Picking a phone in the top search (`useServer`) gives it recognition from wherever that was, and translation and feedback only where they are on "another device". If that changes nothing, a text-only phone takes translation, else feedback. With no stage on the shared device its address is not asked for (`needsServer`).
+Every stage may name its own device as `host:port`: `asrOther`, `translateOther`, `coachOther`, the voice's `speak.other`, each beside its `...Model`. Blank is the shared device. Only phones can be one. Picking a phone in the top search (`useServer`) gives it recognition from wherever that was, and translation and feedback only where they are on "another device". If that changes nothing, a text-only phone takes translation, else feedback. With no stage on the shared device its address is not asked for (`needsServer`).
 
-`settled` reads a recognition phone as `asrVia: 'api'` at its address. At session start `engineNode` asks its model list. With the header, the voice is read live as on the local engine (`openWindow`, through `electron/remote-engine.js`), re-read as often as the last reading allows. Without it: an ordinary API, one upload per sentence. The model is what the phone lends then, whatever was saved. A stretch's last reading gets 60 s (`REMOTE_LAST_WORDS_MS`), not this computer's 15 s.
+`settled` reads a recognition phone as `asrVia: 'api'` at its address; `engineNode` asks its model list at start. With the header, speech is read live as on the local engine (`openWindow`, `electron/remote-engine.js`); without it, one upload per sentence. The model is what the phone lends then, whatever was saved. A stretch's last reading gets 60 s (`REMOTE_LAST_WORDS_MS`), not this computer's 15 s.
 
 A text stage is asked as the local engine is, at the phone's address: `translatorRequest`, or `coachPrompt` with `NATIVE_COACH_EXTRA`. A model this computer does not know gets an API's generic form. The readiness check reads `text`, never `data`: `phone_unreachable`, `phone_model_gone`, `phone_model_too_big`, `phone_translator_unfit`.
 
@@ -85,7 +86,7 @@ A phone loads a model on first request and does one thing at a time, recognition
 
 Room for a model is `memory_mb.available` plus the `holds_mb` of the engines the phone would end for it (`phoneRoom`, matching its `Share.ensure`). A model without room gets `fits: false`: `lentChoice` passes over it, the card marks it, the check refuses it, and a 503 mid-session gives `phone_no_memory`.
 
-Some systems freeze the app on a locked phone. While a session runs, `src/providers/openai/phoneWatch.ts` asks each phone in use for `/models` every 5 s, allowing 3 s. Two misses give one `phone_quiet` until it answers again. The session is left alone.
+Some systems freeze the app on a locked phone. During a session `phoneWatch.ts` asks each phone in use for `/models` every 5 s, allowing 3 s. Two misses give one `phone_quiet` until it answers again. The session is left alone.
 
 ## What an external Realtime server must provide
 

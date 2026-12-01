@@ -780,7 +780,8 @@
       "noteIrodori": "Solo giapponese. Nei test, nessun errore di lettura e circa mezzo secondo per frase. Usa circa 1.7 GB di memoria video.",
       "noteQwen3TtsBase": "Legge con la tua voce. Per clonarla basta registrare circa dieci secondi di parlato. Al primo utilizzo di una voce l’attesa va da pochi secondi a quasi mezzo minuto. Dopo, la lettura parte subito. Usa circa 3 GB di memoria video e supporta 10 lingue.",
       "noteQwen3TtsBaseSmall": "Legge ad alta voce con la tua voce, come il modello 1.7B. È più leggero e veloce e nei test ha riprodotto la tua voce altrettanto fedelmente. Usa circa 2 GB di memoria video e supporta 10 lingue.",
-      "apiKeyOptional": "Lascia vuoto se non serve"
+      "apiKeyOptional": "Lascia vuoto se non serve",
+      "noteQwen3TtsSmall": "Le stesse voci dell'1.7B, più leggero. Nei test, cinese e inglese quasi sempre corretti; in giapponese ogni tanto legge male una parola. Usa circa 1.7 GB di memoria video e supporta 10 lingue."
     }
   },
   "logsPanel": {

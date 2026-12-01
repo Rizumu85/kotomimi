@@ -115,6 +115,10 @@ struct ModelsBox: View {
                 Rows(count: shown.count) { at in model(shown[at]) }
             }
             .id(Part.coach.rawValue)
+            BoxCard(title: "朗读") {
+                let shown = TextModel.all.filter { $0.kind == .voice }
+                Rows(count: shown.count) { at in model(shown[at]) }
+            }
             Note(text: "按住已下载的一行可以删除。")
         }
         .task { await hearing.refresh() }
@@ -209,6 +213,7 @@ struct ModelsBox: View {
                 Button("删除 \(model.name)", systemImage: "trash", role: .destructive) {
                     // The engine holds the file it reads from: it lets it go first.
                     if model.kind == .hear { lending.hearEngine.release() }
+                    if model.kind == .voice { lending.voiceEngine.release() }
                     text.delete(model)
                 }
             }

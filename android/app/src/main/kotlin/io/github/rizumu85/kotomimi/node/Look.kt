@@ -210,6 +210,7 @@ class Wall(context: Context) : View(context), SensorEventListener {
             Task.HEAR -> tremble = 1f
             Task.TRANSLATE -> Unit
             Task.COACH -> drops += Drop(x, y, context.getColor(R.color.ink_red))
+            Task.SPEAK -> Unit
         }
         waves += Wave(x, y, 0.8f)
         flash = 1f
@@ -965,7 +966,7 @@ fun Context.lined(): Drawable = object : Drawable() {
 
 /** The small objects of the small tiles, one for each kind of work and for the computer's side and the check. */
 class Thing(context: Context, private val kind: Kind) : View(context) {
-    enum class Kind { WATER, PANES, NOTE, LENS, DIAL, FADERS, DOTS }
+    enum class Kind { WATER, PANES, NOTE, VOICE, LENS, DIAL, FADERS, DOTS }
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -1013,6 +1014,14 @@ class Thing(context: Context, private val kind: Kind) : View(context) {
                 while (y < r.bottom - s * 0.1f) { canvas.drawRect(r.left + s * 0.1f, y, r.right - s * 0.1f, y + d, paint); y += s * 0.18f }
                 paint.color = context.getColor(R.color.ink_red)
                 canvas.drawCircle(r.right - s * 0.02f, r.top + s * 0.02f, s * 0.11f, paint)
+            }
+            Kind.VOICE -> {
+                // A voice as a level meter draws it: five bars, the middle one the tallest.
+                paint.color = context.getColor(R.color.field_apricot_deep)
+                for ((k, h) in VOICE_BARS.withIndex()) {
+                    val x = s * (0.11f + 0.18f * k)
+                    canvas.drawRoundRect(RectF(x, s * (0.5f - h / 2), x + s * 0.12f, s * (0.5f + h / 2)), s * 0.06f, s * 0.06f, paint)
+                }
             }
             Kind.LENS -> {
                 paint.setShadowLayer(d * 4, 0f, d * 2, Color.argb(60, 0, 0, 0))
@@ -1086,6 +1095,16 @@ class Thing(context: Context, private val kind: Kind) : View(context) {
                 while (y < r.bottom - s * 0.1f) { canvas.drawLine(r.left + s * 0.12f, y, r.right - s * 0.12f, y, stroke); y += s * 0.18f }
                 paint.color = glow; lit(glow, s * 0.1f); canvas.drawCircle(r.right - s * 0.02f, r.top + s * 0.02f, s * 0.09f, paint); paint.clearShadowLayer()
             }
+            Kind.VOICE -> {
+                // The bars in the night's faces, the middle one giving light.
+                for ((k, h) in VOICE_BARS.withIndex()) {
+                    val x = s * (0.11f + 0.18f * k)
+                    val bar = RectF(x, s * (0.5f - h / 2), x + s * 0.12f, s * (0.5f + h / 2))
+                    if (k == 2) { paint.color = glow; lit(glow, s * 0.1f) } else paint.color = face
+                    canvas.drawRoundRect(bar, s * 0.06f, s * 0.06f, paint); paint.clearShadowLayer()
+                    if (k != 2) { stroke.color = rim; canvas.drawRoundRect(bar, s * 0.06f, s * 0.06f, stroke) }
+                }
+            }
             Kind.LENS -> {
                 paint.color = face; canvas.drawCircle(c, c, s * 0.44f, paint)
                 stroke.color = rim; canvas.drawCircle(c, c, s * 0.44f, stroke); canvas.drawCircle(c, c, s * 0.27f, stroke)
@@ -1109,6 +1128,11 @@ class Thing(context: Context, private val kind: Kind) : View(context) {
                 for (k in 0..2) canvas.drawCircle(s * (0.24f + 0.26f * k), c, s * 0.075f, paint)
             }
         }
+    }
+
+    private companion object {
+        /** The voice's bars, each as a share of the object's height. */
+        val VOICE_BARS = floatArrayOf(0.36f, 0.64f, 0.88f, 0.56f, 0.3f)
     }
 
     /**

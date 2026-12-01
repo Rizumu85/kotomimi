@@ -780,7 +780,8 @@
       "noteIrodori": "Yalnızca Japonca konuşur. Testlerde hiç okuma hatası yapmadı, cümle başına yaklaşık yarım saniye sürdü. Yaklaşık 1.7 GB ekran kartı belleği kullanır.",
       "noteQwen3TtsBase": "Yaklaşık on saniyelik bir kayıtla sesini klonlar ve metni senin sesinle okur. Her ses ilk kullanımda birkaç saniye ile otuz saniyeye yakın bir süre arasında bekletebilir. Sonraki kullanımlarda hemen okumaya başlar. Yaklaşık 3 GB ekran kartı belleği kullanır ve 10 dili destekler.",
       "noteQwen3TtsBaseSmall": "1.7B gibi kendi sesinizle okur. Daha hafif ve daha hızlı, testlerde de sesinize 1.7B kadar yakın. Yaklaşık 2 GB ekran kartı belleği kullanır ve 10 dili destekler.",
-      "apiKeyOptional": "Gerekmiyorsa boş bırakın"
+      "apiKeyOptional": "Gerekmiyorsa boş bırakın",
+      "noteQwen3TtsSmall": "1.7B ile aynı sesler, daha hafif. Testlerde Çince ve İngilizce neredeyse her zaman doğru, Japoncada ara sıra bir kelimeyi yanlış okuyor. Yaklaşık 1.7 GB ekran kartı belleği kullanır, 10 dili destekler."
     }
   },
   "logsPanel": {

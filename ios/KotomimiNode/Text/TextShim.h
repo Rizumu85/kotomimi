@@ -31,10 +31,13 @@ typedef struct {
     /// PLaMo 3 Translate's languages, told to its template (`source_lang`, `target_lang`); NULL where not told.
     const char *source_lang;
     const char *target_lang;
+    /// The sentence the answer is to: an answer that loses its way, its end one short thing again and again far past
+    /// what the sentence could need, is cut there (the desktop app's `runawayAt`); NULL: never cut so.
+    const char *sentence;
 } kt_settings;
 
 typedef struct {
-    /// 0: the model ended it; 1: cut at `max_tokens`; 2: stopped by `cancel`.
+    /// 0: the model ended it, or it was cut where it lost its way; 1: cut at `max_tokens`; 2: stopped by `cancel`.
     int finish;
     int read_tokens;
     int written_tokens;

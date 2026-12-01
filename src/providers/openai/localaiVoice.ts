@@ -6,6 +6,7 @@
  */
 import { EDGE_BASE, EDGE_LANGUAGES, edgeVoiceFor } from '../../lib/voice/edgeVoices';
 import type { Place } from './localaiDevice';
+import { phoneTextBase } from './phoneText';
 import { KOTOMIMI_HOST, modelsFor, type LocalAIModel } from './localaiModels';
 import { NATIVE_DEFAULT_VOICE, NATIVE_VOICES, nativeVoice, nativeVoicesFor, type NativeVoiceModel } from './nativeVoices';
 import { serviceOf } from './apiServices';
@@ -24,6 +25,10 @@ export interface VoiceChoice {
   nativeModel: string;
   /** The other device's voice model, of those it lends. Blank: the first it lends (`serverVoiceModel`). */
   serverModel: string;
+  /** A phone or tablet the voice is asked of, by its address, in place of the shared device; blank: the shared device. */
+  other: string;
+  /** That phone's voice model, of those it lends (`lentChoice`). */
+  otherModel: string;
   /** The API: `EDGE_BASE` for Microsoft Edge's online voices, else an OpenAI-style base URL; its model, and whether it wants a key. */
   apiBaseUrl: string;
   apiModel: string;
@@ -41,6 +46,8 @@ export const VOICE_DEFAULTS: VoiceChoice = {
   at: 'device',
   nativeModel: NATIVE_DEFAULT_VOICE,
   serverModel: '',
+  other: '',
+  otherModel: '',
   // The API column starts on the service that needs nothing typed.
   apiBaseUrl: EDGE_BASE,
   apiModel: '',
@@ -68,6 +75,8 @@ export function voiceChoice(stored: unknown): VoiceChoice {
     at: s.at === 'server' || s.at === 'api' || s.at === 'device' ? s.at : VOICE_DEFAULTS.at,
     nativeModel: text(s.nativeModel, VOICE_DEFAULTS.nativeModel),
     serverModel: text(s.serverModel, ''),
+    other: text(s.other, ''),
+    otherModel: text(s.otherModel, ''),
     apiBaseUrl: text(s.apiBaseUrl, VOICE_DEFAULTS.apiBaseUrl),
     apiModel: text(s.apiModel, ''),
     apiNeedsKey: typeof s.apiNeedsKey === 'boolean' ? s.apiNeedsKey : VOICE_DEFAULTS.apiNeedsKey,
@@ -93,23 +102,33 @@ export const speaksAtServer = (choice: Pick<VoiceChoice, 'on' | 'at'>): boolean 
 /** What the other device lists, as far as the voice asks: the models it lends. */
 type Lent = readonly LocalAIModel[];
 
-/** The voice models the other device lends, of what its check listed. */
-export const lentVoices = (lent: Lent): LocalAIModel[] => modelsFor(lent, 'voice');
+/** Of a choice on "another device", the parts that say which device and model. */
+type Where = Pick<VoiceChoice, 'serverModel' | 'other' | 'otherModel'>;
+
+/** A phone the voice is asked of, in place of the shared device. */
+export const voiceOnPhone = (choice: Pick<VoiceChoice, 'at' | 'other'>): boolean => choice.at === 'server' && choice.other.trim() !== '';
+
+/** What the voice's device lists: the phone's voice models where it is on one (`from: 'voice'`), else the shared device's. */
+const deviceLent = (choice: Pick<VoiceChoice, 'other'>, lent: Lent): Lent => (choice.other.trim() ? lent.filter((one) => one.from === 'voice') : lent.filter((one) => one.from === undefined));
+
+/** The voice models the voice's device lends, of what its check listed. */
+export const lentVoices = (lent: Lent, choice: Pick<VoiceChoice, 'other'> = { other: '' }): LocalAIModel[] => (choice.other.trim() ? [...deviceLent(choice, lent)] : modelsFor(lent, 'voice'));
 
 /**
- * The model the other device is asked for: the one chosen, else the first it says is a voice. Blank: none is known —
+ * The model the voice's device is asked for: the one chosen, else the first it says is a voice. Blank: none is known —
  * a device that says nothing of what its models are for has every model in the menu, and none is picked for it.
  */
-export const serverVoiceModel = (choice: Pick<VoiceChoice, 'serverModel'>, lent: Lent = []): string => choice.serverModel.trim() || lent.find((one) => one.from === undefined && one.kind === 'voice')?.id || '';
+export const serverVoiceModel = (choice: Where, lent: Lent = []): string =>
+  (choice.other.trim() ? choice.otherModel : choice.serverModel).trim() || deviceLent(choice, lent).find((one) => one.kind === 'voice')?.id || '';
 
 /**
- * Whether the other device lends the model it would be asked for. A device that says nothing of what its models are
- * for, or has listed nothing yet, is not refused on a guess: a model named is taken to be there.
+ * Whether the voice's device lends the model it would be asked for. A device that says nothing of what its models
+ * are for, or has listed nothing yet, is not refused on a guess: a model named is taken to be there.
  */
-export function serverLendsVoice(choice: Pick<VoiceChoice, 'serverModel'>, lent: Lent = []): boolean {
+export function serverLendsVoice(choice: Where, lent: Lent = []): boolean {
   const model = serverVoiceModel(choice, lent);
   if (!model) return false;
-  return !lent.some((one) => one.from === undefined && one.kind !== undefined) || lentVoices(lent).some((one) => one.id === model);
+  return !deviceLent(choice, lent).some((one) => one.kind !== undefined) || lentVoices(lent, choice).some((one) => one.id === model);
 }
 
 /**
@@ -185,7 +204,7 @@ export function voiceLanguages(choice: VoiceChoice, lent: Lent = []): readonly s
   if (source.by === 'catalog') return source.model.languages;
   if (source.by === 'edge') return EDGE_LANGUAGES;
   // A model the other device lends that this build does not know: the languages it lists for it, where it lists any.
-  const listed = choice.at === 'server' ? lentVoices(lent).find((one) => one.id === serverVoiceModel(choice, lent))?.languages : undefined;
+  const listed = choice.at === 'server' ? lentVoices(lent, choice).find((one) => one.id === serverVoiceModel(choice, lent))?.languages : undefined;
   return listed?.length ? listed.map(baseOf) : null;
 }
 
@@ -215,6 +234,15 @@ export function voiceStageOf(choice: VoiceChoice, languages: readonly string[], 
   const spoken = voiceLanguages(choice, lent);
   const limits = spoken ? { languages: spoken } : {};
   if (choice.at === 'device') return { via: 'speech', baseUrl: '', engine: true, model: nativeVoice(choice.nativeModel).id, voices, ...limits, tellsLanguage: true, ...(nativeVoice(choice.nativeModel).clones ? { patient: true as const } : {}) };
+  if (voiceOnPhone(choice)) {
+    const model = serverVoiceModel(choice, lent);
+    if (!model) return null;
+    // A phone's door is a Kotomimi's: it answers raw sound, is told the language, and its cloning models are handed the
+    // user's recordings as another Kotomimi's are (`ownVoices`). It makes a sentence whole, on its own processor: it is
+    // given as long as a recording's first reading here (`patient`).
+    const clones = source.by === 'catalog' && source.model.clones === true;
+    return { via: 'speech', baseUrl: phoneTextBase(choice.other), phone: true, model, voices, ...limits, streams: true, tellsLanguage: true, patient: true, ...(clones ? { ownVoices: true as const } : {}) };
+  }
   if (choice.at === 'server') {
     const model = serverVoiceModel(choice, lent);
     if (!model) return null;

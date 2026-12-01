@@ -133,9 +133,10 @@ object Chat {
     /**
      * Asks the engine at `port` and reads its answer as it is written, each piece of text handed to `onPiece` as it
      * comes. Null where the engine does not answer, or not within `limitMs`, or where `gone` says nobody waits any
-     * more: the line is then closed, which is how llama.cpp's server is told to stop writing.
+     * more: the line is then closed, which is how llama.cpp's server is told to stop writing. `cutAt` says where an
+     * answer so far has lost its way (`Runaway`), or -1: it is cut there, and the engine stopped the same way.
      */
-    fun ask(port: Int, key: String, body: String, limitMs: Long, gone: () -> Boolean, onPiece: (String) -> Unit = {}): Reply? = runCatching {
+    fun ask(port: Int, key: String, body: String, limitMs: Long, gone: () -> Boolean, cutAt: ((String) -> Int)? = null, onPiece: (String) -> Unit = {}): Reply? = runCatching {
         Socket().use { socket ->
             socket.connect(InetSocketAddress(LOOPBACK, port), 2000)
             socket.soTimeout = LOOK_EVERY_MS
@@ -153,9 +154,11 @@ object Chat {
             var finish: String? = null
             var timings: Timings? = null
             var done = false
+            var cut = false
 
             /** One line of the stream: `data: {…}`, with a piece of the text in it, or the end of it. */
             fun line(line: String) {
+                if (cut) return
                 val data = line.trim().takeIf { it.startsWith("data:") }?.substring(5)?.trim() ?: return
                 if (data == "[DONE]") { done = true; return }
                 val event = runCatching { JSONObject(data) }.getOrNull() ?: return
@@ -163,8 +166,16 @@ object Chat {
                 val choice = event.optJSONArray("choices")?.optJSONObject(0)
                 (choice?.optJSONObject("delta")?.opt("content") as? String)?.takeIf { it.isNotEmpty() }?.let { piece ->
                     if (first == null) first = since()
+                    val had = text.length
                     text.append(piece)
-                    onPiece(piece)
+                    val at = cutAt?.invoke(text.toString()) ?: -1
+                    if (at < 0) { onPiece(piece); return@let }
+                    // What came before the cut goes on; the rest, and all the engine would write after it, does not.
+                    if (at > had) onPiece(text.substring(had, at))
+                    text.setLength(minOf(at, text.length))
+                    finish = "stop"
+                    cut = true
+                    done = true
                 }
                 (choice?.opt("finish_reason") as? String)?.let { finish = it }
                 event.optJSONObject("timings")?.let {

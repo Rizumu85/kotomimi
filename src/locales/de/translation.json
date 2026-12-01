@@ -780,7 +780,8 @@
       "noteIrodori": "Nur Japanisch. In Tests keine Aussprachefehler, etwa eine halbe Sekunde pro Satz. Benötigt etwa 1.7 GB Grafikspeicher.",
       "noteQwen3TtsBase": "Liest mit deiner eigenen Stimme vor. Zum Klonen reicht eine Aufnahme von etwa zehn Sekunden. Beim ersten Einsatz jeder Stimme dauert es ein paar Sekunden bis knapp eine halbe Minute, bis sie zu sprechen beginnt. Danach spricht sie sofort. Benötigt etwa 3 GB Grafikspeicher und unterstützt 10 Sprachen.",
       "noteQwen3TtsBaseSmall": "Liest wie das 1.7B-Modell mit deiner eigenen Stimme vor, braucht aber weniger Ressourcen und ist schneller. Im Test klang die Stimme genauso ähnlich wie beim 1.7B-Modell. Benötigt etwa 2 GB Grafikspeicher und unterstützt 10 Sprachen.",
-      "apiKeyOptional": "Bei Bedarf ausfüllen"
+      "apiKeyOptional": "Bei Bedarf ausfüllen",
+      "noteQwen3TtsSmall": "Dieselben Stimmen wie das 1.7B, nur leichter. In Tests: Chinesisch und Englisch fast immer richtig, im Japanischen gelegentlich ein falsch gelesenes Wort. Benötigt etwa 1.7 GB Grafikspeicher, unterstützt 10 Sprachen."
     }
   },
   "logsPanel": {

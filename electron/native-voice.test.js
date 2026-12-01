@@ -87,7 +87,7 @@ describe('the voice runtime', () => {
       host: '127.0.0.1', port: 45123, backend: 'vulkan', device: 0, lazy_load: false,
       models: [{ id: 'v1', family: 'qwen3_tts', path: 'v1.gguf', task: 'tts', mode: 'streaming', session_options: {} }],
     });
-    expect(world.said.map((one) => one.request)).toEqual([expect.objectContaining({ port: 45123, model: 'v1', input: 'Hello.', voice: 'vivian', options: { voice_id: 'vivian', language: 'en' }, sampleRate: 24000, whole: false })]);
+    expect(world.said.map((one) => one.request)).toEqual([expect.objectContaining({ port: 45123, model: 'v1', input: 'Hello.', voice: 'vivian', options: { voice_id: 'vivian', language: 'en', max_tokens: 61 }, sampleRate: 24000, whole: false })]);
   });
 
   it('is warmed in a language its model speaks: a Japanese one with a Japanese word, asked whole', async () => {
@@ -235,16 +235,18 @@ describe('the request that speaks', () => {
 
 describe('what a voice model is asked with', () => {
   it('names a packaged voice by its name, in the request and under the option its family reads, with the language\'s code', () => {
-    expect(speechRequest(VOICES['qwen3-tts-1.7b-customvoice-q8'], 'ono_anna', 'ja-JP')).toEqual({ voice: 'ono_anna', options: { voice_id: 'ono_anna', language: 'ja' }, whole: false });
-    expect(speechRequest({ speech: { voiceAs: 'voice_id' }, voice: 'vivian' }, undefined, 'en')).toEqual({ voice: 'vivian', options: { voice_id: 'vivian' }, whole: false });
-    expect(speechRequest({}, 'x', 'en')).toEqual({ options: {}, whole: false });
+    // Held to a length the sentence can be: four seconds and half a second a character, at 12.5 codes a second.
+    expect(speechRequest(VOICES['qwen3-tts-1.7b-customvoice-q8'], 'ono_anna', 'ja-JP', 'こんにちは。')).toEqual({ voice: 'ono_anna', options: { voice_id: 'ono_anna', language: 'ja', max_tokens: 82 }, whole: false });
+    expect(speechRequest(VOICES['qwen3-tts-0.6b-customvoice-q8'], 'ryan', 'en', 'See you.').options).toEqual({ voice_id: 'ryan', language: 'en', max_tokens: 63 });
+    expect(speechRequest({ speech: { voiceAs: 'voice_id' }, voice: 'vivian' }, undefined, 'en', 'Hi.')).toEqual({ voice: 'vivian', options: { voice_id: 'vivian' }, whole: false });
+    expect(speechRequest({}, 'x', 'en', 'Hi.')).toEqual({ options: {}, whole: false });
   });
 
   it('tells a model with described voices the words of the one named, and of its first for any other name', () => {
     const irodori = VOICES['irodori-tts-v4.1-small-mf-q8'];
-    expect(speechRequest(irodori, 'man', 'ja')).toEqual({ options: { no_ref: true, instruct: irodori.speech.voices.man, language: 'ja' }, whole: true });
-    expect(speechRequest(irodori, 'vivian', 'ja').options.instruct).toBe(irodori.speech.voices.woman);
-    expect(speechRequest(irodori, 'constructor', 'ja').options.instruct).toBe(irodori.speech.voices.woman);
+    expect(speechRequest(irodori, 'man', 'ja', 'はい。')).toEqual({ options: { no_ref: true, instruct: irodori.speech.voices.man, language: 'ja' }, whole: true });
+    expect(speechRequest(irodori, 'vivian', 'ja', 'はい。').options.instruct).toBe(irodori.speech.voices.woman);
+    expect(speechRequest(irodori, 'constructor', 'ja', 'はい。').options.instruct).toBe(irodori.speech.voices.woman);
   });
 });
 
@@ -300,7 +302,8 @@ describe('what is fetched for the voice engine', () => {
     for (const [id, model] of Object.entries(VOICES)) {
       expect(model.url, id).toMatch(/^https:\/\/huggingface\.co\/[^/]+\/[^/]+\/resolve\/[0-9a-f]{40}\/[\w./-]+\.gguf$/);
       expect(model.url.endsWith(`/${model.file}`)).toBe(true);
-      expect(model.mirror, id).toMatch(/^https:\/\/modelscope\.cn\/models\//);
+      // ModelScope where the file is there; hf-mirror.com is asked for every Hugging Face file in any case.
+      if (id !== 'qwen3-tts-0.6b-customvoice-q8') expect(model.mirror, id).toMatch(/^https:\/\/modelscope\.cn\/models\//);
       expect(model.sha256).toMatch(/^[0-9a-f]{64}$/);
       expect(model.bytes).toBeGreaterThan(1e8);
       expect(model.sampleRate).toBeGreaterThanOrEqual(16000);

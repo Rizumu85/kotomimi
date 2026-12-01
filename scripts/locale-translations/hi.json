@@ -2383,6 +2383,10 @@
     "en": "Reads in your own voice like the 1.7B, lighter and faster, and measured just as like you. About 2 GB of video memory, ten languages.",
     "text": "1.7B की तरह यह भी आपकी ही आवाज़ में पढ़कर सुनाता है। यह हल्का और तेज़ है, और परीक्षण में इसकी आवाज़ आपकी आवाज़ से उतनी ही मिलती-जुलती पाई गई। लगभग 2 GB ग्राफ़िक्स मेमोरी लेता है और 10 भाषाओं में काम करता है।"
   },
+  "providers.localai.noteQwen3TtsSmall": {
+    "en": "The same voices as the 1.7B, lighter. Measured: Chinese and English nearly always right, Japanese now and then misreads a word. About 1.7 GB of video memory, ten languages.",
+    "text": "1.7B जैसी ही आवाज़ें, पर हल्का। जाँच में चीनी और अंग्रेज़ी लगभग हमेशा सही, जापानी में कभी-कभी कोई शब्द गलत पढ़ता है। लगभग 1.7 GB वीडियो मेमोरी लेता है, 10 भाषाओं में बोल सकता है।"
+  },
   "providers.localai.noteSenseVoice": {
     "en": "Measured on Japanese VRChat talk: it writes no kana, so Japanese comes out unreadable.",
     "text": "जापानी VRChat बातचीत के परीक्षण में काना अक्षर नहीं लिखता, इसलिए जापानी टेक्स्ट पढ़कर समझना मुश्किल है।"

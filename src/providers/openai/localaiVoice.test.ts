@@ -19,7 +19,7 @@ describe('the voice stage as it was stored', () => {
   });
 
   it('keeps what was chosen', () => {
-    const stored = { on: true, auto: false, at: 'api', nativeModel: 'irodori-tts-v4.1-small-mf-q8', serverModel: 'qwen3-tts-1.7b-customvoice-q8', apiBaseUrl: 'https://x/v1', apiModel: 'm', apiNeedsKey: true, voices: { edge: { ja: 'ja-JP-KeitaNeural' } } };
+    const stored = { on: true, auto: false, at: 'api', nativeModel: 'irodori-tts-v4.1-small-mf-q8', serverModel: 'qwen3-tts-1.7b-customvoice-q8', other: '192.168.1.30:8792', otherModel: 'qwen3-tts-0.6b-base-q8', apiBaseUrl: 'https://x/v1', apiModel: 'm', apiNeedsKey: true, voices: { edge: { ja: 'ja-JP-KeitaNeural' } } };
     expect(voiceChoice(stored)).toEqual(stored);
     // An older build's choice has no model of the other device's: none is chosen.
     expect(voiceChoice({ ...stored, serverModel: undefined, at: 'server' })).toMatchObject({ at: 'server', serverModel: '' });
@@ -161,6 +161,36 @@ describe('the voice on the other device', () => {
     // A server that is no Kotomimi is asked as an API is: a file, and no language field.
     const other = voiceStageOf({ ...THERE, serverModel: 'tts-1' }, ['ja'], [{ id: 'tts-1', kind: 'voice' }]);
     expect(other).toEqual({ via: 'speech', baseUrl: '', server: true, model: 'tts-1', key: 'serverKey', voices: {} });
+  });
+});
+
+describe('the voice on a phone or tablet', () => {
+  const PHONE: VoiceChoice = { ...VOICE_DEFAULTS, on: true, at: 'server', other: '192.168.1.30:8792', otherModel: '' };
+  // What the check read of the shared device and of the phone: the phone's under `from: 'voice'`.
+  const lent: LocalAIModel[] = [
+    { id: 'qwen3-tts-1.7b-customvoice-q8', kind: 'voice', host: 'kotomimi' },
+    { id: 'irodori-tts-v4.1-small-mf-q8', kind: 'voice', from: 'voice', host: 'kotomimi', languages: ['ja'] },
+    { id: 'qwen3-tts-0.6b-base-q8', kind: 'voice', from: 'voice', host: 'kotomimi' },
+  ];
+
+  it('is asked at the phone, for one of the phone’s models, as a Kotomimi that streams', () => {
+    expect(lentVoices(lent, PHONE).map((m) => m.id)).toEqual(['irodori-tts-v4.1-small-mf-q8', 'qwen3-tts-0.6b-base-q8']);
+    expect(serverVoiceModel(PHONE, lent)).toBe('irodori-tts-v4.1-small-mf-q8');
+    expect(voiceStageOf(PHONE, ['ja'], lent)).toEqual({
+      via: 'speech', baseUrl: 'http://192.168.1.30:8792/v1', phone: true, model: 'irodori-tts-v4.1-small-mf-q8', voices: { ja: 'woman' },
+      languages: ['ja'], streams: true, tellsLanguage: true, patient: true,
+    });
+    // The shared device's model is not the phone's.
+    expect(serverLendsVoice({ ...PHONE, otherModel: 'qwen3-tts-1.7b-customvoice-q8' }, lent)).toBe(false);
+  });
+
+  it('hands a cloning model on the phone the user’s own recordings', () => {
+    const cloning = withVoice({ ...PHONE, otherModel: 'qwen3-tts-0.6b-base-q8' }, '*', 'aaa111', lent);
+    expect(voiceStageOf(cloning, ['ja'], lent)).toMatchObject({ phone: true, model: 'qwen3-tts-0.6b-base-q8', voices: { ja: 'aaa111' }, ownVoices: true, patient: true });
+  });
+
+  it('is asked nothing where the phone lends no voice', () => {
+    expect(voiceStageOf(PHONE, ['ja'], lent.filter((m) => m.from !== 'voice'))).toBeNull();
   });
 });
 

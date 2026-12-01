@@ -43,14 +43,15 @@ final class Lending {
     private(set) var lastLanguage: String?
     private(set) var heardCount = 0
 
-    enum Work: Equatable { case hear, translate, coach }
+    enum Work: Equatable { case hear, translate, coach, voice }
     /// What the device did last, which the big widget shows: a stretch heard, a sentence translated, a line of
-    /// feedback written.
+    /// feedback written, a sentence said.
     private(set) var focus: Work = .hear
     /// What the wallpaper is coloured by: the work done last, while lent.
     var mood: Mood {
         guard phase == .waiting || phase == .working else { return .idle }
-        return switch focus { case .hear: .hear; case .translate: .translate; case .coach: .coach }
+        // A sentence said is a translation spoken: its colours.
+        return switch focus { case .hear: .hear; case .translate, .voice: .translate; case .coach: .coach }
     }
     /// When a stretch was last asked to be heard.
     private(set) var heardAt = Date.distantPast
@@ -70,7 +71,10 @@ final class Lending {
     }
     private(set) var translated = TextWork()
     private(set) var coached = TextWork()
-    func work(_ kind: TextModel.Kind) -> TextWork { kind == .translate ? translated : coached }
+    private(set) var voiced = TextWork()
+    func work(_ kind: TextModel.Kind) -> TextWork {
+        switch kind { case .translate: translated; case .coach: coached; default: voiced }
+    }
 
     /// When sharing began: a tablet shows a big widget for each kind of work a computer asked for since, so a widget
     /// does not come and go with the pauses of a talk.
@@ -80,8 +84,8 @@ final class Lending {
     /// sharing began.
     func going() -> [Work] {
         guard phase == .waiting || phase == .working else { return [focus] }
-        return [Work.hear, .translate, .coach].filter { work in
-            work == focus || (work == .hear ? heardAt : work == .translate ? translated.at : coached.at) >= sharedSince
+        return [Work.hear, .translate, .coach, .voice].filter { work in
+            work == focus || (work == .hear ? heardAt : work == .translate ? translated.at : work == .coach ? coached.at : voiced.at) >= sharedSince
         }
     }
 
@@ -96,6 +100,12 @@ final class Lending {
     let engine = TextEngine()
     /// The desktop's recognition models, where one is downloaded and lent (`lentModel`).
     let hearEngine = HearingEngine()
+    /// The voice models (`POST /v1/audio/speech`), and the recordings handed over to speak in.
+    let voiceEngine = VoiceEngine()
+    private let lentVoices = LentVoices()
+    /// Lets the voice model go once no computer has asked for a sentence for a while.
+    private var voiceIdle: Task<Void, Never>?
+    private static let voiceIdleFor: Duration = .seconds(600)
     private var door: Door?
     private var lastUse = Date.distantPast
     private var watch: Task<Void, Never>?
@@ -185,6 +195,10 @@ final class Lending {
         watch?.cancel()
         watch = nil
         phase = .off
+        // Nothing of a computer's is left: its recordings go, and the voice model with them.
+        lentVoices.clear()
+        voiceIdle?.cancel()
+        voiceEngine.release()
     }
 
     #if DEBUG
@@ -271,6 +285,10 @@ final class Lending {
             return await transcribe(request, allow)
         case ("POST", "/v1/chat/completions"), ("POST", "/chat/completions"):
             return await chat(request, allow)
+        case ("POST", "/v1/audio/speech"), ("POST", "/audio/speech"):
+            return await speech(request, allow)
+        case ("POST", "/v1/audio/voices"), ("POST", "/audio/voices"):
+            return handOver(request, allow)
         default:
             return .error(404, "Not here.", allow)
         }
@@ -384,10 +402,14 @@ final class Lending {
         let total = Int(ProcessInfo.processInfo.physicalMemory / 1_048_576)
         let free = Int(os_proc_available_memory() / 1_048_576)
         // The text models stand beside the recognizer in a list of their own, as the Android app's do: a computer
-        // takes every id in `data` for a recognizer.
+        // takes every id in `data` for a recognizer. The voice models are among them, by their kind, with the
+        // languages they speak.
         let up = engine.up
+        let voiceUp = voiceEngine.loadedId
         let textModels = text.ready.filter { $0.kind != .hear }.map {
-            #"{"id":"\#($0.id)","object":"model","owned_by":"kotomimi-phone","holds_mb":\#($0.holdsMb),"kind":"\#($0.kind.rawValue)","name":\#(jsonQuoted($0.name)),"loaded":\#(up.contains($0.id))}"#
+            let loaded = $0.kind == .voice ? $0.id == voiceUp : up.contains($0.id)
+            let languages = $0.kind == .voice ? #","languages":[\#($0.languages.map { #""\#($0)""# }.joined(separator: ","))]"# : ""
+            return #"{"id":"\#($0.id)","object":"model","owned_by":"kotomimi-phone","holds_mb":\#($0.holdsMb),"kind":"\#($0.kind.rawValue)","name":\#(jsonQuoted($0.name)),"loaded":\#(loaded)\#(languages)}"#
         }.joined(separator: ",")
         // Every recognizer here, which a computer may ask for by name (`model` in a stretch's form): `data` keeps the
         // one lent unasked, for a computer that reads only that.
@@ -414,8 +436,8 @@ final class Lending {
             return .error(400, "The request is not JSON, or is too long.", allow)
         }
         guard let named = json["model"] as? String else { return .error(400, "The request names no model.", allow) }
-        guard let model = text.ready.first(where: { $0.id == named && $0.kind != .hear }) else {
-            let known = TextModel.all.contains { $0.id == named && $0.kind != .hear }
+        guard let model = text.ready.first(where: { $0.id == named && Lending.writes($0) }) else {
+            let known = TextModel.all.contains { $0.id == named && Lending.writes($0) }
             return .error(404, known ? "This device does not lend \"\(named)\": it is not downloaded there." : "This device lends no text model called \"\(named.prefix(40))\".", allow)
         }
         guard let said = json["messages"] as? [[String: Any]], (1...64).contains(said.count) else {
@@ -432,6 +454,8 @@ final class Lending {
             return .error(413, "The messages are too long: at most 8000 letters in all.", allow)
         }
         var asked = TextEngine.Asked(messages: messages)
+        // An answer that loses its way is cut where it did (`runaway_at`): the next sentence waits for it.
+        asked.sentence = Lending.saidIn(messages)
         let most = (json["max_tokens"] as? Int) ?? (json["max_completion_tokens"] as? Int)
         asked.maxTokens = Int32(min(max(most ?? 1024, 1), 1024))
         if let value = json["temperature"] as? Double, value.isFinite { asked.temperature = Float(min(max(value, 0), 2)) }
@@ -459,6 +483,7 @@ final class Lending {
         lastUse = Date()
         if phase == .waiting { phase = .working }
         await freeIdleRecognizer()
+        if !engine.up.contains(model.id) { await roomFor(model) }
         do {
             let written = try await engine.answer(model, at: text.path(model), asked)
             lastUse = Date()
@@ -599,6 +624,7 @@ final class Lending {
         if phase == .waiting { phase = .working }
         let began = Date()
         let samples = wav.samples.map { Float($0) / 32768 }
+        if hearEngine.loadedId != model.id { await roomFor(model) }
         do {
             let (text, heard) = try await hearEngine.reading(model, at: self.text.path(model), samples: samples, rate: Int(wav.rate), language: language, context: context)
             lastUse = Date()
@@ -617,6 +643,140 @@ final class Lending {
             return .error(short ? 503 : 502, refusal.description, allow + (short ? [("Retry-After", "5")] : []))
         } catch {
             return .error(502, "The recognizer stopped: \(error.localizedDescription)", allow)
+        }
+    }
+
+    // ── Voices ──────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// A text model: one that answers `/v1/chat/completions`.
+    private static func writes(_ model: TextModel) -> Bool { model.kind == .translate || model.kind == .coach }
+
+    /// A model to be loaded is given the voice model's memory where what is free would not hold it and a reserve:
+    /// the voice is the one let go, and loaded again by the next sentence.
+    private func roomFor(_ model: TextModel) async {
+        guard voiceEngine.loadedId != nil, Int(os_proc_available_memory() / 1_048_576) - model.holdsMb < TextEngine.reserveMb else { return }
+        await voiceEngine.releaseNow()
+    }
+
+    /// A language's code as the app writes it (`ja`, `zh-CN`), or nil for anything else.
+    private static func languageOf(_ value: Any?) -> String? {
+        guard let value = value as? String, value.wholeMatch(of: /[a-zA-Z]{2,3}([-_][A-Za-z0-9]{2,8})*/) != nil else { return nil }
+        return value
+    }
+
+    /// A language code's base, `zh` of `zh-CN`.
+    private static func base(_ code: String?) -> String? {
+        code?.lowercased().split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map(String.init)
+    }
+
+    /// One sentence said by a voice model, as a computer's door says it (`LanVoice` in src/lib/lan/voice.ts): OpenAI's
+    /// request (`model`, `input`, `voice`) with the sentence's `language`, and for a cloning model `voice_ref`, a
+    /// recording handed over before (`handOver`). The answer is its sound, raw 16-bit mono at the rate its type
+    /// names, sent on as it is made. Once sound has gone, a failure can only close the line.
+    private func speech(_ request: Request, _ allow: [(String, String)]) async -> Response {
+        guard request.body.count <= 64 * 1024, let json = (try? JSONSerialization.jsonObject(with: request.body)) as? [String: Any] else {
+            return .error(400, "The request is not JSON, or is too long.", allow, code: "bad_request")
+        }
+        let input = String(((json["input"] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(400))
+        guard !input.isEmpty else { return .error(400, "There is nothing to say.", allow, code: "no_text") }
+        let named = json["model"] as? String
+        guard let model = text.ready.first(where: { $0.kind == .voice && $0.id == named }) else {
+            return .error(404, "This device lends no such voice model.", allow, code: "model_not_found")
+        }
+        var asked = VoiceEngine.Asked(text: input, voice: json["voice"] as? String, language: Lending.base(Lending.languageOf(json["language"])))
+        if model.clones {
+            guard let id = json["voice_ref"] as? String, !id.isEmpty else {
+                return .error(400, "This voice model speaks in a recording's voice: the request names none.", allow, code: "no_voice")
+            }
+            guard let kept = lentVoices.get(id) else {
+                return .error(409, "This device does not hold the recording to speak from. Hand it over and ask again.", allow, code: "voice_ref_unknown")
+            }
+            // Spoken on from its words in their own language; from its sound alone in any other.
+            let spokenOn = !kept.words.isEmpty && asked.language != nil && Lending.base(kept.language) == asked.language
+            asked.reference = (kept.file, spokenOn ? kept.words : nil)
+        }
+        seen = request.peer
+        seenAt = Date()
+        lastUse = Date()
+        if phase == .waiting { phase = .working }
+        voiceIdle?.cancel()
+        await freeIdleRecognizer()
+        let began = Date()
+        defer {
+            voiceIdle = Task { [weak self] in
+                try? await Task.sleep(for: Lending.voiceIdleFor)
+                if !Task.isCancelled { await self?.voiceEngine.releaseNow() }
+            }
+        }
+        // The first piece answers the request; the rest follow it as they are made.
+        let (more, follow) = AsyncStream<Data>.makeStream()
+        let first = OSAllocatedUnfairLock<CheckedContinuation<(pcm: Data, rate: Int), Error>?>(initialState: nil)
+        let taken: @Sendable () -> CheckedContinuation<(pcm: Data, rate: Int), Error>? = { first.withLock { held -> CheckedContinuation<(pcm: Data, rate: Int), Error>? in defer { held = nil }; return held } }
+        do {
+            let (pcm, rate) = try await withCheckedThrowingContinuation { (waiting: CheckedContinuation<(pcm: Data, rate: Int), Error>) in
+                first.withLock { $0 = waiting }
+                Task { [weak self, voiceEngine, path = text.path(model), asked] in
+                    do {
+                        let (bytes, rate) = try await voiceEngine.speak(model, at: path, asked) { pcm, rate in
+                            if let waiting = taken() { waiting.resume(returning: (pcm, rate)) } else { follow.yield(pcm) }
+                        }
+                        await self?.voicedOne(input, bytes: bytes, rate: rate, began: began)
+                    } catch {
+                        if let waiting = taken() { waiting.resume(throwing: error) }
+                    }
+                    follow.finish()
+                }
+            }
+            var answer = Response(status: 200, body: pcm, headers: allow)
+            answer.type = "audio/pcm;rate=\(rate)"
+            answer.more = more
+            return answer
+        } catch let refusal as VoiceEngine.Refusal {
+            let short = refusal.description.contains("has not the memory")
+            voiceFailed(input, short ? "这台设备内存不够运行 \(model.name)" : "没能完成，请重试")
+            return short
+                ? .error(503, refusal.description, allow + [("Retry-After", "5")], code: "voice_busy")
+                : .error(500, "The sentence could not be spoken: \(refusal.description)", allow, code: "server_error")
+        } catch {
+            voiceFailed(input, "没能完成，请重试")
+            return .error(500, "The sentence could not be spoken: \(error.localizedDescription)", allow, code: "server_error")
+        }
+    }
+
+    private func voicedOne(_ said: String, bytes: Int, rate: Int, began: Date) {
+        lastUse = Date()
+        focus = .voice
+        voiced.said = said
+        voiced.answer = String(format: "%.1f 秒语音", Double(bytes / 2) / Double(max(rate, 1)))
+        voiced.ms = Date().timeIntervalSince(began) * 1000
+        voiced.count += 1
+        voiced.at = Date()
+        voiced.failed = nil
+    }
+
+    private func voiceFailed(_ said: String, _ why: String) {
+        voiced.said = said
+        voiced.failed = why
+        voiced.at = Date()
+        focus = .voice
+    }
+
+    /// A recording a computer hands over to speak in (`createLentVoices` in electron/lent-voices.js): a 16-bit WAV of
+    /// one to about thirty-four seconds, in base64, with its words and their language where it knows them. Answered
+    /// with its id, the SHA-256 of its bytes.
+    private func handOver(_ request: Request, _ allow: [(String, String)]) -> Response {
+        let unreadable = Response.error(400, "The recording is not a 16-bit WAV of a voice.", allow, code: "voice_ref_unreadable")
+        guard request.body.count <= LentVoices.bodyMost, let json = (try? JSONSerialization.jsonObject(with: request.body)) as? [String: Any],
+              let encoded = json["wav"] as? String, let bytes = Data(base64Encoded: encoded, options: .ignoreUnknownCharacters),
+              bytes.count <= LentVoices.wavMost, let wav = Wav(bytes), (1...34.25).contains(wav.seconds) else { return unreadable }
+        let words = ((json["text"] as? String) ?? "").split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        seen = request.peer
+        seenAt = Date()
+        do {
+            let id = try lentVoices.keep(bytes, words: String(words.prefix(LentVoices.wordsMost)), language: Lending.languageOf(json["language"]) ?? "")
+            return .json(200, #"{"id":"\#(id)"}"#, allow)
+        } catch {
+            return .error(500, "The recording could not be kept: \(error.localizedDescription)", allow, code: "server_error")
         }
     }
 

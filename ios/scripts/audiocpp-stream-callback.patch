@@ -1,0 +1,50 @@
+diff --git a/include/audiocpp.h b/include/audiocpp.h
+index b97a00f..f4ae9e0 100644
+--- a/include/audiocpp.h
++++ b/include/audiocpp.h
+@@ -510,6 +510,14 @@ AUDIOCPP_API audiocpp_status audiocpp_stream_push(audiocpp_session * session,
+ AUDIOCPP_API audiocpp_status audiocpp_stream_next_event(audiocpp_session * session,
+                                                         audiocpp_event ** out_event);
+ 
++/* Kotomimi: a family that makes its sound while audiocpp_stream_start() runs
++ * (text in, audio out) hands each event to `fn` on the calling thread before
++ * start returns; the event is borrowed for the call. NULL removes it. */
++typedef void (*audiocpp_stream_event_fn)(void * user, const audiocpp_event * event);
++AUDIOCPP_API audiocpp_status audiocpp_stream_set_event_callback(audiocpp_session * session,
++                                                                audiocpp_stream_event_fn fn,
++                                                                void * user);
++
+ AUDIOCPP_API audiocpp_status audiocpp_stream_finish(audiocpp_session * session,
+                                                     audiocpp_result ** out_result);
+ AUDIOCPP_API audiocpp_status audiocpp_stream_reset(audiocpp_session * session);
+diff --git a/src/capi/audiocpp.cpp b/src/capi/audiocpp.cpp
+index 2167c4a..d4bb080 100644
+--- a/src/capi/audiocpp.cpp
++++ b/src/capi/audiocpp.cpp
+@@ -1226,6 +1226,26 @@ audiocpp_status audiocpp_stream_next_event(audiocpp_session * session, audiocpp_
+     });
+ }
+ 
++audiocpp_status audiocpp_stream_set_event_callback(audiocpp_session * session,
++                                                   audiocpp_stream_event_fn fn,
++                                                   void * user) {
++    if (session == nullptr) {
++        return fail(AUDIOCPP_ERR_INVALID_ARGUMENT, "session must be non-null");
++    }
++    { const audiocpp_status s = require_streaming(session); if (s != AUDIOCPP_OK) return s; }
++    return guard([&] {
++        if (fn == nullptr) {
++            session->streaming().set_stream_event_sink({});
++        } else {
++            session->streaming().set_stream_event_sink([fn, user](const rt::StreamEvent & event) {
++                auto wrapped = wrap_event(rt::StreamEvent(event));
++                fn(user, wrapped.get());
++            });
++        }
++        return AUDIOCPP_OK;
++    });
++}
++
+ audiocpp_status audiocpp_stream_finish(audiocpp_session * session, audiocpp_result ** out_result) {
+     if (session == nullptr || out_result == nullptr) {
+         return fail(AUDIOCPP_ERR_INVALID_ARGUMENT, "session and out_result must be non-null");

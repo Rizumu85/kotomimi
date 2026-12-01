@@ -155,6 +155,16 @@ describe('the check of a text stage on a phone', () => {
     await expect(check(phoneOnly(small), { translateOtherModel: 'hy-mt2-1.8b' })).resolves.toMatchObject({ ok: true });
   });
 
+  it('reads the voice models of the voice’s own phone, and asks nothing of the shared device for it', async () => {
+    const voice = { id: 'qwen3-tts-0.6b-base-q8', kind: 'voice', name: 'Qwen3-TTS 0.6B Base', loaded: false, languages: ['zh', 'ja'] };
+    const fetch = phoneOnly({ ...LENT, text: [...LENT.text, voice] });
+    const speak = { ...LOCALAI_DEFAULTS.speak, on: true, auto: false, at: 'server' as const, other: PHONE, otherModel: voice.id };
+    const passed = await check(fetch, { speak });
+    expect(passed).toMatchObject({ ok: true });
+    expect(passed.ok && passed.models).toContainEqual({ id: voice.id, kind: 'voice', from: 'voice', host: 'kotomimi', languages: ['zh', 'ja'] });
+    expect(fetch.mock.calls.every(([url]) => String(url) === `${BASE}/models`)).toBe(true);
+  });
+
   it('refuses a feedback model the phone does not lend: a translator of the same name is no feedback model', async () => {
     const refused = await check(phoneOnly(LENT), { coach: true, coachOtherModel: 'hy-mt2-1.8b' });
     expect(refused).toMatchObject({ ok: false, code: 'phone_model_gone' });

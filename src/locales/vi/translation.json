@@ -780,7 +780,8 @@
       "noteIrodori": "Chỉ hỗ trợ tiếng Nhật. Thử nghiệm không đọc sai, mỗi câu mất khoảng nửa giây. Dùng khoảng 1.7 GB bộ nhớ đồ họa.",
       "noteQwen3TtsBase": "Chỉ cần ghi âm khoảng mười giây để tạo bản sao giọng của bạn và dùng giọng đó để đọc văn bản. Lần đầu dùng mỗi giọng, bạn cần chờ từ vài giây đến hơn hai mươi giây. Những lần sau, giọng sẽ phát ngay. Dùng khoảng 3 GB bộ nhớ đồ họa và hỗ trợ 10 ngôn ngữ.",
       "noteQwen3TtsBaseSmall": "Đọc bằng chính giọng của bạn như bản 1.7B. Bản này nhẹ hơn, nhanh hơn và qua thử nghiệm vẫn giống giọng bạn như bản 1.7B. Dùng khoảng 2 GB bộ nhớ đồ họa, hỗ trợ 10 ngôn ngữ.",
-      "apiKeyOptional": "Không cần thì để trống"
+      "apiKeyOptional": "Không cần thì để trống",
+      "noteQwen3TtsSmall": "Cùng giọng như bản 1.7B, nhẹ hơn. Thử nghiệm: tiếng Trung và tiếng Anh gần như luôn đúng, tiếng Nhật thỉnh thoảng đọc sai một từ. Dùng khoảng 1.7 GB bộ nhớ đồ họa, hỗ trợ 10 ngôn ngữ."
     }
   },
   "logsPanel": {

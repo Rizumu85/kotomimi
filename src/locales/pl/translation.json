@@ -780,7 +780,8 @@
       "noteIrodori": "Tylko po japońsku. W testach: bez błędów wymowy, około pół sekundy na zdanie. Zajmuje około 1.7 GB pamięci karty graficznej.",
       "noteQwen3TtsBase": "Czyta na głos Twoim głosem. Do sklonowania głosu wystarczy nagranie trwające około 10 sekund. Przy pierwszym użyciu każdego głosu odczyt zaczyna się po kilku do dwudziestu kilku sekundach. Później rusza od razu. Zużywa około 3 GB pamięci karty graficznej i obsługuje 10 języków.",
       "noteQwen3TtsBaseSmall": "Czyta tekst na głos Twoim głosem. Jest lżejszy i szybszy od 1.7B, a w testach równie wiernie oddawał Twój głos. Zajmuje ok. 2 GB pamięci karty graficznej i obsługuje 10 języków.",
-      "apiKeyOptional": "Zostaw puste, jeśli klucz nie jest potrzebny"
+      "apiKeyOptional": "Zostaw puste, jeśli klucz nie jest potrzebny",
+      "noteQwen3TtsSmall": "Te same głosy co w 1.7B, ale lżejszy. W testach chiński i angielski niemal zawsze poprawnie, po japońsku czasem źle przeczytane słowo. Zajmuje około 1.7 GB pamięci karty graficznej, obsługuje 10 języków."
     }
   },
   "logsPanel": {

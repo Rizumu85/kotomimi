@@ -780,7 +780,8 @@
       "noteIrodori": "Uniquement en japonais. Aucun mot mal lu lors des essais, environ une demi-seconde par phrase. Environ 1.7 GB de mémoire vidéo.",
       "noteQwen3TtsBase": "Lit à voix haute avec votre propre voix. Un enregistrement d’environ dix secondes suffit pour la cloner. À la première utilisation de chaque voix, comptez quelques secondes à un peu moins de trente secondes d’attente. Ensuite, la lecture démarre aussitôt. Utilise environ 3 Go de mémoire vidéo et prend en charge 10 langues.",
       "noteQwen3TtsBaseSmall": "Lit le texte à voix haute avec votre propre voix, comme le 1.7B. Plus léger et plus rapide, il reproduit votre voix avec la même fidélité lors des tests. Environ 2 Go de mémoire vidéo. Compatible avec 10 langues.",
-      "apiKeyOptional": "Laissez vide si aucune clé n’est requise"
+      "apiKeyOptional": "Laissez vide si aucune clé n’est requise",
+      "noteQwen3TtsSmall": "Les mêmes voix que le 1.7B, en plus léger. Lors des essais, chinois et anglais presque toujours justes ; en japonais, un mot mal lu de temps en temps. Environ 1.7 GB de mémoire vidéo, 10 langues prises en charge."
     }
   },
   "logsPanel": {

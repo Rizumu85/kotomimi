@@ -29,8 +29,11 @@ struct KotomimiApp: App {
                 .environment(hearing)
                 .environment(lending)
                 .environment(text)
-                // The system says memory is short: the text models go, before the system ends the app for them.
-                .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in lending.engine.release() }
+                // The system says memory is short: the text and voice models go, before the system ends the app for them.
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
+                    lending.engine.release()
+                    lending.voiceEngine.release()
+                }
                 .environment(check)
                 .preferredColorScheme(appearance == "light" ? .light : appearance == "dark" ? .dark : nil)
                 .task {

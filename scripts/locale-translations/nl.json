@@ -2423,6 +2423,10 @@
     "en": "Reads in your own voice like the 1.7B, lighter and faster, and measured just as like you. About 2 GB of video memory, ten languages.",
     "text": "Leest net als 1.7B voor met je eigen stem. Lichter en sneller, en klinkt in tests even goed als jouw stem. Gebruikt ongeveer 2 GB videogeheugen en ondersteunt 10 talen."
   },
+  "providers.localai.noteQwen3TtsSmall": {
+    "en": "The same voices as the 1.7B, lighter. Measured: Chinese and English nearly always right, Japanese now and then misreads a word. About 1.7 GB of video memory, ten languages.",
+    "text": "Dezelfde stemmen als de 1.7B, lichter. Getest: Chinees en Engels bijna altijd juist, in het Japans af en toe een woord verkeerd gelezen. Gebruikt ongeveer 1.7 GB videogeheugen en ondersteunt 10 talen."
+  },
   "providers.localai.noteSenseVoice": {
     "en": "Measured on Japanese VRChat talk: it writes no kana, so Japanese comes out unreadable.",
     "text": "Getest met Japanse gesprekken in VRChat: geeft geen kana weer, waardoor het Japans vrijwel onleesbaar is."

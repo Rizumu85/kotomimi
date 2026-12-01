@@ -7,8 +7,8 @@ import os
 /// Android app's Models.kt, `TRANSLATORS` and `COACHES` in electron/native-engine.js).
 nonisolated struct TextModel: Identifiable, Sendable, Equatable {
     /// `hear`: a recognition model of the desktop's engine, audio.cpp (`HearingEngine`), kept and fetched as the text
-    /// models are; lent beside the device's own recognition.
-    enum Kind: String, Sendable { case translate, coach, hear }
+    /// models are; lent beside the device's own recognition. `voice`: a voice model of the same engine (`VoiceEngine`).
+    enum Kind: String, Sendable { case translate, coach, hear, voice }
     let id: String
     let name: String
     let kind: Kind
@@ -29,6 +29,18 @@ nonisolated struct TextModel: Identifiable, Sendable, Equatable {
     var languageAs: LanguageAs = .code
     /// A recognition model's: whether it tells the language itself where it is told none.
     var detects = false
+    /// A recognition model's: what its every request is told besides (audio.cpp's request options).
+    var options: [String: String] = [:]
+    /// A recognition model's: it puts spaces where Japanese and Chinese have none, which are taken out (`HearingEngine.unspaced`).
+    var unspaced = false
+    /// A voice model's: the rate it speaks at; its voices (a name of the desktop's → the packaged voice, or the words
+    /// that describe it to Irodori) and the one where none is named; whether it speaks in a recording's voice
+    /// instead; what its session is opened with.
+    var rate = 0
+    var voices: [String: String] = [:]
+    var voice: String? = nil
+    var clones = false
+    var sessionOptions: [String: String] = [:]
 
     enum LanguageAs: Sendable { case code, name }
 
@@ -37,7 +49,7 @@ nonisolated struct TextModel: Identifiable, Sendable, Equatable {
     var sources: [URL] {
         let huggingFace = URL(string: "https://huggingface.co/\(repository)/resolve/\(revision)/\(remote ?? file)")!
         let mirror = URL(string: "https://hf-mirror.com/\(repository)/resolve/\(revision)/\(remote ?? file)")!
-        let scope = modelScope.map { URL(string: "https://modelscope.cn/models/\($0)/resolve/master/\(file)")! }
+        let scope = modelScope.map { URL(string: "https://modelscope.cn/models/\($0)/resolve/master/\(remote ?? file)")! }
         let china = ["Asia/Shanghai", "Asia/Chongqing", "Asia/Harbin", "Asia/Urumqi", "Asia/Kashgar"].contains(TimeZone.current.identifier)
         return china ? [scope, mirror, huggingFace].compactMap { $0 } : [huggingFace, scope, mirror].compactMap { $0 }
     }
@@ -46,6 +58,11 @@ nonisolated struct TextModel: Identifiable, Sendable, Equatable {
         TextModel(id: "hy-mt2-1.8b", name: "Hunyuan MT 2 1.8B", kind: .translate, file: "Hy-MT2-1.8B-Q4_K_M.gguf", bytes: 1_133_080_448,
                   sha256: "dc5f44fcf1fa496ee7ad725982c0c8c553a4de00259b53af84c4b89fb0c06699",
                   repository: "tencent/Hy-MT2-1.8B-GGUF", revision: "a0c709d9fac510f2c807aa3af52872340dc37a4a", modelScope: "Tencent-Hunyuan/Hy-MT2-1.8B-GGUF", holdsMb: 1400),
+        // Hunyuan MT 2 tuned to translate a sentence while it is still said (febilly): the desktop asks it for its live
+        // drafts (`reviseRequest`). Chinese, English and Japanese; on Hugging Face only.
+        TextModel(id: "hy-mt2-streamrevise-v4", name: "Hunyuan MT 2 StreamRevise", kind: .translate, file: "Hy-MT2-1.8B-StreamRevise-v4-Q4_K_M.gguf", bytes: 1_069_288_640,
+                  sha256: "3bc3d83a15e9770338eee58183571f10b6af0adcef1bb65544feae4056266620",
+                  repository: "febilly/Hy-MT2-1.8B-StreamRevise-v4-GGUF", revision: "e831109ad7153a2476d298f2cb14ab930b5e9b4f", modelScope: nil, holdsMb: 1400),
         TextModel(id: "index-translate-2b", name: "Index-Translate 2B", kind: .translate, file: "Index-Translate-2B.Q4_K_M.gguf", bytes: 1_312_164_352,
                   sha256: "044b313d29342bd3b2c77cbb64023ca0d209bd9b3247763f9d162767ef2d746a",
                   repository: "IndexTeam/Index-Translate-2B-GGUF", revision: "449c9e6457b3632d328c6cbb78ae8e8e0c8059a5", modelScope: "IndexTeam/Index-Translate-2B-GGUF", holdsMb: 1600),
@@ -72,13 +89,51 @@ nonisolated struct TextModel: Identifiable, Sendable, Equatable {
                   sha256: "6c44ec2fb4cee513892d7863c1fcc3ea6b699ffa4d899b0ef4ab19956d9544f7",
                   repository: "audio-cpp/audio.cpp-gguf", revision: "e36610ac69b5262e914a52635324050bee8f1ad2", modelScope: nil, holdsMb: 1500,
                   remote: "Qwen3-ASR-0.6B-GGUF/qwen3-asr-0.6b-q8_0.gguf", family: "qwen3_asr", languages: TextModel.qwenLanguages, detects: true),
+        // SenseVoice-Small, the desktop's and the Android app's `sensevoice-small-q8`: a quarter of a gigabyte, read in
+        // one pass, five languages and no other. Its makers publish it on Hugging Face alone (ModelScope's file of
+        // that name is another one). Left to itself the engine first cuts a recording at its pauses, with a model the
+        // app does not carry: it is read whole.
+        TextModel(id: "sensevoice-small-q8", name: "SenseVoice-Small", kind: .hear, file: "sensevoice-small-q8-audiocpp-v1.gguf", bytes: 254_211_200,
+                  sha256: "4dedf169f625437fb336f2959674f399819729a765e184128c0e25a6e16ff0ec",
+                  repository: "FunAudioLLM/SenseVoiceSmall-GGUF-audiocpp", revision: "5c3fcfe748a8714216bc135476d5863084fddb72", modelScope: nil, holdsMb: 400,
+                  family: "sense_asr", languages: ["zh", "yue", "en", "ja", "ko"], detects: true, options: ["audio_chunk_mode": "none"], unspaced: true),
         // Read a stretch at once: on an M2 it reads one five times as fast as it is spoken, where its own streaming,
         // the desktop's way, falls behind (measured on the Mac, 2026-11-05).
         TextModel(id: "r2t2-q8", name: "Confucius4 R2T2", kind: .hear, file: "r2t2-q8_0.gguf", bytes: 2_477_512_064,
                   sha256: "19f5ccd624484bcb5d44301437de41560b0ecc40c430e8850dfeefefbe82ccf5",
                   repository: "davidxifeng/Confucius4-R2T2-gguf", revision: "a8e6b385d7df7eae9519363e07034a209004797a", modelScope: nil, holdsMb: 3000,
                   family: "confucius4_r2t2", languages: ["ja", "zh", "en", "ko", "fr", "de", "it", "pt", "ru", "es", "ar"], languageAs: .name),
+        // The desktop's voices (VOICES in electron/native-engine.js), by the same files and ids. Qwen3-TTS CustomVoice
+        // speaks in its packaged voices; Irodori in one described with each sentence; the two Base models in the voice
+        // of a recording the computer hands over (`LentVoices`).
+        TextModel(id: "qwen3-tts-1.7b-customvoice-q8", name: "Qwen3-TTS 1.7B", kind: .voice, file: "qwen3-tts-12hz-1.7b-customvoice-q8_0.gguf", bytes: 2_817_055_200,
+                  sha256: "c8ac3f94b6e73f137c0e7ecc9270bc8faec7a476ff799b87e48844d1d0987ac3",
+                  repository: "audio-cpp/audio.cpp-gguf", revision: "7a103b33f04120535bdfe97b5f65b79d3c90d708", modelScope: "audio-cpp/audio.cpp-gguf", holdsMb: 3400,
+                  remote: "Qwen3-TTS-12Hz-1.7B-CustomVoice-GGUF/qwen3-tts-12hz-1.7b-customvoice-q8_0.gguf", family: "qwen3_tts", languages: TextModel.ttsLanguages,
+                  rate: 24000, voices: Dictionary(uniqueKeysWithValues: ["vivian", "serena", "uncle_fu", "ryan", "aiden", "ono_anna", "sohee"].map { ($0, $0) }), voice: "vivian"),
+        TextModel(id: "qwen3-tts-0.6b-customvoice-q8", name: "Qwen3-TTS 0.6B", kind: .voice, file: "qwen3-tts-12hz-0.6b-customvoice-q8_0.gguf", bytes: 1_710_439_392,
+                  sha256: "7ab6102b0192cc140473334ff69eaabb862b78e3472ee824419092f21859416d",
+                  repository: "estebanstifli/audio.cpp-gguf", revision: "ebba44113306dc996012876fda7ea0f0bd21b8f0", modelScope: nil, holdsMb: 2300,
+                  remote: "Qwen3-TTS-12Hz-0.6B-CustomVoice-GGUF/qwen3-tts-12hz-0.6b-customvoice-q8_0.gguf", family: "qwen3_tts", languages: TextModel.ttsLanguages,
+                  rate: 24000, voices: Dictionary(uniqueKeysWithValues: ["vivian", "serena", "uncle_fu", "ryan", "aiden", "ono_anna", "sohee"].map { ($0, $0) }), voice: "vivian"),
+        TextModel(id: "irodori-tts-v4.1-small-mf-q8", name: "Irodori-TTS v4.1", kind: .voice, file: "irodori-tts-v4.1-small-mf-q8_0.gguf", bytes: 1_368_276_320,
+                  sha256: "a450c277a29b771bde3ceb21fd753bfb9a61c93aef952e0a3b20ad8d3facbbcd",
+                  repository: "audio-cpp/audio.cpp-gguf", revision: "7a103b33f04120535bdfe97b5f65b79d3c90d708", modelScope: "audio-cpp/audio.cpp-gguf", holdsMb: 2100,
+                  remote: "Irodori-TTS-v4-Small-GGUF/irodori-tts-v4.1-small-mf-q8_0.gguf", family: "irodori_tts", languages: ["ja"],
+                  rate: 48000, voices: ["woman": "落ち着いた若い女性。やさしく自然に話している。", "man": "落ち着いた大人の男性。穏やかに自然に話している。"], voice: "woman"),
+        TextModel(id: "qwen3-tts-1.7b-base-q8", name: "Qwen3-TTS 1.7B Base", kind: .voice, file: "qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf", bytes: 2_695_186_240,
+                  sha256: "92641a8022d521efd79a5db45e952589b3f2b781680f9abfcf26f075d37b86c6",
+                  repository: "audio-cpp/audio.cpp-gguf", revision: "047ec541cc3f7e50c583acd56e0177ae286c4078", modelScope: "audio-cpp/audio.cpp-gguf", holdsMb: 3400,
+                  remote: "Qwen3-TTS-12Hz-1.7B-Base-GGUF/qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf", family: "qwen3_tts", languages: TextModel.ttsLanguages,
+                  rate: 24000, clones: true, sessionOptions: ["qwen3_tts.voice_prompt_cache_slots": "8"]),
+        TextModel(id: "qwen3-tts-0.6b-base-q8", name: "Qwen3-TTS 0.6B Base", kind: .voice, file: "qwen3-tts-12hz-0.6b-base-q8_0.gguf", bytes: 1_991_217_728,
+                  sha256: "c7d0e6c9485a25ae1f6a4c0796f0023230a0051c44cbd2bd05d73770f2cce637",
+                  repository: "audio-cpp/audio.cpp-gguf", revision: "047ec541cc3f7e50c583acd56e0177ae286c4078", modelScope: "audio-cpp/audio.cpp-gguf", holdsMb: 2600,
+                  remote: "Qwen3-TTS-12Hz-0.6B-Base-GGUF/qwen3-tts-12hz-0.6b-base-q8_0.gguf", family: "qwen3_tts", languages: TextModel.ttsLanguages,
+                  rate: 24000, clones: true, sessionOptions: ["qwen3_tts.voice_prompt_cache_slots": "8"]),
     ]
+
+    static let ttsLanguages = ["zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es", "it"]
 
     static let qwenLanguages = ["zh", "en", "yue", "ar", "de", "fr", "es", "pt", "id", "it", "ko", "ru", "th", "vi", "ja", "tr", "hi", "ms", "nl", "sv", "da", "fi", "pl", "cs", "fil", "fa", "el", "hu", "mk", "ro"]
 
@@ -369,6 +424,8 @@ nonisolated final class TextEngine: @unchecked Sendable {
         /// PLaMo 3 Translate's languages, for its template: codes such as `ja`, `zh-hans`; nil where not told.
         var sourceLang: String?
         var targetLang: String?
+        /// The sentence the answer is to: one that loses its way is cut there (`runaway_at` in TextShim.cpp); nil: never cut so.
+        var sentence: String?
     }
 
     func answer(_ model: TextModel, at path: URL, _ asked: Asked) async throws -> Answer {
@@ -399,16 +456,18 @@ nonisolated final class TextEngine: @unchecked Sendable {
         let stops = asked.stops.map { UnsafePointer(strdup($0)) }
         let source: UnsafeMutablePointer<CChar>? = asked.sourceLang.flatMap { strdup($0) }
         let target: UnsafeMutablePointer<CChar>? = asked.targetLang.flatMap { strdup($0) }
+        let sentence: UnsafeMutablePointer<CChar>? = asked.sentence.flatMap { strdup($0) }
         defer {
             roles.forEach { free($0) }; contents.forEach { free($0) }; stops.forEach { free(UnsafeMutablePointer(mutating: $0)) }
-            free(source); free(target)
+            free(source); free(target); free(sentence)
         }
         var messages = zip(roles, contents).map { kt_message(role: $0.0, content: $0.1) }
         let text: UnsafeMutablePointer<CChar>? = stops.withUnsafeBufferPointer { stopList in
             let settings = kt_settings(temperature: asked.temperature, top_p: asked.topP, top_k: asked.topK, repeat_penalty: asked.repeatPenalty,
                                        seed: asked.seed, max_tokens: asked.maxTokens, enable_thinking: asked.thinking,
                                        stops: stopList.baseAddress.map { UnsafePointer($0) }, stop_count: Int32(stopList.count),
-                                       source_lang: source.map { UnsafePointer($0) }, target_lang: target.map { UnsafePointer($0) })
+                                       source_lang: source.map { UnsafePointer($0) }, target_lang: target.map { UnsafePointer($0) },
+                                       sentence: sentence.map { UnsafePointer($0) })
             return messages.withUnsafeMutableBufferPointer { list in
                 kt_answer(engine, list.baseAddress, Int32(list.count), settings, &outcome, cancel, &error, Int32(error.count))
             }

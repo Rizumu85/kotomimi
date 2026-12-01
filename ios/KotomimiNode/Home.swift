@@ -316,7 +316,7 @@ private struct FocusTiles: View {
             if !texts.isEmpty {
                 HStack(spacing: Metrics.gap) {
                     ForEach(texts, id: \.self) { work in
-                        TextTile(kind: work == .translate ? .translate : .coach).transition(.opacity.combined(with: .scale(scale: 0.98)))
+                        TextTile(kind: work == .translate ? .translate : work == .coach ? .coach : .voice).transition(.opacity.combined(with: .scale(scale: 0.98)))
                     }
                 }
             }
@@ -353,7 +353,7 @@ private struct TextTile: View {
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 6) {
-                    Text(kind == .translate ? "文本翻译" : "语法反馈").font(Metrics.title).foregroundStyle(number)
+                    Text(kind == .translate ? "文本翻译" : kind == .coach ? "语法反馈" : "朗读").font(Metrics.title).foregroundStyle(number)
                     Text(lending.phase == .working ? "工作中" : "待命").font(Metrics.line).foregroundStyle(sub)
                 }
             }
@@ -580,9 +580,11 @@ private struct ModelsTile: View {
 
     private var line: String {
         let languages = hearing.ready.count
-        let hearers = text.ready.filter { $0.kind == .hear }.count, models = text.ready.count - hearers
-        if languages == 0 && models == 0 && hearers == 0 { return "尚未下载" }
-        return [languages > 0 ? "\(languages) 种识别语言" : nil, hearers > 0 ? "\(hearers) 个识别模型" : nil, models > 0 ? "\(models) 个文本模型" : nil]
+        let hearers = text.ready.filter { $0.kind == .hear }.count, voices = text.ready.filter { $0.kind == .voice }.count
+        let models = text.ready.count - hearers - voices
+        if languages == 0 && models == 0 && hearers == 0 && voices == 0 { return "尚未下载" }
+        return [languages > 0 ? "\(languages) 种识别语言" : nil, hearers > 0 ? "\(hearers) 个识别模型" : nil, models > 0 ? "\(models) 个文本模型" : nil,
+                voices > 0 ? "\(voices) 个朗读模型" : nil]
             .compactMap { $0 }.joined(separator: " · ")
     }
 }

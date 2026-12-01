@@ -1,6 +1,8 @@
 #include "TextShim.h"
 
+#include <algorithm>
 #include <chrono>
+#include <cstdint>
 #include <cstring>
 #include <string>
 #include <vector>
@@ -25,6 +27,53 @@ static void say(char *error, int length, const std::string &why) {
 
 static double since(std::chrono::steady_clock::time_point from) {
     return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count();
+}
+
+// The letters of UTF-8 `text`, each with the byte it starts at, and one more start after the last: a letter whose
+// bytes have not all come yet (a token may end inside one) is left out.
+static void letters_of(const std::string &text, std::vector<uint32_t> &letters, std::vector<size_t> &starts) {
+    size_t at = 0;
+    while (at < text.size()) {
+        const unsigned char lead = (unsigned char)text[at];
+        const size_t length = lead < 0x80 ? 1 : (lead >> 5) == 0x6 ? 2 : (lead >> 4) == 0xE ? 3 : (lead >> 3) == 0x1E ? 4 : 1;
+        if (at + length > text.size()) break;
+        uint32_t letter = length == 1 ? lead : lead & (0xFF >> (length + 1));
+        for (size_t i = 1; i < length; i++) letter = (letter << 6) | ((unsigned char)text[at + i] & 0x3F);
+        letters.push_back(letter);
+        starts.push_back(at);
+        at += length;
+    }
+    starts.push_back(at);
+}
+
+// Where an answer lost its way, as a byte of it; -1 where it has not: the desktop app's `runawayAt`
+// (src/providers/openai/runaway.ts), letter for letter. A small model now and then writes the same few letters over and
+// over until its tokens run out, and this device does one thing at a time: every later sentence waits for it. Cut
+// where the end is one short thing said again and again (eight times or more, forty letters or more) and the answer
+// has grown far past what its sentence could need (three letters for each of the sentence's, and twenty). What is
+// kept of the repeating is about as long as the sentence, and three times the thing at least.
+static long runaway_at(const std::string &answer, size_t said) {
+    std::vector<uint32_t> letters;
+    std::vector<size_t> starts;
+    letters_of(answer, letters, starts);
+    const size_t end = letters.size();
+    if (end <= said * 3 + 20) return -1;
+    for (size_t unit = 1; unit <= 20; unit++) {
+        // How far back from the end every letter is the one `unit` before it.
+        size_t from = end - unit;
+        while (from > 0 && letters[from - 1] == letters[from - 1 + unit]) from--;
+        const size_t run = end - from;
+        if (run < 40 || run < unit * 8) continue;
+        const size_t kept = std::max(unit * 3, (said > from ? said - from : 0) / unit * unit);
+        return (long)starts[std::min(from + kept, end)];
+    }
+    return -1;
+}
+
+static size_t letter_count(const char *text) {
+    size_t count = 0;
+    for (const char *at = text; *at; at++) if (((unsigned char)*at & 0xC0) != 0x80) count++;
+    return count;
 }
 
 extern "C" void kt_backend_init(void) {
@@ -133,6 +182,7 @@ extern "C" char *kt_answer(kt_model *m, const kt_message *messages, int count, k
         for (const auto &stop : chat.additional_stops) stops.push_back(stop);
 
         std::string written;
+        const long said = settings.sentence ? (long)letter_count(settings.sentence) : -1;
         auto writing = std::chrono::steady_clock::now();
         done.finish = 1;
         for (int n = 0; n < most; n++) {
@@ -148,6 +198,10 @@ extern "C" char *kt_answer(kt_model *m, const kt_message *messages, int count, k
                 if (!stop.empty() && at != std::string::npos) { written.resize(at); stopped = true; break; }
             }
             if (stopped) { done.finish = 0; break; }
+            if (said >= 0) {
+                const long cut = runaway_at(written, (size_t)said);
+                if (cut >= 0) { written.resize((size_t)cut); done.finish = 0; break; }
+            }
             if (llama_decode(m->context, llama_batch_get_one(&token, 1)) != 0) { done.finish = 0; break; }
         }
         done.written_ms = since(writing);

@@ -56,6 +56,7 @@ const NOTES: Readonly<Record<string, string>> = {
   'hy-mt1.5-1.8b': 'noteHyMt15',
   'gemma-4-e2b': 'noteGemma4',
   'qwen3-tts-1.7b-customvoice-q8': 'noteQwen3Tts',
+  'qwen3-tts-0.6b-customvoice-q8': 'noteQwen3TtsSmall',
   'irodori-tts-v4.1-small-mf-q8': 'noteIrodori',
   'qwen3-tts-1.7b-base-q8': 'noteQwen3TtsBase',
   'qwen3-tts-0.6b-base-q8': 'noteQwen3TtsBaseSmall',

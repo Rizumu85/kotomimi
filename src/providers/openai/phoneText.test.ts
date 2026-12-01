@@ -29,6 +29,14 @@ describe('a phone that lends its text models', () => {
     expect(await phoneTextList('x:1', async () => json({ data: LIST.data }), never)).toEqual([]);
     expect(await phoneTextList('x:1', async () => json({}, 403), never)).toBeNull();
   });
+
+  it('lends a voice among them, with the languages it speaks', async () => {
+    const voice = { id: 'qwen3-tts-0.6b-base-q8', kind: 'voice', name: 'Qwen3-TTS 0.6B Base', loaded: false, languages: ['zh', 'ja', 'not a language'] };
+    const lent = await phoneTextList('x:1', async () => json({ ...LIST, text: [...LIST.text, voice, { id: 'odd', kind: 'music' }] }), never);
+    expect(lent?.find((m) => m.kind === 'voice')).toEqual({ id: 'qwen3-tts-0.6b-base-q8', kind: 'voice', name: 'Qwen3-TTS 0.6B Base', loaded: false, languages: ['zh', 'ja'] });
+    expect(lent?.some((m) => m.id === 'odd')).toBe(false);
+    expect(lentChoice(lent ?? [], 'voice', { source: 'zh-CN', target: 'ja' })).toBe('qwen3-tts-0.6b-base-q8');
+  });
 });
 
 describe('a run that will ask a phone for its text models', () => {

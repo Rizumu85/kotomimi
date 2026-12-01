@@ -2,7 +2,8 @@
  * Fork: a sentence, spoken. What speaks is a stage like the others, in one of
  * three places: this computer's voice engine (audio.cpp's server, asked
  * through the main process), an API, or the other device (another Kotomimi
- * that lends its voice, `src/lib/lan/voice.ts`). All three are asked over
+ * that lends its voice, `src/lib/lan/voice.ts`, or a phone or tablet's
+ * Kotomimi app, at its own address). All three are asked over
  * OpenAI's `/audio/speech` wire; Microsoft Edge's online voices, which need
  * no key and no download, are asked in their own way beside it.
  *
@@ -25,6 +26,8 @@ export interface VoiceStage {
   baseUrl: string;
   /** Present: the device the stages share. Its address is the run's credential, so whoever asks gives `baseUrl` (`atServer`). */
   server?: true;
+  /** Present: a phone or tablet at `baseUrl`, asked with the access key given for it (`phoneKeys.ts`). */
+  phone?: true;
   /** A Kotomimi's door: asked for the sound raw, which it sends as it is made (`audio/pcm;rate=…`), where an API answers with a file. */
   streams?: true;
   /** Present: this computer's voice engine. It answers no page (it sends no CORS headers), so the main process asks it. */
@@ -190,14 +193,14 @@ async function ask(stage: VoiceStage, key: string | undefined, deps: Pick<VoiceD
 const WARM_WORDS: Readonly<Record<string, string>> = { en: 'Hello.', ja: 'こんにちは。', zh: '你好。' };
 
 /**
- * The other Kotomimi's voice engine, brought up as a run begins: it loads its model at the first sentence asked of
+ * The other Kotomimi's voice engine (another computer's, or a phone's), brought up as a run begins: it loads its model at the first sentence asked of
  * it, which this computer's own engine does before the run starts. One short word is asked for and dropped as soon
  * as the device answers, so nothing is heard; the first real sentence then waits for no load. Never rejects: a device
  * that cannot be reached is found out by the first sentence.
  */
 export async function warmVoice(stage: VoiceStage, key: string | undefined,
   deps: Pick<VoiceDeps, 'fetch' | 'clock' | 'recording' | 'warmReads'>, signal: AbortSignal): Promise<void> {
-  if (!stage.server || !stage.streams || signal.aborted) return;
+  if ((!stage.server && !stage.phone) || !stage.streams || signal.aborted) return;
   // Voices of the user's own are read by the device one way for their own language and another for the rest: each
   // language the run reads is asked for once, so that its first sentence waits for no recording either.
   const named = Object.keys(stage.voices).filter((code) => code !== '*');
