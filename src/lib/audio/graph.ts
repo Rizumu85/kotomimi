@@ -102,6 +102,8 @@ export const MAX_REBUILDS = 3;
 export const CLOSE_WAIT_MS = 1_000;
 /** How long a bus's device switch holds the next one: a wedged sink may never settle `setSinkId` (#246). */
 export const SINK_SWITCH_DEADLINE_MS = 1_500;
+/** Fork: the passthrough's buffer, in seconds, about a microphone's own: the smallest one crackled whenever the computer was busy. */
+export const PASSTHROUGH_LATENCY = 0.04;
 /**
  * Fork: what the context's own output is given so that it is never silent: far under what any device can play.
  * Everything heard leaves through the buses' outputs, and a context whose own output stays silent for 30 s is taken
@@ -316,7 +318,7 @@ export async function createAudioGraph(deps: GraphDeps): Promise<AudioGraph> {
       if (!id) return;
       if (directFailed) { useFeed(); return; }
       try {
-        const options = { sinkId: id, latencyHint: 0 };
+        const options = { sinkId: id, latencyHint: PASSTHROUGH_LATENCY };
         const ctx = direct = new AudioContext(options);
         const fail = (error: unknown) => { if (direct === ctx) fallback(error); };
         ctx.addEventListener('error', fail, { once: true });

@@ -4,7 +4,7 @@ import { LEAD_S } from './clipQueue';
 import {
   FakeAudioContext, FakeSink, FakeWorkletNode, reaches, type FakeBufferSource, type FakeGain, type FakeNode,
 } from './fakeWebAudio';
-import { CLOSE_WAIT_MS, createAudioGraph, KEEP_AWAKE_LEVEL, MAX_REBUILDS, SINK_SWITCH_DEADLINE_MS } from './graph';
+import { CLOSE_WAIT_MS, createAudioGraph, KEEP_AWAKE_LEVEL, MAX_REBUILDS, PASSTHROUGH_LATENCY, SINK_SWITCH_DEADLINE_MS } from './graph';
 import { createPlayback, type RoutingSource } from './playback';
 
 const reportWarningSpy = vi.hoisted(() => vi.fn());
@@ -120,7 +120,7 @@ describe('desktop microphone passthrough', () => {
     playback.held(true);
     expect(direct).toHaveLength(0);
     playback.live(true);
-    expect(direct[0].options).toEqual({ sinkId: 'a', latencyHint: 0 });
+    expect(direct[0].options).toEqual({ sinkId: 'a', latencyHint: PASSTHROUGH_LATENCY });
     const [source] = direct[0].streamSources;
     expect(source.mediaStream).toBe(mic);
     const [gain] = [...source.outputs] as FakeGain[];
