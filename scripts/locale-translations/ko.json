@@ -1175,6 +1175,14 @@
     "en": "What is said in it",
     "text": "녹음에서 한 말"
   },
+  "fork.voice.denoise": {
+    "en": "Noise suppression",
+    "text": "소음 억제"
+  },
+  "fork.voice.denoiseFailed": {
+    "en": "Noise suppression could not run. The recording is kept as it was.",
+    "text": "소음 억제를 적용하지 못했습니다. 녹음은 그대로 유지됩니다."
+  },
   "fork.voice.exportVoice": {
     "en": "Save {{name}} as a file",
     "text": "‘{{name}}’ 파일로 저장"

@@ -18,11 +18,11 @@
  * voice the dialog was opened for (`into`).
  */
 import { useEffect, useRef, useState } from 'react';
-import { Mic, Play, Square, Upload, X } from 'lucide-react';
+import { AudioLines, Mic, Play, Square, Upload, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Modal from '../../components/Modal/Modal';
 import { CLIP_LEAST_LAUGH_S, CLIP_LEAST_MORE_S, CLIP_LEAST_S, CLIP_MOST_WITH_WORDS_S, clipProblem, clipWav, prepared, readAloud, secondsOf, type ClipProblem } from '../../lib/voice/clip';
-import { PACK_MOST_BYTES, fileClip, recordClip, type ClipRecording } from '../../lib/voice/recordClip';
+import { PACK_MOST_BYTES, denoisedClip, fileClip, recordClip, type ClipRecording } from '../../lib/voice/recordClip';
 import { TONES } from '../../lib/voice/tone';
 import useAudioStore from '../../stores/audioStore';
 import { useVoiceLibraryStore, type LibraryVoice } from '../../stores/voiceLibraryStore';
@@ -30,13 +30,18 @@ import { languageLabel } from '../../lib/language/label';
 import './AddVoiceDialog.scss';
 
 type Way = 'record' | 'import';
-type Fault = ClipProblem | 'microphone' | 'unreadable' | 'failed';
+type Fault = ClipProblem | 'microphone' | 'unreadable' | 'failed' | 'denoise';
 
-/** One recording made or chosen in the dialog: its language, its tone ('' plain), its sound, and its words where they are known. */
+/**
+ * One recording made or chosen in the dialog: its language, its tone ('' plain), its sound, and its words where they
+ * are known. Its sound as it was heard, and — once noise suppression has been on — with the noise taken out.
+ */
 interface Take {
   language: string;
   tone: string;
-  clip: Int16Array;
+  /** Prepared as it was heard: what is kept, or what noise suppression is run over — no longer than a voice takes. */
+  plain: Int16Array;
+  clean: Int16Array | null;
   text: string;
   /** Chosen from a file: its words are the user's to type. */
   imported: boolean;
@@ -84,6 +89,8 @@ export function AddVoiceDialog({ open, language, languages, into = null, suggest
   const [fault, setFault] = useState<Fault | null>(null);
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const denoise = useVoiceLibraryStore((state) => state.denoise);
+  const setDenoise = useVoiceLibraryStore((state) => state.setDenoise);
   const picker = useRef<HTMLInputElement>(null);
   const player = useRef<{ audio: HTMLAudioElement; url: string } | null>(null);
   const live = useRef<ClipRecording | null>(null);
@@ -91,6 +98,8 @@ export function AddVoiceDialog({ open, language, languages, into = null, suggest
   const turn = useRef(0);
   const same = (one: Pick<Take, 'language' | 'tone'>, code: string, toneId: string) => one.language === code && one.tone === toneId;
   const current = takes.find((one) => same(one, spoken, tone));
+  /** The sound a recording is kept with: with its noise taken out while noise suppression is on. */
+  const clipOf = (one: Take): Int16Array => (denoise && one.clean ? one.clean : one.plain);
   /**
    * A new voice's first plain recording is also what every other language is read from the sound of: it is the long
    * sentence, and no shorter than a voice takes. Every other is short.
@@ -134,17 +143,61 @@ export function AddVoiceDialog({ open, language, languages, into = null, suggest
     return () => { window.clearInterval(meter); window.clearTimeout(end); };
   }, [recording]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** `plain` with its noise taken out, prepared again: the noise may have been what began or ended it. */
+  const cleaned = async (plain: Int16Array, imported: boolean) => prepared(await denoisedClip(plain), !imported);
+
   /**
-   * What was read or chosen, looked at as it would be kept: a recording that will not do says why, and is not kept.
-   * One that will takes the place of its language and tone among what has been made.
+   * What was read or chosen, looked at as it would be kept: a recording that will not do as it was heard says why,
+   * and is not kept. One that will takes the place of its language and tone among what has been made — with its
+   * noise taken out while noise suppression is on (as it is now, not as it was when the recording began), and
+   * should that leave too little of it, kept all the same, to be saved once noise suppression is off.
    */
-  const take = (pcm: Int16Array, text: string, imported: boolean) => {
-    const ready = prepared(pcm, !imported);
-    const problem = clipProblem(ready, !imported, leastOf(spoken, tone));
+  const take = async (pcm: Int16Array, text: string, imported: boolean) => {
+    const asked = turn.current;
+    const plain = prepared(pcm, !imported);
+    const problem = clipProblem(plain, !imported, leastOf(spoken, tone));
     setFault(problem);
     if (problem) return;
-    const made: Take = { language: spoken, tone, clip: ready, text, imported };
+    let clean: Int16Array | null = null;
+    if (useVoiceLibraryStore.getState().denoise) {
+      setBusy(true);
+      try {
+        clean = await cleaned(plain, imported);
+      } catch {
+        if (turn.current !== asked) return;
+        // Noise suppression that does not run here is turned off: the recording is kept as it was heard.
+        setDenoise(false);
+        setFault('denoise');
+      }
+      if (turn.current !== asked) return;
+      setBusy(false);
+    }
+    const made: Take = { language: spoken, tone, plain, clean, text, imported };
     setTakes((before) => (before.some((one) => same(one, spoken, tone)) ? before.map((one) => (same(one, spoken, tone) ? made : one)) : [...before, made]));
+  };
+
+  /** Noise suppression on or off, for every recording here: the ones made without it have their noise taken out now. */
+  const switchDenoise = async () => {
+    quiet();
+    if (denoise) { setDenoise(false); return; }
+    setDenoise(true);
+    setFault(null);
+    const missing = takes.filter((one) => !one.clean);
+    if (missing.length === 0) return;
+    const asked = turn.current;
+    setBusy(true);
+    try {
+      // One at a time: each is a render of its own.
+      const made = new Map<Int16Array, Int16Array>();
+      for (const one of missing) made.set(one.plain, await cleaned(one.plain, one.imported));
+      if (turn.current !== asked) return;
+      setTakes((before) => before.map((one) => ({ ...one, clean: one.clean ?? made.get(one.plain) ?? null })));
+    } catch {
+      if (turn.current !== asked) return;
+      setDenoise(false);
+      setFault('denoise');
+    }
+    setBusy(false);
   };
 
   const start = async () => {
@@ -171,7 +224,7 @@ export function AddVoiceDialog({ open, language, languages, into = null, suggest
     const words = sentence.text;
     try {
       const pcm = await mine.stop();
-      if (turn.current === asked) take(pcm, words, false);
+      if (turn.current === asked) await take(pcm, words, false);
     } catch {
       if (turn.current === asked) setFault('unreadable');
     }
@@ -196,7 +249,7 @@ export function AddVoiceDialog({ open, language, languages, into = null, suggest
       const pcm = await fileClip(file);
       if (turn.current !== asked) return;
       if (!into && !name) setName(file.name.replace(/\.[^./\\]+$/, '').slice(0, 40));
-      take(pcm, '', true);
+      await take(pcm, '', true);
     } catch {
       if (turn.current === asked) setFault('unreadable');
     }
@@ -205,7 +258,7 @@ export function AddVoiceDialog({ open, language, languages, into = null, suggest
   const hear = () => {
     if (playing) { quiet(); return; }
     if (!current) return;
-    const url = URL.createObjectURL(new Blob([clipWav(current.clip).buffer as ArrayBuffer], { type: 'audio/wav' }));
+    const url = URL.createObjectURL(new Blob([clipWav(clipOf(current)).buffer as ArrayBuffer], { type: 'audio/wav' }));
     const audio = new Audio(url);
     player.current = { audio, url };
     const over = () => { if (player.current?.audio === audio) quiet(); };
@@ -228,7 +281,7 @@ export function AddVoiceDialog({ open, language, languages, into = null, suggest
    */
   const wrong = (one: Take): ClipProblem | 'wordless' | null => {
     const typed = one.text.trim();
-    const problem = clipProblem(one.clip, typed !== '', leastOf(one.language, one.tone));
+    const problem = clipProblem(clipOf(one), typed !== '', leastOf(one.language, one.tone));
     if (problem) return problem;
     return typed === '' && !one.tone && !leads(one.language, one.tone) ? 'wordless' : null;
   };
@@ -249,7 +302,7 @@ export function AddVoiceDialog({ open, language, languages, into = null, suggest
     // A new voice is made by its own recording; every other is one more of it.
     const own1 = takes.find((one) => leads(one.language, one.tone));
     for (const one of own1 ? [own1, ...takes.filter((kept) => kept !== own1)] : takes) {
-      const added = await useVoiceLibraryStore.getState().add({ name: voiceName, text: one.text.trim(), language: one.language, wav: clipWav(one.clip), ...(whose ? { to: whose, ...(one.tone ? { tone: one.tone } : {}) } : {}) });
+      const added = await useVoiceLibraryStore.getState().add({ name: voiceName, text: one.text.trim(), language: one.language, wav: clipWav(clipOf(one)), ...(whose ? { to: whose, ...(one.tone ? { tone: one.tone } : {}) } : {}) });
       if (added.ok) { voice = added.voice; whose = added.voice.id; } else if (!whose) break;
     }
     setBusy(false);
@@ -263,6 +316,7 @@ export function AddVoiceDialog({ open, language, languages, into = null, suggest
     microphone: t('fork.voice.micDenied', 'The microphone could not be opened.'),
     unreadable: t('fork.voice.clipUnreadable', 'This file could not be read.'),
     failed: t('fork.voice.clipFailed', 'The voice could not be added.'),
+    denoise: t('fork.voice.denoiseFailed', 'Noise suppression could not run. The recording is kept as it was.'),
   };
   const shown: Fault | null = fault ?? (amiss && amiss !== 'wordless' ? amiss : null);
   const wordsLabel = current && !current.tone && !leads(current.language, current.tone) ? t('fork.voice.clipWordsNeeded', 'What is said in it') : t('fork.voice.clipWords', 'What is said in it (optional)');
@@ -341,7 +395,7 @@ export function AddVoiceDialog({ open, language, languages, into = null, suggest
               return (
                 <span key={`${one.language}|${one.tone}`} className={`kt-addvoice__take${on ? ' is-current' : ''}${wrong(one) ? ' is-amiss' : ''}`}>
                   <button type="button" onClick={() => turnTo(one.language, one.tone)} aria-pressed={on} disabled={busy || recording !== null}>
-                    {label}<span>{t('fork.voice.clipSeconds', { seconds: secondsOf(one.clip).toFixed(1), defaultValue: '{{seconds}} s' })}</span>
+                    {label}<span>{t('fork.voice.clipSeconds', { seconds: secondsOf(clipOf(one)).toFixed(1), defaultValue: '{{seconds}} s' })}</span>
                   </button>
                   <button type="button" onClick={() => drop(one)} aria-label={remove} title={remove} disabled={busy || recording !== null}><X size={10} /></button>
                 </span>
@@ -354,6 +408,10 @@ export function AddVoiceDialog({ open, language, languages, into = null, suggest
           <div className="kt-addvoice__keep">
             <button type="button" className="kt-voice__sample" onClick={hear} aria-label={t('fork.voice.sample', 'Play a sample')} title={t('fork.voice.sample', 'Play a sample')} aria-pressed={playing} disabled={!current}>
               {playing ? <Square size={11} fill="currentColor" /> : <Play size={13} />}
+            </button>
+            <button type="button" className="kt-addvoice__denoise" onClick={() => { void switchDenoise(); }} aria-pressed={denoise} disabled={busy || recording !== null}>
+              <AudioLines size={14} />
+              <span>{t('fork.voice.denoise', 'Noise suppression')}</span>
             </button>
             {into ? <span className="kt-addvoice__whose">{into.name}</span> : (
               <input

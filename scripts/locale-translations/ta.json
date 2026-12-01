@@ -1175,6 +1175,14 @@
     "en": "What is said in it",
     "text": "பதிவில் பேசிய வார்த்தைகள்"
   },
+  "fork.voice.denoise": {
+    "en": "Noise suppression",
+    "text": "இரைச்சல் குறைப்பு"
+  },
+  "fork.voice.denoiseFailed": {
+    "en": "Noise suppression could not run. The recording is kept as it was.",
+    "text": "இரைச்சலைக் குறைக்க முடியவில்லை. ஒலிப்பதிவு அப்படியே வைக்கப்பட்டுள்ளது."
+  },
   "fork.voice.exportVoice": {
     "en": "Save {{name}} as a file",
     "text": "«{{name}}» குரலைக் கோப்பாகச் சேமி"

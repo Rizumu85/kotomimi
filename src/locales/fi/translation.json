@@ -2199,7 +2199,9 @@
         "gentle": "Lempeä",
         "serious": "Vakava",
         "angry": "Vihainen"
-      }
+      },
+      "denoise": "Kohinanvaimennus",
+      "denoiseFailed": "Kohinanvaimennus ei onnistunut. Tallenne säilyy ennallaan."
     },
     "echoCancellationGate": "Äänenvoimakkuuden mukaan",
     "echoCancellationGateTooltip": "Äänenvoimakkuuden mukaan — kaiuttimia käytettäessä kaiuttimista mikrofoniin vuotava ääni on paljon hiljaisempi kuin puheesi, joten se suodatetaan pois äänenvoimakkuuden perusteella ilman, että äänesi muuttuu.",

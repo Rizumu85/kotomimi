@@ -2199,7 +2199,9 @@
         "gentle": "Yumuşak",
         "serious": "Ciddi",
         "angry": "Kızgın"
-      }
+      },
+      "denoise": "Gürültü azaltma",
+      "denoiseFailed": "Gürültü azaltma çalışmadı. Kayıt olduğu gibi saklandı."
     },
     "echoCancellationGate": "Ses düzeyine göre",
     "echoCancellationGateTooltip": "Ses yüksekliğine göre — hoparlörler için: çaldıkları ses mikrofona sesinizden çok daha kısık döner; bu nedenle ses yüksekliğine göre engellenir ve sesiniz olduğu gibi kalır.",

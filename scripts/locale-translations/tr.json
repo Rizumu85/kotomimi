@@ -1175,6 +1175,14 @@
     "en": "What is said in it",
     "text": "Kayıtta söylenenler"
   },
+  "fork.voice.denoise": {
+    "en": "Noise suppression",
+    "text": "Gürültü azaltma"
+  },
+  "fork.voice.denoiseFailed": {
+    "en": "Noise suppression could not run. The recording is kept as it was.",
+    "text": "Gürültü azaltma çalışmadı. Kayıt olduğu gibi saklandı."
+  },
   "fork.voice.exportVoice": {
     "en": "Save {{name}} as a file",
     "text": "“{{name}}” sesini dosya olarak kaydet"

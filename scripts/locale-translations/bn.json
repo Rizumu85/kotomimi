@@ -1175,6 +1175,14 @@
     "en": "What is said in it",
     "text": "রেকর্ডিংয়ে যা বলা হয়েছে"
   },
+  "fork.voice.denoise": {
+    "en": "Noise suppression",
+    "text": "পটভূমির শব্দ কমানো"
+  },
+  "fork.voice.denoiseFailed": {
+    "en": "Noise suppression could not run. The recording is kept as it was.",
+    "text": "পটভূমির শব্দ কমানো যায়নি। রেকর্ডিংটি আগের মতোই রাখা হয়েছে।"
+  },
   "fork.voice.exportVoice": {
     "en": "Save {{name}} as a file",
     "text": "‘{{name}}’ ফাইল হিসেবে সংরক্ষণ করুন"

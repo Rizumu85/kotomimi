@@ -1175,6 +1175,14 @@
     "en": "What is said in it",
     "text": "متن حرف‌های ضبط‌شده"
   },
+  "fork.voice.denoise": {
+    "en": "Noise suppression",
+    "text": "کاهش نویز"
+  },
+  "fork.voice.denoiseFailed": {
+    "en": "Noise suppression could not run. The recording is kept as it was.",
+    "text": "کاهش نویز انجام نشد. صدای ضبط‌شده بدون تغییر حفظ شد."
+  },
   "fork.voice.exportVoice": {
     "en": "Save {{name}} as a file",
     "text": "ذخیرهٔ «{{name}}» به‌صورت فایل"

@@ -1175,6 +1175,14 @@
     "en": "What is said in it",
     "text": "Ucapan dalam rekaman"
   },
+  "fork.voice.denoise": {
+    "en": "Noise suppression",
+    "text": "Peredam bising"
+  },
+  "fork.voice.denoiseFailed": {
+    "en": "Noise suppression could not run. The recording is kept as it was.",
+    "text": "Peredam bising gagal dijalankan. Rekaman disimpan apa adanya."
+  },
   "fork.voice.exportVoice": {
     "en": "Save {{name}} as a file",
     "text": "Simpan \"{{name}}\" sebagai file"

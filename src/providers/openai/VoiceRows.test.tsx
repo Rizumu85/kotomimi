@@ -4,12 +4,12 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { CLIP_RATE, readAloud } from '../../lib/voice/clip';
+import { CLIP_RATE, clipWav, prepared, readAloud } from '../../lib/voice/clip';
 import { useVoiceLibraryStore, type LibraryVoice } from '../../stores/voiceLibraryStore';
 import { VOICE_DEFAULTS, type VoiceChoice } from './localaiVoice';
 import { VoiceRows } from './VoiceRows';
 
-const recorded = vi.hoisted(() => ({ pcm: new Int16Array(0), stops: 0, cancels: 0, deviceId: undefined as string | undefined, fails: false, opening: null as Promise<void> | null }));
+const recorded = vi.hoisted(() => ({ pcm: new Int16Array(0), stops: 0, cancels: 0, deviceId: undefined as string | undefined, fails: false, opening: null as Promise<void> | null, cleaned: [] as Int16Array[], cleanFails: false, cleanAs: null as Int16Array | null }));
 vi.mock('../../lib/voice/recordClip', () => ({
   recordClip: async (deviceId?: string) => {
     if (recorded.fails) throw new Error('denied');
@@ -18,6 +18,13 @@ vi.mock('../../lib/voice/recordClip', () => ({
     return { level: () => 0.4, stop: async () => { recorded.stops += 1; return recorded.pcm; }, cancel: () => { recorded.cancels += 1; } };
   },
   fileClip: async () => recorded.pcm,
+  // A recording with its noise taken out: the same sound, at another pitch, so which one is kept can be told.
+  denoisedClip: async (pcm: Int16Array) => {
+    if (recorded.cleanFails) throw new Error('no worklet');
+    recorded.cleaned.push(pcm);
+    if (recorded.cleanAs) return recorded.cleanAs;
+    return Int16Array.from(pcm, (_one, i) => Math.round(9000 * Math.sin(i / 7)));
+  },
   FILE_MOST_BYTES: 30 * 1024 * 1024,
   PACK_MOST_BYTES: 48 * 1024 * 1024,
 }));
@@ -40,7 +47,10 @@ beforeEach(() => {
   recorded.cancels = 0;
   recorded.fails = false;
   recorded.opening = null;
-  useVoiceLibraryStore.setState({ voices: [], asked: true, ...library });
+  recorded.cleaned = [];
+  recorded.cleanFails = false;
+  recorded.cleanAs = null;
+  useVoiceLibraryStore.setState({ voices: [], asked: true, denoise: false, ...library });
 });
 afterEach(cleanup);
 
@@ -228,6 +238,76 @@ describe('adding a voice', () => {
     fireEvent.click(dialog.getByRole('button', { name: 'fork.voice.stopRecording' }));
     await waitFor(() => expect(dialog.getByRole('status').textContent).toBe('fork.voice.clipTooShort'));
     expect(dialog.queryByRole('button', { name: 'fork.voice.saveVoice' })).toBeNull();
+  });
+
+  describe('noise suppression', () => {
+    const cleanOf = (pcm: Int16Array) => prepared(Int16Array.from(prepared(pcm, true), (_one, i) => Math.round(9000 * Math.sin(i / 7))), true);
+    const read = async (dialog: ReturnType<typeof open>['dialog']) => {
+      fireEvent.click(dialog.getByRole('button', { name: /^fork\.voice\.(record|recordAgain)$/ }));
+      await waitFor(() => expect(dialog.getByRole('button', { name: 'fork.voice.stopRecording' })).toBeTruthy());
+      fireEvent.click(dialog.getByRole('button', { name: 'fork.voice.stopRecording' }));
+      await waitFor(() => expect(dialog.getByRole('button', { name: 'fork.voice.saveVoice' })).toBeTruthy());
+    };
+    const kept = async (dialog: ReturnType<typeof open>['dialog']) => {
+      await act(async () => { fireEvent.click(dialog.getByRole('button', { name: 'fork.voice.saveVoice' })); });
+      return (library.add.mock.calls[library.add.mock.calls.length - 1][0] as { wav: Uint8Array }).wav;
+    };
+    const denoise = (dialog: ReturnType<typeof open>['dialog']) => dialog.getByRole('button', { name: 'fork.voice.denoise' });
+
+    it('is off at first: a recording is kept as it was heard', async () => {
+      library.add.mockResolvedValue({ ok: true, voice: voice('ccc333', 'fork.voice.myVoice') });
+      const { dialog } = open();
+      await read(dialog);
+      expect(denoise(dialog).getAttribute('aria-pressed')).toBe('false');
+      expect(await kept(dialog)).toEqual(clipWav(prepared(recorded.pcm, true)));
+      expect(recorded.cleaned).toHaveLength(0);
+    });
+
+    it('takes the noise out of what was read already when it is turned on, and is remembered for the next voice', async () => {
+      library.add.mockResolvedValue({ ok: true, voice: voice('ccc333', 'fork.voice.myVoice') });
+      const { dialog } = open();
+      await read(dialog);
+      await act(async () => { fireEvent.click(denoise(dialog)); });
+      expect(denoise(dialog).getAttribute('aria-pressed')).toBe('true');
+      expect(recorded.cleaned).toEqual([prepared(recorded.pcm, true)]);
+      expect(await kept(dialog)).toEqual(clipWav(cleanOf(recorded.pcm)));
+      expect(useVoiceLibraryStore.getState().denoise).toBe(true);
+    });
+
+    it('cleans a new reading at once while it is on, and keeps the reading as heard once it is off again', async () => {
+      useVoiceLibraryStore.setState({ denoise: true });
+      library.add.mockResolvedValue({ ok: true, voice: voice('ccc333', 'fork.voice.myVoice') });
+      const { dialog } = open();
+      await read(dialog);
+      expect(recorded.cleaned).toEqual([prepared(recorded.pcm, true)]);
+      fireEvent.click(denoise(dialog));
+      expect(denoise(dialog).getAttribute('aria-pressed')).toBe('false');
+      expect(await kept(dialog)).toEqual(clipWav(prepared(recorded.pcm, true)));
+    });
+
+    it('keeps a reading whose noise left too little of it, to be saved once it is off', async () => {
+      useVoiceLibraryStore.setState({ denoise: true });
+      recorded.cleanAs = spoken(1);
+      library.add.mockResolvedValue({ ok: true, voice: voice('ccc333', 'fork.voice.myVoice') });
+      const { dialog } = open();
+      await read(dialog);
+      expect(dialog.getByRole('status').textContent).toBe('fork.voice.clipTooShort');
+      expect((dialog.getByRole('button', { name: 'fork.voice.saveVoice' }) as HTMLButtonElement).disabled).toBe(true);
+      fireEvent.click(denoise(dialog));
+      expect((dialog.getByRole('button', { name: 'fork.voice.saveVoice' }) as HTMLButtonElement).disabled).toBe(false);
+      expect(await kept(dialog)).toEqual(clipWav(prepared(recorded.pcm, true)));
+    });
+
+    it('turns itself off and says so where it cannot run, keeping the reading as heard', async () => {
+      recorded.cleanFails = true;
+      library.add.mockResolvedValue({ ok: true, voice: voice('ccc333', 'fork.voice.myVoice') });
+      const { dialog } = open();
+      await read(dialog);
+      await act(async () => { fireEvent.click(denoise(dialog)); });
+      expect(dialog.getByRole('status').textContent).toBe('fork.voice.denoiseFailed');
+      expect(denoise(dialog).getAttribute('aria-pressed')).toBe('false');
+      expect(await kept(dialog)).toEqual(clipWav(prepared(recorded.pcm, true)));
+    });
   });
 
   it('says so where the microphone cannot be opened', async () => {

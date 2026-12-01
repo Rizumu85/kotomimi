@@ -2199,7 +2199,9 @@
         "gentle": "Dịu dàng",
         "serious": "Nghiêm túc",
         "angry": "Tức giận"
-      }
+      },
+      "denoise": "Giảm tiếng ồn",
+      "denoiseFailed": "Không thể giảm tiếng ồn. Bản ghi âm được giữ nguyên."
     },
     "echoCancellationGate": "Theo âm lượng",
     "echoCancellationGateTooltip": "Theo âm lượng — khi dùng loa: âm thanh từ loa lọt vào mic nhỏ hơn nhiều so với giọng bạn, nên được chặn theo âm lượng và giọng bạn không bị ảnh hưởng.",

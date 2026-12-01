@@ -2183,6 +2183,8 @@
       "micDenied": "The microphone could not be opened.",
       "clipUnreadable": "This file could not be read.",
       "clipFailed": "The voice could not be added.",
+      "denoise": "Noise suppression",
+      "denoiseFailed": "Noise suppression could not run. The recording is kept as it was.",
       "exportVoice": "Save {{name}} as a file",
       "removeVoice": "Remove {{name}}",
       "renameVoice": "Rename {{name}}",

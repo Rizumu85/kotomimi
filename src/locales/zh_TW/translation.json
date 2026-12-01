@@ -2183,6 +2183,8 @@
       "micDenied": "麥克風沒能打開。",
       "clipUnreadable": "這個檔案讀不了。",
       "clipFailed": "音色沒能新增。",
+      "denoise": "降噪",
+      "denoiseFailed": "降噪無法執行，錄音照原樣保留。",
       "exportVoice": "把「{{name}}」存成檔案",
       "removeVoice": "刪除「{{name}}」",
       "renameVoice": "為「{{name}}」改名",

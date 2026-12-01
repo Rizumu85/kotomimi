@@ -2199,7 +2199,9 @@
         "gentle": "Zachtaardig",
         "serious": "Serieus",
         "angry": "Boos"
-      }
+      },
+      "denoise": "Ruisonderdrukking",
+      "denoiseFailed": "Ruisonderdrukking is niet gelukt. De opname blijft ongewijzigd."
     },
     "echoCancellationGate": "Op volume",
     "echoCancellationGateTooltip": "Op volume — voor luidsprekers: wat ze afspelen komt veel zachter terug in de microfoon dan je stem, dus wordt het op volume tegengehouden en blijft je stem zoals die is.",

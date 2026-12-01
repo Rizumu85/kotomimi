@@ -1179,6 +1179,14 @@
     "en": "What is said in it",
     "text": "Wat er in de opname wordt gezegd"
   },
+  "fork.voice.denoise": {
+    "en": "Noise suppression",
+    "text": "Ruisonderdrukking"
+  },
+  "fork.voice.denoiseFailed": {
+    "en": "Noise suppression could not run. The recording is kept as it was.",
+    "text": "Ruisonderdrukking is niet gelukt. De opname blijft ongewijzigd."
+  },
   "fork.voice.exportVoice": {
     "en": "Save {{name}} as a file",
     "text": "‘{{name}}’ opslaan als bestand"

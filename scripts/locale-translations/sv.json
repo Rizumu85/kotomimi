@@ -1179,6 +1179,14 @@
     "en": "What is said in it",
     "text": "Vad som sägs i inspelningen"
   },
+  "fork.voice.denoise": {
+    "en": "Noise suppression",
+    "text": "Brusreducering"
+  },
+  "fork.voice.denoiseFailed": {
+    "en": "Noise suppression could not run. The recording is kept as it was.",
+    "text": "Brusreduceringen kunde inte köras. Inspelningen behålls som den är."
+  },
   "fork.voice.exportVoice": {
     "en": "Save {{name}} as a file",
     "text": "Spara ”{{name}}” som fil"

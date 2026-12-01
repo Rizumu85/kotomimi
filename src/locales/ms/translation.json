@@ -2199,7 +2199,9 @@
         "gentle": "Lembut",
         "serious": "Serius",
         "angry": "Marah"
-      }
+      },
+      "denoise": "Pengurangan hingar",
+      "denoiseFailed": "Pengurangan hingar gagal dijalankan. Rakaman asal dikekalkan."
     },
     "echoCancellationGate": "Ikut kelantangan",
     "echoCancellationGateTooltip": "Mengikut kelantangan — untuk pembesar suara: bunyi yang dimainkan masuk semula ke mikrofon jauh lebih perlahan daripada suara anda, jadi ia ditapis berdasarkan kelantangan tanpa menjejaskan suara anda.",

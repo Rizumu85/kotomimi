@@ -1175,6 +1175,14 @@
     "en": "What is said in it",
     "text": "రికార్డింగ్‌లో చెప్పిన మాటలు"
   },
+  "fork.voice.denoise": {
+    "en": "Noise suppression",
+    "text": "నేపథ్య శబ్దం తగ్గింపు"
+  },
+  "fork.voice.denoiseFailed": {
+    "en": "Noise suppression could not run. The recording is kept as it was.",
+    "text": "నేపథ్య శబ్దాన్ని తగ్గించలేకపోయాం. రికార్డింగ్ యథాతథంగా ఉంది."
+  },
   "fork.voice.exportVoice": {
     "en": "Save {{name}} as a file",
     "text": "‘{{name}}’ను ఫైల్‌గా సేవ్ చేయండి"

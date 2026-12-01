@@ -1175,6 +1175,14 @@
     "en": "What is said in it",
     "text": "คำพูดในคลิปเสียง"
   },
+  "fork.voice.denoise": {
+    "en": "Noise suppression",
+    "text": "ลดเสียงรบกวน"
+  },
+  "fork.voice.denoiseFailed": {
+    "en": "Noise suppression could not run. The recording is kept as it was.",
+    "text": "ไม่สามารถลดเสียงรบกวนได้ ระบบเก็บเสียงที่บันทึกไว้ตามเดิม"
+  },
   "fork.voice.exportVoice": {
     "en": "Save {{name}} as a file",
     "text": "บันทึก “{{name}}” เป็นไฟล์"

@@ -2199,7 +2199,9 @@
         "gentle": "Doux",
         "serious": "Sérieux",
         "angry": "En colère"
-      }
+      },
+      "denoise": "Réduction du bruit",
+      "denoiseFailed": "La réduction du bruit n’a pas pu être appliquée. L’enregistrement est conservé tel quel."
     },
     "echoCancellationGate": "Par volume",
     "echoCancellationGateTooltip": "Selon le volume — avec des haut-parleurs : le son qui revient dans le micro est bien moins fort que votre voix, il est donc écarté selon son volume, sans modifier votre voix.",

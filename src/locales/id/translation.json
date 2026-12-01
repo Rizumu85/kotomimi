@@ -2199,7 +2199,9 @@
         "gentle": "Lembut",
         "serious": "Serius",
         "angry": "Marah"
-      }
+      },
+      "denoise": "Peredam bising",
+      "denoiseFailed": "Peredam bising gagal dijalankan. Rekaman disimpan apa adanya."
     },
     "echoCancellationGate": "Berdasarkan volume",
     "echoCancellationGateTooltip": "Berdasarkan volume — untuk pengeras suara: suara yang diputar masuk kembali ke mikrofon jauh lebih pelan daripada suara Anda, jadi disaring berdasarkan volumenya dan suara Anda tetap seperti semula.",

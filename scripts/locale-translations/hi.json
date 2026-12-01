@@ -1175,6 +1175,14 @@
     "en": "What is said in it",
     "text": "रिकॉर्डिंग में क्या कहा गया है"
   },
+  "fork.voice.denoise": {
+    "en": "Noise suppression",
+    "text": "शोर कम करें"
+  },
+  "fork.voice.denoiseFailed": {
+    "en": "Noise suppression could not run. The recording is kept as it was.",
+    "text": "शोर कम करने की प्रक्रिया शुरू नहीं हो सकी। रिकॉर्डिंग जैसी थी, वैसी ही रखी गई है।"
+  },
   "fork.voice.exportVoice": {
     "en": "Save {{name}} as a file",
     "text": "«{{name}}» को फ़ाइल में सेव करें"

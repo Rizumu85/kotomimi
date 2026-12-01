@@ -415,3 +415,40 @@ button.kt-myvoices__lang {
   width: auto;
   padding: 0 8px 0 6px;
 }
+
+// Noise suppression for every recording here: on in the brand's colour.
+.kt-addvoice__denoise {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: vars.$font-caption;
+  color: vars.$text-secondary;
+  background: transparent;
+  border: 1px solid vars.$border-default;
+  border-radius: vars.$radius-sm;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: vars.$text-primary;
+    border-color: vars.$text-muted;
+  }
+
+  &[aria-pressed='true'] {
+    color: tk.$color-primary;
+    border-color: tk.$color-primary;
+  }
+
+  &:disabled {
+    opacity: vars.$disabled-opacity;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: vars.$focus-ring-width solid vars.$focus-ring-color;
+    outline-offset: 1px;
+  }
+}

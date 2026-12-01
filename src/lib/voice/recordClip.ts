@@ -3,7 +3,11 @@
  * a voice of. The microphone is opened plain — no echo cancellation, noise suppression or automatic gain — so that
  * what is cloned is the voice as it is.
  */
+import rnnoiseWorkletPath from '@sapphi-red/web-noise-suppressor/rnnoiseWorklet.js?url';
+import rnnoiseWasmPath from '@sapphi-red/web-noise-suppressor/rnnoise.wasm?url';
+import rnnoiseSimdWasmPath from '@sapphi-red/web-noise-suppressor/rnnoise_simd.wasm?url';
 import { decodeToContract } from './liveVoice';
+import { denoiseWith, type Rnnoise } from './denoise';
 
 export interface ClipRecording {
   /** How loud the microphone is now, 0 to 1: for a meter while it records. */
@@ -85,4 +89,18 @@ export const PACK_MOST_BYTES = 48 * 1024 * 1024;
 export async function fileClip(file: Blob): Promise<Int16Array> {
   if (file.size > FILE_MOST_BYTES) throw new Error('The file is too large to be a recording of a voice.');
   return decodeToContract(await file.arrayBuffer());
+}
+
+let rnnoise: Promise<Rnnoise> | null = null;
+
+/** A recording (`recordClip`, `fileClip`) with its noise taken out (`denoise.ts`). Rejects where that cannot run. */
+export async function denoisedClip(pcm: Int16Array): Promise<Int16Array> {
+  rnnoise ??= import('@sapphi-red/web-noise-suppressor').then(async ({ loadRnnoise, RnnoiseWorkletNode }) => ({
+    wasmBinary: await loadRnnoise({ url: rnnoiseWasmPath, simdUrl: rnnoiseSimdWasmPath }),
+    workletUrl: rnnoiseWorkletPath,
+    Node: RnnoiseWorkletNode as unknown as Rnnoise['Node'],
+  }));
+  // One that failed to load is tried again the next time.
+  rnnoise.catch(() => { rnnoise = null; });
+  return denoiseWith(await rnnoise, pcm);
 }

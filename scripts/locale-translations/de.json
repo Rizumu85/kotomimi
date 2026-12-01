@@ -1179,6 +1179,14 @@
     "en": "What is said in it",
     "text": "Gesprochener Text"
   },
+  "fork.voice.denoise": {
+    "en": "Noise suppression",
+    "text": "Geräuschunterdrückung"
+  },
+  "fork.voice.denoiseFailed": {
+    "en": "Noise suppression could not run. The recording is kept as it was.",
+    "text": "Die Geräuschunterdrückung konnte nicht ausgeführt werden. Die Aufnahme bleibt unverändert."
+  },
   "fork.voice.exportVoice": {
     "en": "Save {{name}} as a file",
     "text": "„{{name}}“ als Datei speichern"

@@ -1175,6 +1175,14 @@
     "en": "What is said in it",
     "text": "録音で話した内容"
   },
+  "fork.voice.denoise": {
+    "en": "Noise suppression",
+    "text": "ノイズ抑制"
+  },
+  "fork.voice.denoiseFailed": {
+    "en": "Noise suppression could not run. The recording is kept as it was.",
+    "text": "ノイズ抑制を実行できませんでした。録音はそのまま残ります。"
+  },
   "fork.voice.exportVoice": {
     "en": "Save {{name}} as a file",
     "text": "「{{name}}」をファイルに保存"

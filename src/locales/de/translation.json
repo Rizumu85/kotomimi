@@ -2199,7 +2199,9 @@
         "gentle": "Sanft",
         "serious": "Ernst",
         "angry": "Wütend"
-      }
+      },
+      "denoise": "Geräuschunterdrückung",
+      "denoiseFailed": "Die Geräuschunterdrückung konnte nicht ausgeführt werden. Die Aufnahme bleibt unverändert."
     },
     "echoCancellationGate": "Nach Lautstärke",
     "echoCancellationGateTooltip": "Nach Lautstärke – für Lautsprecher: Der Ton aus den Lautsprechern gelangt viel leiser als deine Stimme ins Mikrofon und wird deshalb nach Lautstärke ausgefiltert. Deine Stimme bleibt unverändert.",

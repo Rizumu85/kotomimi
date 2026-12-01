@@ -2199,7 +2199,9 @@
         "gentle": "やさしい",
         "serious": "真剣",
         "angry": "怒り"
-      }
+      },
+      "denoise": "ノイズ抑制",
+      "denoiseFailed": "ノイズ抑制を実行できませんでした。録音はそのまま残ります。"
     },
     "echoCancellationGate": "音量で判定",
     "echoCancellationGateTooltip": "音量で判定 — スピーカー使用時：スピーカーからマイクに回り込む音はあなたの声よりはるかに小さいため、音量で除外し、あなたの声はそのままにします。",

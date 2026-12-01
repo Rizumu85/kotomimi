@@ -1171,6 +1171,14 @@
     "en": "What is said in it",
     "text": "Що сказано в записі"
   },
+  "fork.voice.denoise": {
+    "en": "Noise suppression",
+    "text": "Шумозаглушення"
+  },
+  "fork.voice.denoiseFailed": {
+    "en": "Noise suppression could not run. The recording is kept as it was.",
+    "text": "Не вдалося запустити шумозаглушення. Запис збережено без змін."
+  },
   "fork.voice.exportVoice": {
     "en": "Save {{name}} as a file",
     "text": "Зберегти «{{name}}» у файл"

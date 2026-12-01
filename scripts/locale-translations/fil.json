@@ -1227,6 +1227,14 @@
     "en": "What is said in it",
     "text": "Sinabi sa rekording"
   },
+  "fork.voice.denoise": {
+    "en": "Noise suppression",
+    "text": "Pagbawas ng ingay"
+  },
+  "fork.voice.denoiseFailed": {
+    "en": "Noise suppression could not run. The recording is kept as it was.",
+    "text": "Hindi gumana ang pagbawas ng ingay. Walang binago sa nairekord."
+  },
   "fork.voice.exportVoice": {
     "en": "Save {{name}} as a file",
     "text": "I-save ang «{{name}}» bilang file"

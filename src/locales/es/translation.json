@@ -2199,7 +2199,9 @@
         "gentle": "Tierno",
         "serious": "Serio",
         "angry": "Enfadado"
-      }
+      },
+      "denoise": "Reducción de ruido",
+      "denoiseFailed": "No se pudo aplicar la reducción de ruido. La grabación se conserva tal cual."
     },
     "echoCancellationGate": "Por volumen",
     "echoCancellationGateTooltip": "Por volumen — para altavoces: el sonido que reproducen se filtra al micrófono mucho más bajo que tu voz, así que se bloquea por su volumen y tu voz queda intacta.",

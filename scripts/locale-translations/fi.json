@@ -1171,6 +1171,14 @@
     "en": "What is said in it",
     "text": "Äänitteellä sanotut sanat"
   },
+  "fork.voice.denoise": {
+    "en": "Noise suppression",
+    "text": "Kohinanvaimennus"
+  },
+  "fork.voice.denoiseFailed": {
+    "en": "Noise suppression could not run. The recording is kept as it was.",
+    "text": "Kohinanvaimennus ei onnistunut. Tallenne säilyy ennallaan."
+  },
   "fork.voice.exportVoice": {
     "en": "Save {{name}} as a file",
     "text": "Tallenna «{{name}}» tiedostoon"

@@ -1171,6 +1171,14 @@
     "en": "What is said in it",
     "text": "Apa yang disebut dalam rakaman"
   },
+  "fork.voice.denoise": {
+    "en": "Noise suppression",
+    "text": "Pengurangan hingar"
+  },
+  "fork.voice.denoiseFailed": {
+    "en": "Noise suppression could not run. The recording is kept as it was.",
+    "text": "Pengurangan hingar gagal dijalankan. Rakaman asal dikekalkan."
+  },
   "fork.voice.exportVoice": {
     "en": "Save {{name}} as a file",
     "text": "Simpan {{name}} sebagai fail"

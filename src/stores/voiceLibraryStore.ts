@@ -42,6 +42,12 @@ interface VoiceLibraryState {
   voices: readonly LibraryVoice[];
   /** The main process has said what there is. */
   asked: boolean;
+  /**
+   * Noise suppression for a recording made or chosen to add (`AddVoiceDialog`), as it was last: a microphone that needs
+   * it needs it every time. Kept while the app runs. Off at first: a recording as it is clones best.
+   */
+  denoise: boolean;
+  setDenoise(on: boolean): void;
   refresh(): Promise<void>;
   /** `to`: the voice this recording belongs to, replacing any in the same language and tone. */
   add(voice: { name: string; text: string; language: string; wav: Uint8Array; to?: string; tone?: string }): Promise<VoiceAdded>;
@@ -74,6 +80,8 @@ export const useVoiceLibraryStore = create<VoiceLibraryState>()(
     return {
       voices: [],
       asked: false,
+      denoise: false,
+      setDenoise: (on) => set({ denoise: on }),
       refresh: async () => {
         const api = electron();
         if (!api) { set({ asked: true }); return; }
