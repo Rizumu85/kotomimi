@@ -59,6 +59,14 @@
     "en": "Text",
     "text": "Texte"
   },
+  "fork.amdVulkan.label": {
+    "en": "AMD compatibility mode",
+    "text": "Mode de compatibilité AMD"
+  },
+  "fork.amdVulkan.tooltip": {
+    "en": "Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.",
+    "text": "Option expérimentale pour les cartes graphiques AMD. Si l’application ou un jeu plante, activez cette option pour que les moteurs évitent une partie du pilote qui peut provoquer des plantages sur les cartes AMD récentes. Les moteurs redémarrent à chaque changement de cette option."
+  },
   "fork.apart.merge": {
     "en": "Hear both sides in one place",
     "text": "Écouter les deux côtés au même endroit"
@@ -344,12 +352,16 @@
     "text": "Ne peut pas fonctionner"
   },
   "fork.fit.hint": {
-    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models.",
-    "text": "Nécessite environ {{need}} de mémoire vidéo. Les autres modèles en laissent environ {{left}} de disponible."
+    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models and programs.",
+    "text": "Il faut environ {{need}} de mémoire vidéo. Il en reste environ {{left}} après prise en compte des autres modèles et programmes."
   },
   "fork.fit.maybeSlow": {
     "en": "May lag",
     "text": "Risque de ralentissements"
+  },
+  "fork.fit.runTooBig": {
+    "en": "The models together may not fit in video memory: they may slow down or stop. Smaller ones are in Settings.",
+    "text": "Ensemble, ces modèles risquent de dépasser la mémoire vidéo disponible. Ils peuvent ralentir ou s’arrêter en cours de route. Vous pouvez choisir des modèles plus petits dans les paramètres."
   },
   "fork.fit.smooth": {
     "en": "Runs smoothly",
@@ -750,6 +762,10 @@
   "fork.lessons.vrchat.text": {
     "en": "Playing VRChat? Press here to send your translations to its chatbox.",
     "text": "Vous jouez à VRChat ? Appuyez ici pour envoyer vos traductions dans sa chatbox."
+  },
+  "fork.logs.open": {
+    "en": "Open logs folder",
+    "text": "Ouvrir le dossier des journaux"
   },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",

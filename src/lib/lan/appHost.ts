@@ -5,6 +5,7 @@ import { FIREWALL_UNKNOWN, firewallAnswer, type LanFirewall } from './protocol';
 import { appLanModels } from './appModels';
 import { nativeCoachAnswer, nativeKnown, nativeTranslator, nativeRecognizer } from './nativeShare';
 import { holdNative, voiceTaken, voiceUp } from '../../providers/openai/localaiNative';
+import { useNativeVoiceStore } from '../../stores/nativeEngineStore';
 import { NATIVE_COACH_EXTRA } from '../../providers/openai/nativeCoaches';
 
 interface ElectronApi {
@@ -58,7 +59,11 @@ export function createAppLanHost(onClients: (count: number) => void, onAsked?: (
       // Asked as this computer asks it for itself, unless the device says otherwise.
       coach: { answer: (model, messages, extra) => nativeCoachAnswer(model, messages, { ...NATIVE_COACH_EXTRA, ...extra }), hold: () => holdNative('coach') },
       // The voice engine, one model at a time: a device is not given another than the one someone is using.
-      voice: { busy: (model) => { const taken = voiceTaken(); return taken !== null && taken !== model; }, up: (model) => voiceUp(model), hold: () => holdNative('voice') },
+      voice: { busy: (model) => { const taken = voiceTaken(); return taken !== null && taken !== model; }, up: async (model) => {
+        const { run } = useNativeVoiceStore.getState().status;
+        if (run.model === model && run.state === 'failed') throw new Error('The voice engine is not up with this model.');
+        await voiceUp(model);
+      }, hold: () => holdNative('voice') },
     },
     clock: realClock,
     onClients,

@@ -2084,7 +2084,8 @@
       "smooth": "Chạy mượt",
       "maybeSlow": "Có thể bị giật",
       "cannot": "Không chạy được",
-      "hint": "Cần khoảng {{need}} bộ nhớ đồ họa; sau khi trừ các mô hình khác, còn khoảng {{left}}."
+      "hint": "Cần khoảng {{need}} bộ nhớ đồ họa. Sau khi tính phần các mô hình khác và các chương trình khác sử dụng, còn khoảng {{left}}.",
+      "runTooBig": "Các mô hình này có thể cần nhiều bộ nhớ đồ họa hơn mức hiện có, nên có thể chạy chậm hoặc dừng giữa chừng. Bạn có thể chọn mô hình nhỏ hơn trong Cài đặt."
     },
     "gap": {
       "cannot": "{{model}} không nhận dạng được {{languages}}",
@@ -2232,6 +2233,13 @@
         "name": "Giao diện phụ đề",
         "text": "Cỡ chữ, màu và nền của phụ đề đều chỉnh trong bánh răng này."
       }
+    },
+    "amdVulkan": {
+      "label": "Chế độ tương thích AMD",
+      "tooltip": "Tính năng thử nghiệm dành cho card đồ họa AMD. Hãy bật chế độ này nếu ứng dụng hoặc trò chơi bị sập khi đang chạy. Các bộ xử lý sẽ tránh dùng phần dễ gây lỗi trong trình điều khiển của các card AMD đời mới. Các bộ xử lý sẽ khởi động lại khi bạn bật hoặc tắt chế độ này."
+    },
+    "logs": {
+      "open": "Mở thư mục nhật ký"
     }
   }
 }

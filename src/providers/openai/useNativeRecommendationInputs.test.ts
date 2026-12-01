@@ -1,11 +1,13 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useLanStore } from '../../stores/lanStore';
+import { readOtherGpuMemory, settingsOtherGpuMemory } from './nativeMemory';
 import { useNativeRecommendationInputs } from './useNativeRecommendationInputs';
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   useLanStore.setState({ enabled: false });
 });
 
@@ -44,6 +46,34 @@ describe('native recommendation inputs', () => {
     const { result } = renderHook(useNativeRecommendationInputs);
     await act(async () => {});
     expect(result.current).toEqual({ memoryMB: null, lending: true });
+  });
+
+  it('shares a Windows settings read for 30 seconds and reads fresh for a run', async () => {
+    vi.spyOn(window.navigator, 'platform', 'get').mockReturnValue('Win32');
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1000);
+    const invoke = vi.fn().mockResolvedValueOnce({ othersMB: 0 }).mockResolvedValueOnce({ othersMB: 3500 }).mockRejectedValueOnce(new Error('unavailable'));
+    vi.stubGlobal('electron', { invoke });
+    const first = settingsOtherGpuMemory();
+    expect(settingsOtherGpuMemory()).toBe(first);
+    expect(await first).toBe(0);
+    now.mockReturnValue(30_999);
+    expect(await settingsOtherGpuMemory()).toBe(0);
+    expect(await readOtherGpuMemory()).toBe(3500);
+    expect(invoke).toHaveBeenCalledTimes(2);
+    now.mockReturnValue(31_000);
+    expect(await settingsOtherGpuMemory()).toBeNull();
+    expect(invoke).toHaveBeenCalledTimes(3);
+    expect(invoke).toHaveBeenCalledWith('gpu-memory:get');
+  });
+
+  it('skips other platforms and leaves a malformed Windows reading unknown', async () => {
+    const platform = vi.spyOn(window.navigator, 'platform', 'get').mockReturnValue('MacIntel');
+    const invoke = vi.fn().mockResolvedValue({ othersMB: '0' });
+    vi.stubGlobal('electron', { invoke });
+    expect(await readOtherGpuMemory()).toBeNull();
+    expect(invoke).not.toHaveBeenCalled();
+    platform.mockReturnValue('Win32');
+    expect(await readOtherGpuMemory()).toBeNull();
   });
 
   it('works in a browser without Electron', async () => {

@@ -59,6 +59,14 @@
     "en": "Text",
     "text": "Text"
   },
+  "fork.amdVulkan.label": {
+    "en": "AMD compatibility mode",
+    "text": "Kompatibilitetsläge för AMD"
+  },
+  "fork.amdVulkan.tooltip": {
+    "en": "Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.",
+    "text": "Experimentellt läge för AMD-grafikkort. Slå på det om appen eller ett spel kraschar när översättningen körs. Motorerna undviker då den del av drivrutinen som kan orsaka krascher på nyare AMD-kort. Motorerna startas om när du ändrar inställningen."
+  },
   "fork.apart.merge": {
     "en": "Hear both sides in one place",
     "text": "Lyssna på båda sidor på samma ställe"
@@ -344,12 +352,16 @@
     "text": "Kan inte köras"
   },
   "fork.fit.hint": {
-    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models.",
-    "text": "Behöver cirka {{need}} grafikminne. Cirka {{left}} finns kvar när de andra modellerna har räknats bort."
+    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models and programs.",
+    "text": "Kräver cirka {{need}} grafikminne. När övriga modeller och program har tagit sitt finns cirka {{left}} kvar."
   },
   "fork.fit.maybeSlow": {
     "en": "May lag",
     "text": "Kan hacka"
+  },
+  "fork.fit.runTooBig": {
+    "en": "The models together may not fit in video memory: they may slow down or stop. Smaller ones are in Settings.",
+    "text": "Modellerna kanske inte får plats i grafikminnet samtidigt. De kan då gå långsammare eller stanna. Du kan byta till mindre modeller i inställningarna."
   },
   "fork.fit.smooth": {
     "en": "Runs smoothly",
@@ -750,6 +762,10 @@
   "fork.lessons.vrchat.text": {
     "en": "Playing VRChat? Press here to send your translations to its chatbox.",
     "text": "Spelar du VRChat? Tryck här för att skicka översättningarna till dess chattruta."
+  },
+  "fork.logs.open": {
+    "en": "Open logs folder",
+    "text": "Öppna loggmappen"
   },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",

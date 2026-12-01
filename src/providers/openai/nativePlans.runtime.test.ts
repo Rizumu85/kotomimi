@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LOCALAI_DEFAULTS, buildLocalAI, checkLocalAIWithNative, prepareLocalAI, runSideHearing } from './localai';
+import { LOCALAI_DEFAULTS, buildLocalAI, checkLocalAIWithNative, nativeRunModelIds, prepareLocalAI, runSideHearing } from './localai';
 import { nativeGap, nativePicked, nativeUp } from './localaiNative';
 import { nativePlans } from './nativePlans';
 import { useNativeEngineStore, useNativeTranslatorStore } from '../../stores/nativeEngineStore';
@@ -21,6 +21,9 @@ describe('plans and actual native stages agree', () => {
     useNativeEngineStore.setState({ status: status([x, qwen]) });
     useNativeTranslatorStore.setState({ status: status(['index-translate-2b']) });
     const plan = nativePlans({ settings, pair, platform: 'win32', memoryMB: 8192, lending: false, downloaded: [x, qwen] }).plans[1];
+    const withVoice = { ...settings, speak: { ...settings.speak, on: true, at: 'device' as const }, coach: true, coachAt: 'device' as const };
+    expect(nativeRunModelIds(withVoice, pair, ['speaker', 'participant'])).toEqual([x, qwen, settings.translateNativeModel, withVoice.speak.nativeModel, withVoice.coachNativeModel]);
+    expect(nativeRunModelIds(withVoice, pair, ['participant'])).toEqual([qwen, settings.translateNativeModel]);
     expect(plan.speaker.model).toBe(x);
     expect(plan.participant.model).toBe(qwen);
     const shared = { ...SHARED, models: [], reversed: (direction: { source: string }) => direction.source === 'ja' };

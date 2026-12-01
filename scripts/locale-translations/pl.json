@@ -59,6 +59,14 @@
     "en": "Text",
     "text": "Tekst"
   },
+  "fork.amdVulkan.label": {
+    "en": "AMD compatibility mode",
+    "text": "Tryb zgodności z kartami AMD"
+  },
+  "fork.amdVulkan.tooltip": {
+    "en": "Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.",
+    "text": "Funkcja eksperymentalna dla kart graficznych AMD. Włącz ją, jeśli podczas pracy aplikacji ona lub gra się zawiesza albo niespodziewanie zamyka. W tym trybie silniki omijają część sterownika, która może powodować awarie na nowszych kartach AMD. Zmiana ustawienia uruchomi silniki ponownie."
+  },
   "fork.apart.merge": {
     "en": "Hear both sides in one place",
     "text": "Słuchaj obu stron w jednym miejscu"
@@ -344,12 +352,16 @@
     "text": "Nie da się uruchomić"
   },
   "fork.fit.hint": {
-    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models.",
-    "text": "Wymaga około {{need}} pamięci graficznej. Po uwzględnieniu pozostałych modeli zostaje około {{left}}."
+    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models and programs.",
+    "text": "Potrzeba ok. {{need}} pamięci karty graficznej. Po uwzględnieniu pozostałych modeli i programów zostaje ok. {{left}}."
   },
   "fork.fit.maybeSlow": {
     "en": "May lag",
     "text": "Może się zacinać"
+  },
+  "fork.fit.runTooBig": {
+    "en": "The models together may not fit in video memory: they may slow down or stop. Smaller ones are in Settings.",
+    "text": "Wszystkie modele razem mogą się nie zmieścić w pamięci karty graficznej. Mogą wtedy działać wolniej lub przestać działać w trakcie pracy. W ustawieniach możesz wybrać mniejsze modele."
   },
   "fork.fit.smooth": {
     "en": "Runs smoothly",
@@ -750,6 +762,10 @@
   "fork.lessons.vrchat.text": {
     "en": "Playing VRChat? Press here to send your translations to its chatbox.",
     "text": "Grasz w VRChat? Naciśnij tutaj, aby wysyłać tłumaczenia do jego czatu."
+  },
+  "fork.logs.open": {
+    "en": "Open logs folder",
+    "text": "Otwórz folder z logami"
   },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",

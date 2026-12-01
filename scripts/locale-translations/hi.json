@@ -55,6 +55,14 @@
     "en": "Text",
     "text": "पाठ"
   },
+  "fork.amdVulkan.label": {
+    "en": "AMD compatibility mode",
+    "text": "AMD संगतता मोड"
+  },
+  "fork.amdVulkan.tooltip": {
+    "en": "Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.",
+    "text": "यह AMD ग्राफ़िक्स कार्ड के लिए एक प्रायोगिक सुविधा है। अगर इस्तेमाल के दौरान ऐप या गेम क्रैश हो जाए, तो इसे चालू करें। इंजन नए AMD कार्ड के ड्राइवर के उस हिस्से का इस्तेमाल नहीं करेंगे जिससे क्रैश हो सकता है। यह सेटिंग बदलने पर इंजन फिर से शुरू होंगे।"
+  },
   "fork.apart.merge": {
     "en": "Hear both sides in one place",
     "text": "दोनों तरफ़ की बातें एक जगह सुनें"
@@ -340,12 +348,16 @@
     "text": "नहीं चल सकता"
   },
   "fork.fit.hint": {
-    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models.",
-    "text": "लगभग {{need}} वीडियो मेमोरी चाहिए। दूसरे मॉडल की मेमोरी निकालकर लगभग {{left}} बचती है।"
+    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models and programs.",
+    "text": "लगभग {{need}} वीडियो मेमोरी चाहिए। बाकी मॉडल और प्रोग्राम जो मेमोरी इस्तेमाल कर रहे हैं, उसे छोड़कर करीब {{left}} बची है।"
   },
   "fork.fit.maybeSlow": {
     "en": "May lag",
     "text": "अटक सकता है"
+  },
+  "fork.fit.runTooBig": {
+    "en": "The models together may not fit in video memory: they may slow down or stop. Smaller ones are in Settings.",
+    "text": "इन सभी मॉडल के लिए वीडियो मेमोरी कम पड़ सकती है। ये धीमे चल सकते हैं या बीच में रुक सकते हैं। सेटिंग्स में छोटे मॉडल चुन सकते हैं।"
   },
   "fork.fit.smooth": {
     "en": "Runs smoothly",
@@ -746,6 +758,10 @@
   "fork.lessons.vrchat.text": {
     "en": "Playing VRChat? Press here to send your translations to its chatbox.",
     "text": "VRChat खेल रहे हैं? अनुवाद उसके चैटबॉक्स में भेजने के लिए यहाँ दबाएँ।"
+  },
+  "fork.logs.open": {
+    "en": "Open logs folder",
+    "text": "लॉग फ़ोल्डर खोलें"
   },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",

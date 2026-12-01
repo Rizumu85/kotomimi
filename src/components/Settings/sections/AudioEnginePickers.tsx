@@ -14,6 +14,40 @@ interface AudioEngineState { cudaCapable: boolean; build: Build; using: 'cuda' |
 
 const electron = () => (window as unknown as { electron?: { invoke(channel: string, data?: unknown): Promise<unknown> } }).electron;
 
+interface AmdVulkanState { amd: boolean; on: boolean }
+
+/**
+ * Fork: an experimental switch on a computer with an AMD graphics card (Windows): the engines leave out the Vulkan path
+ * AMD's driver has crashed in on its newest cards (`GGML_VK_DISABLE_COOPMAT`, electron/main.js). Shown on such a
+ * computer only. Not while a session runs: a change starts the engines again.
+ */
+export function AmdVulkanSwitch({ disabled }: { disabled: boolean }) {
+  const { t } = useTranslation();
+  const [state, setState] = useState<AmdVulkanState | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let gone = false;
+    void electron()?.invoke('amd-vulkan:get').then((got) => { if (!gone) setState((got as AmdVulkanState | null) ?? null); }).catch(() => undefined);
+    return () => { gone = true; };
+  }, []);
+  if (!state?.amd) return null;
+  const flip = () => {
+    setBusy(true);
+    void electron()?.invoke('amd-vulkan:set', { on: !state.on })
+      .then((got) => { if (got) setState(got as AmdVulkanState); })
+      .catch(() => undefined)
+      .finally(() => setBusy(false));
+  };
+  return (
+    <Tooltip content={t('fork.amdVulkan.tooltip', 'Experimental, for AMD graphics cards: if the app or games crash while it runs, turn this on. The engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.')} position="top">
+      <button type="button" role="switch" aria-checked={state.on} className={`help-link help-link--toggle${state.on ? ' is-on' : ''}`} onClick={flip} disabled={disabled || busy}>
+        <span className="help-link__switch" aria-hidden="true" />
+        <span>{t('fork.amdVulkan.label', 'AMD compatibility mode')}</span>
+      </button>
+    </Tooltip>
+  );
+}
+
 export function AudioEnginePickers({ disabled }: { disabled: boolean }) {
   const { t } = useTranslation();
   const [state, setState] = useState<AudioEngineState | null>(null);

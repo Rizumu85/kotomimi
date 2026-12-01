@@ -55,6 +55,14 @@
     "en": "Text",
     "text": "متن"
   },
+  "fork.amdVulkan.label": {
+    "en": "AMD compatibility mode",
+    "text": "حالت سازگاری AMD"
+  },
+  "fork.amdVulkan.tooltip": {
+    "en": "Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.",
+    "text": "این قابلیت آزمایشی برای کارت‌های گرافیک AMD است. اگر هنگام اجرا برنامه یا بازی ناگهان بسته می‌شود، این گزینه را روشن کنید. موتورهای پردازش از بخشی از درایور کارت‌های جدیدتر AMD که ممکن است باعث این مشکل شود استفاده نمی‌کنند. با تغییر این گزینه، موتورها دوباره راه‌اندازی می‌شوند."
+  },
   "fork.apart.merge": {
     "en": "Hear both sides in one place",
     "text": "صدای هر دو طرف را یک‌جا بشنو"
@@ -340,12 +348,16 @@
     "text": "قابل اجرا نیست"
   },
   "fork.fit.hint": {
-    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models.",
-    "text": "حدود {{need}} حافظهٔ گرافیکی لازم دارد؛ با احتساب مدل‌های دیگر، حدود {{left}} باقی می‌ماند."
+    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models and programs.",
+    "text": "حدود {{need}} حافظهٔ گرافیکی لازم است. با در نظر گرفتن مدل‌های مراحل دیگر و برنامه‌های دیگر، حدود {{left}} حافظه آزاد است."
   },
   "fork.fit.maybeSlow": {
     "en": "May lag",
     "text": "ممکن است کند شود"
+  },
+  "fork.fit.runTooBig": {
+    "en": "The models together may not fit in video memory: they may slow down or stop. Smaller ones are in Settings.",
+    "text": "ممکن است حافظهٔ گرافیکی برای اجرای همهٔ این مدل‌ها کافی نباشد. در این صورت، اجرا ممکن است کند شود یا نیمه‌کاره متوقف شود. می‌توانید در تنظیمات مدل‌های کوچک‌تری انتخاب کنید."
   },
   "fork.fit.smooth": {
     "en": "Runs smoothly",
@@ -746,6 +758,10 @@
   "fork.lessons.vrchat.text": {
     "en": "Playing VRChat? Press here to send your translations to its chatbox.",
     "text": "VRChat بازی می‌کنید؟ اینجا را بزنید تا ترجمه‌ها به چت‌باکس آن بروند."
+  },
+  "fork.logs.open": {
+    "en": "Open logs folder",
+    "text": "باز کردن پوشهٔ گزارش‌ها"
   },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",

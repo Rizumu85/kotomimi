@@ -1522,25 +1522,19 @@ const dropTray = () => { tray?.destroy(); tray = null; };
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') dropTray(); });
 app.on('will-quit', dropTray);
 
-/**
- * A native engine's log: what its runtime prints, added to a file of its own. Begun again once it is over a few
- * megabytes — llama.cpp's server writes a line for every request, and nothing else ever empties it.
- */
-const ENGINE_LOG_MOST = 5 * 1024 * 1024;
-const engineLog = (name) => {
-  let out = null;
-  return (text) => {
-    try {
-      if (!out) {
-        const file = path.join(app.getPath('logs'), name);
-        let size = 0;
-        try { size = require('fs').statSync(file).size; } catch { /* not there yet */ }
-        out = require('fs').createWriteStream(file, { flags: size > ENGINE_LOG_MOST ? 'w' : 'a' });
-      }
-      out.write(text);
-    } catch { /* its output is a convenience: never a reason to fail */ }
-  };
-};
+const { fileLog } = require('./file-log');
+const openLog = (name) => fileLog(path.join(app.getPath('logs'), name));
+const appEvents = openLog('app-events.log');
+const recognitionLog = openLog('native-engine.log');
+const voiceLog = openLog('native-voice.log');
+const translatorLog = openLog('native-translator.log');
+const feedbackLog = openLog('native-coach.log');
+app.on('child-process-gone', (_, child) => {
+  appEvents.line(`Child process gone: type=${child.type} name=${child.name || 'unknown'} reason=${child.reason} exitCode=${child.exitCode}`);
+});
+app.on('render-process-gone', (_, contents, details) => {
+  appEvents.line(`Renderer gone: webContents=${contents.id} reason=${details.reason} exitCode=${details.exitCode}`);
+});
 
 // Fork: where the engines keep their runtimes and models (electron/model-storage.js): the app's data folder unless the
 // user chose another, for a drive C with no room for gigabytes of models. An unpackaged run that names its own
@@ -1557,11 +1551,14 @@ const audioFolders = () => ({
 let nativeEngine = null;
 // Start the cached read before settings open, without holding up the window.
 const adapter = createModelMemoryReader()();
+void adapter.then((card) => {
+  appEvents.line(`App started: version=${app.getVersion()} OS=${process.platform} ${process.getSystemVersion()} card=${card?.name ?? 'unknown'} driver=${card?.driverVersion ?? 'unknown'} videoMemoryMB=${card?.memoryMB ?? 'unknown'}`);
+});
 /**
  * Fork: the user's own choice of audio.cpp build and of the voice's speed mode (Help's experimental pickers), kept
  * beside the settings so the main process has it before any page asks.
  */
-const AUDIO_PREFS = { build: ['auto', 'cuda', 'vulkan'] };
+const AUDIO_PREFS = { build: ['auto', 'cuda', 'vulkan'], disableCoopmat: [true, false] };
 const audioPrefsFile = () => path.join(app.getPath('userData'), 'audio-engine.json');
 const audioPrefs = () => {
   try {
@@ -1571,7 +1568,19 @@ const audioPrefs = () => {
     return {};
   }
 };
-const audioChoice = adapter.then((card) => audioBuildChoice(card, app.getPath('userData'), ENGINE.version, audioPrefs()));
+const prefs = audioPrefs();
+const saveEnginePrefs = () => {
+  try { require('fs').writeFileSync(audioPrefsFile(), JSON.stringify(prefs)); } catch { /* holds for this run */ }
+};
+const audioChoice = adapter.then((card) => audioBuildChoice(card, app.getPath('userData'), ENGINE.version, prefs));
+const amdVulkanState = async () => {
+  const amd = (await adapter)?.amd === true;
+  return { amd, on: amd && prefs.disableCoopmat === true };
+};
+const engineOptions = (role, runtime) => ({
+  engineInfo: { role, runtime, appVersion: app.getVersion(), card: adapter },
+  disableCoopmat: async () => (await amdVulkanState()).on,
+});
 ipcMain.handle('model-memory:get', async () => (await adapter)?.memoryMB ?? null);
 /** What the pickers show: offered only on Windows, the CUDA build only where the card and its driver take it. */
 const audioEngineState = async () => {
@@ -1582,6 +1591,26 @@ const audioEngineState = async () => {
 ipcMain.handle('audio-engine:get', () => audioEngineState());
 /** A change of build or speed mode under way: engines are not made until it is done, and changes go one by one. */
 let audioSwitch = Promise.resolve();
+ipcMain.handle('amd-vulkan:get', amdVulkanState);
+// Fork: the logs folder opened for the user, to send whole with a bug report.
+ipcMain.handle('logs:open', async () => {
+  const folder = app.getPath('logs');
+  require('fs').mkdirSync(folder, { recursive: true });
+  const error = await shell.openPath(folder);
+  return error ? { ok: false, error } : { ok: true };
+});
+ipcMain.handle('amd-vulkan:set', (_, args) => {
+  const done = audioSwitch.then(async () => {
+    const state = await amdVulkanState();
+    if (!state.amd || typeof args?.on !== 'boolean' || args.on === state.on) return state;
+    prefs.disableCoopmat = args.on;
+    saveEnginePrefs();
+    await Promise.all([nativeEngine, nativeVoice, nativeTranslator, nativeCoach].map((engine) => engine?.stop()));
+    return amdVulkanState();
+  });
+  audioSwitch = done.catch(() => undefined);
+  return done;
+});
 ipcMain.handle('audio-engine:set', (event, args) => {
   const done = audioSwitch.then(() => setAudioEngine(args));
   audioSwitch = done.catch(() => undefined);
@@ -1599,10 +1628,13 @@ async function setAudioEngine(args) {
   if (await downloading().catch(() => false)) return { ...(await audioEngineState()), busy: true };
   const choice = await audioChoice;
   const before = choice.cuda;
-  for (const [key, allowed] of Object.entries(AUDIO_PREFS)) if (allowed.includes(args?.[key])) choice[key] = args[key];
   // A choice the user makes again is tried again: what failed in this run is forgotten with it.
-  if (AUDIO_PREFS.build.includes(args?.build)) { choice.failed = false; choice.chosen = true; }
-  try { require('fs').writeFileSync(audioPrefsFile(), JSON.stringify({ build: choice.build })); } catch { /* holds for this run */ }
+  if (AUDIO_PREFS.build.includes(args?.build)) {
+    choice.build = prefs.build = args.build;
+    choice.failed = false;
+    choice.chosen = true;
+    saveEnginePrefs();
+  }
   // Both audio.cpp engines start again on the build chosen. The page offers this only while no session runs.
   if (choice.cuda === before) return audioEngineState();
   const voice = nativeVoice;
@@ -1618,6 +1650,11 @@ ipcMain.handle('gpu-memory:get', async () => {
   const read = await readGpuMemory({
     recognizer: nativeEngine?.pids?.() ?? [], voice: one(nativeVoice), translator: one(nativeTranslator), coach: one(nativeCoach),
   });
+  if (read) {
+    const memory = (part) => `${part?.dedicatedMB ?? 0}/${part?.sharedMB ?? 0}`;
+    const parts = ['recognizer', 'voice', 'translator', 'coach', 'vrchat'].map((name) => `${name}=${memory(read.parts[name])}`);
+    appEvents.line(`GPU memory (dedicated/shared MB): card=${memory(read.card)} ${parts.join(' ')} othersDedicatedMB=${read.othersMB}`);
+  }
   const state = await audioEngineState();
   return read && { ...read, ...(state ? { build: state.using } : {}) };
 });
@@ -1625,12 +1662,13 @@ const getNativeEngine = async () => {
   await audioSwitch;
   const audio = await audioChoice;
   if (nativeEngine) return nativeEngine;
-  const log = engineLog('native-engine.log');
+  const log = recognitionLog;
   const toStatus = (status) => toPage('native-engine:status', status);
   const toStream = (event) => toPage('native-engine:stream', event);
   const { net } = require('electron');
   const folders = audioFolders();
   const downloaded = (tell) => createNativeEngine({
+    ...engineOptions('recognition', 'audio.cpp'),
     audio,
     // An unpackaged run can keep it elsewhere (`KOTOMIMI_NATIVE_DIR`): gigabytes a test profile need not fetch again.
     ...folders, dir: folders.runtimeRoot,
@@ -1642,7 +1680,7 @@ const getNativeEngine = async () => {
     autoUpdate: true,
     ...tell,
   });
-  const sherpa = (tell) => createSherpaEngine({ dir: engineDir('sherpa-engine'), fetch: (url, init) => net.fetch(url, init), log, autoUpdate: true, ...tell });
+  const sherpa = (tell) => createSherpaEngine({ ...engineOptions('recognition', 'sherpa-onnx'), dir: engineDir('sherpa-engine'), fetch: (url, init) => net.fetch(url, init), log, autoUpdate: true, ...tell });
   // On a Mac the first native recognizer is the system's own (electron/apple-speech.js), through the helper the app
   // ships beside its other one; the runtime the app downloads stands behind it, for the languages the system does
   // not hear. The two answer as one (electron/native-engines.js), so everything below this line is the same.
@@ -1692,9 +1730,10 @@ ipcMain.handle('remote-engine:stream-abort', (event, args) => remoteEngine.abort
 let nativeTranslator = null;
 const getNativeTranslator = () => {
   if (nativeTranslator) return nativeTranslator;
-  const log = engineLog('native-translator.log');
+  const log = translatorLog;
   const { net } = require('electron');
   nativeTranslator = createNativeEngine({
+    ...engineOptions('translator', 'llama.cpp'),
     // As the recognition engine's folder: an unpackaged run can keep it elsewhere (`KOTOMIMI_NATIVE_DIR`, beside it).
     dir: nativeDirFixed() ? `${process.env.KOTOMIMI_NATIVE_DIR}-translator` : engineDir('native-translator'),
     catalog: { engine: LLAMA, models: TRANSLATORS },
@@ -1712,6 +1751,7 @@ ipcMain.handle('native-translator:cancel', (event, args) => getNativeTranslator(
 ipcMain.handle('native-translator:remove', (event, args) => getNativeTranslator().remove(String(args?.id ?? '')));
 ipcMain.handle('native-translator:start', async (event, args) => {
   await autostart.quiet;
+  await audioSwitch;
   return getNativeTranslator().start(String(args?.id ?? ''));
 });
 ipcMain.handle('native-translator:stop', () => getNativeTranslator().stop());
@@ -1722,9 +1762,10 @@ app.on('will-quit', () => { void nativeTranslator?.stop(); });
 let nativeCoach = null;
 const getNativeCoach = () => {
   if (nativeCoach) return nativeCoach;
-  const log = engineLog('native-coach.log');
+  const log = feedbackLog;
   const { net } = require('electron');
   nativeCoach = createNativeEngine({
+    ...engineOptions('feedback', 'llama.cpp'),
     dir: nativeDirFixed() ? `${process.env.KOTOMIMI_NATIVE_DIR}-coach` : engineDir('native-coach'),
     catalog: { engine: LLAMA, models: COACHES },
     runtime: LLAMA_RUNTIME,
@@ -1741,6 +1782,7 @@ ipcMain.handle('native-coach:cancel', (event, args) => getNativeCoach().cancel(S
 ipcMain.handle('native-coach:remove', (event, args) => getNativeCoach().remove(String(args?.id ?? '')));
 ipcMain.handle('native-coach:start', async (event, args) => {
   await autostart.quiet;
+  await audioSwitch;
   return getNativeCoach().start(String(args?.id ?? ''));
 });
 ipcMain.handle('native-coach:stop', () => getNativeCoach().stop());
@@ -1754,10 +1796,11 @@ const getNativeVoice = async () => {
   await audioSwitch;
   const audio = await audioChoice;
   if (nativeVoice) return nativeVoice;
-  const log = engineLog('native-voice.log');
+  const log = voiceLog;
   const { net } = require('electron');
   const folders = audioFolders();
   nativeVoice = createNativeEngine({
+    ...engineOptions('voice', 'audio.cpp'),
     audio,
     ...folders, dir: folders.legacyRuntimeRoot,
     catalog: { engine: ENGINE, models: VOICES },

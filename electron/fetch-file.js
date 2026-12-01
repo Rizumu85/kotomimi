@@ -114,11 +114,13 @@ async function quickestFirst({ sources, from = 0, bytes, fetch: doFetch, signal,
  * Rejects with what stopped it (`signal` aborted: the fetch's own abort error), or with who was asked and what each
  * said. `onReceived(count)` follows the part's length; `onTurn()` is called when an address is left for another.
  */
-async function pullWhole({ sources: given, part, bytes, fetch: doFetch, signal, files = fs, answerWithinMs = ANSWER_WITHIN_MS, onReceived = () => {}, onTurn = () => {}, log = () => {}, name = part, trial = quickestFirst, trialWorth = TRIAL_WORTH }) {
+async function pullWhole({ sources: given, part, bytes, acceptedBytes = [bytes], fetch: doFetch, signal, files = fs, answerWithinMs = ANSWER_WITHIN_MS, onReceived = () => {}, onTurn = () => {}, log = () => {}, name = part, trial = quickestFirst, trialWorth = TRIAL_WORTH }) {
   const sizeOf = (file) => { try { return files.statSync(file).size; } catch { return 0; } };
+  const largest = Math.max(...acceptedBytes);
   let received = sizeOf(part);
   // A part larger than the whole is no part of it.
-  if (received > bytes) { files.rmSync(part, { force: true }); received = 0; }
+  if (received > largest) { files.rmSync(part, { force: true }); received = 0; }
+  if (received > bytes) bytes = largest;
   onReceived(received);
   // A large file is begun at whichever address is the quickest just now, not at the one guessed to be.
   const sources = trial && given.length > 1 && bytes - received >= trialWorth ? await trial({ sources: given, from: received, bytes, fetch: doFetch, signal, log }) : given;
@@ -140,7 +142,7 @@ async function pullWhole({ sources: given, part, bytes, fetch: doFetch, signal, 
       if (signal?.aborted) throw error;
       received = sizeOf(part);
       // More than the whole file is none of it.
-      if (received > bytes) { files.rmSync(part, { force: true }); received = 0; most = 0; }
+      if (received > largest) { files.rmSync(part, { force: true }); received = 0; most = 0; }
       onReceived(received);
       const reason = String(error?.message ?? error);
       log(`${hostOf(source)} did not serve ${name} from ${had} (${reason})`);
@@ -171,19 +173,33 @@ async function pullWhole({ sources: given, part, bytes, fetch: doFetch, signal, 
     } finally {
       clearTimeout(waiting);
     }
-    const refuse = (why) => {
+    const discard = () => {
       signal?.removeEventListener('abort', give);
       Promise.resolve(response.body?.cancel()).catch(() => {});
-      return new Error(why);
     };
+    const refuse = (why) => { discard(); return new Error(why); };
+    const restart = () => {
+      discard();
+      files.rmSync(part, { force: true });
+      received = most = 0;
+      onReceived(0, bytes);
+      return pull(source, patience);
+    };
+    if (response.status === 416 && received) return restart();
     if (response.status !== 200 && response.status !== 206) throw refuse(`The download answered HTTP ${response.status}.`);
     // An answer that says it is something else — a page in place of the file, another file, another place in it — is
     // not written down: the part is what the next address goes on from.
     const header = (key) => response.headers?.get?.(key) ?? '';
     if (/^text\/html/i.test(header('content-type'))) throw refuse('The download answered with a page, not the file.');
     const range = /^bytes (\d+)-\d+\/(\d+|\*)/.exec(header('content-range'));
-    if (response.status === 206 && range && (Number(range[1]) !== received || (range[2] !== '*' && Number(range[2]) !== bytes))) throw refuse('The download answered with another file.');
-    if (response.status === 200 && !header('content-encoding') && /^\d+$/.test(header('content-length')) && Number(header('content-length')) !== bytes) throw refuse('The download answered with another file.');
+    const length = response.status === 206 ? range?.[2] : !header('content-encoding') && header('content-length');
+    const total = /^\d+$/.test(length) ? Number(length) : null;
+    if (received && response.status === 206 && total !== null && total !== bytes) return restart();
+    if (response.status === 206 && range && Number(range[1]) !== received) throw refuse('The download answered with another file.');
+    if (total !== null) {
+      if (!acceptedBytes.includes(total)) throw refuse('The download answered with another file.');
+      bytes = total;
+    }
     if (!response.body) throw refuse('The download has no body.');
     // The server sent the whole file where a rest was asked for: start over.
     if (response.status === 200 && received > 0) { files.rmSync(part, { force: true }); received = 0; }
@@ -205,8 +221,9 @@ async function pullWhole({ sources: given, part, bytes, fetch: doFetch, signal, 
         if (done) break;
         if (!out.write(Buffer.from(value))) await Promise.race([new Promise((resolve) => out.once('drain', resolve)), failedWrite]);
         received += value.byteLength;
+        if (received > bytes && total === null) bytes = largest;
         if (received > bytes) throw new Error('The download is larger than the file expected.');
-        onReceived(received);
+        onReceived(received, bytes);
       }
       whole = true;
     } finally {
@@ -217,6 +234,7 @@ async function pullWhole({ sources: given, part, bytes, fetch: doFetch, signal, 
       await new Promise((resolve) => out.end(resolve));
     }
     // An answer that ended early without saying so: what came is kept, and the next attempt goes on from it.
+    if (total === null && acceptedBytes.includes(received)) bytes = received;
     if (sizeOf(part) < bytes) throw new Error('The download stopped before the end.');
   }
 }

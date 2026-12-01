@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LOCALAI_DEFAULTS } from './localai';
 import { NATIVE_MODELS } from './localaiNative';
 import { NATIVE_TRANSLATORS } from './nativeTranslators';
-import { currentNativeModels, nativeLanguageGap, nativeModelFit, nativePlans, nativeSideLanguages, planRecognizer, planTranslator, recommendedNativePlan, type NativePlanInputs } from './nativePlans';
+import { currentNativeModels, selectedNativeModels, nativeLanguageGap, nativeModelFit, nativePlans, nativeSideLanguages, planRecognizer, planTranslator, recommendedNativePlan, type NativePlanInputs } from './nativePlans';
 import { recommendNativeModel } from './nativeRecommendation';
 
 const qwen = 'qwen3-asr-0.6b-q8';
@@ -127,6 +127,29 @@ describe('native model fit', () => {
     expect(nativeModelFit(big, 'speaker', { participant: big, translation: index }, 10751).fit).toBe('maybe-slow');
     expect(nativeModelFit(big, 'speaker', { participant: sense, translation: index }, 5000)).toEqual({ fit: 'cannot', needMB: 3072, leftMB: 3054 });
     expect(nativeModelFit(index, 'translation', { speaker: big, participant: big }, 11000).leftMB).toBe(7928);
+  });
+  it('counts the local voice and coach alongside both recognizers and the translator', () => {
+    const { settings, pair } = input();
+    const voice = 'qwen3-tts-1.7b-customvoice-q8';
+    const coach = 'gemma-4-e2b';
+    const s = { ...settings, asrNativeByLanguage: { zh: big, ja: sense }, translateNativeModel: index,
+      speak: { ...settings.speak, on: true, at: 'device' as const, nativeModel: voice }, coach: true, coachAt: 'device' as const, coachNativeModel: coach };
+    const all = selectedNativeModels(s, pair);
+    expect(all).toEqual({ speaker: big, participant: sense, translation: index, voice, coach });
+    const total = 3072 + 410 + 1536 + 3500 + 1536;
+    for (const [stage, id, need] of [['speaker', big, 3072], ['participant', sense, 410], ['translation', index, 1536],
+      ['voice', voice, 3500], ['coach', coach, 1536]] as const) {
+      expect(nativeModelFit(id, stage, all, total + 7999, [], 8000)).toEqual({ fit: 'cannot', needMB: need, leftMB: need - 1 });
+    }
+    expect(nativeModelFit('qwen3-tts-0.6b-customvoice-q8', 'voice', all, total, [], 0).fit).toBe('smooth');
+    expect(selectedNativeModels({ ...s, coach: false, speak: { ...s.speak, on: false } }, pair)).toMatchObject({ voice: null, coach: null });
+    expect(selectedNativeModels({ ...s, coachAt: 'server', speak: { ...s.speak, at: 'server' } }, pair)).toMatchObject({ voice: null, coach: null });
+  });
+  it('uses the smaller margin even when other programs hold zero', () => {
+    expect(nativeModelFit(big, 'speaker', {}, 4608, [], 0).fit).toBe('smooth');
+    expect(nativeModelFit(big, 'speaker', {}, 4608, [], 1).fit).toBe('maybe-slow');
+    expect(nativeModelFit(big, 'speaker', {}, 4608, [], null).fit).toBe('maybe-slow');
+    expect(nativeModelFit(big, 'speaker', {}, 4608, [big], 0).fit).toBe('maybe-slow');
   });
   it('respects measured slowness without downgrading cannot, and handles exact capacity', () => {
     expect(nativeModelFit(big, 'speaker', {}, 20000, [big]).fit).toBe('maybe-slow');

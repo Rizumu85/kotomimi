@@ -10,10 +10,8 @@
 // alone. Nobody has to know what it is: a model in the library is
 // downloaded, and it works.
 //
-// What is fetched is fixed here, by address, size and SHA-256: the page asks
-// for a model by its id and can name nothing else, and a file that does not
-// hash to what is written here is thrown away. The runtime's archive is the
-// project's own release, unchanged.
+// The page asks for a model by id. Files are checked against the catalog's
+// sizes and hashes, or the engine maker's current metadata for its own models.
 //
 // The first use after the computer starts is slow — the system reads
 // gigabytes from disk and the graphics driver prepares itself — so a run is
@@ -128,10 +126,10 @@ const MODELS = {
   'qwen3-asr-1.7b-q8': {
     takesContext: true,
     file: 'qwen3-asr-1.7b-q8_0.gguf',
-    url: 'https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/e36610ac69b5262e914a52635324050bee8f1ad2/Qwen3-ASR-1.7B-GGUF/qwen3-asr-1.7b-q8_0.gguf',
+    url: 'https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/6ce7ba8b319aa35d385a9481d69fc03de14ac72f/Qwen3-ASR-1.7B-GGUF/qwen3-asr-1.7b-q8_0.gguf',
     mirror: 'https://modelscope.cn/models/audio-cpp/audio.cpp-gguf/resolve/master/Qwen3-ASR-1.7B-GGUF/qwen3-asr-1.7b-q8_0.gguf',
-    bytes: 2473010048,
-    sha256: 'da4fc2ac7f24dee784d1684eb1f35836cdbf559519452ae11777670734c0a4f8',
+    bytes: 2473017600,
+    sha256: '3bc2462eca3a3a8f56abcd860d0943ffdc0546547dde55a9d08589607d6f3936',
     family: 'qwen3_asr',
     // It reads a stretch at once (its own "streaming" writes once in thirty seconds): ten seconds of speech take
     // 0.2-0.5 s on an RTX 5070 Ti and about 1.5 s on an Apple M2 (measured 2026-10-05).
@@ -173,10 +171,10 @@ const MODELS = {
   'qwen3-asr-0.6b-q8': {
     takesContext: true,
     file: 'qwen3-asr-0.6b-q8_0.gguf',
-    url: 'https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/e36610ac69b5262e914a52635324050bee8f1ad2/Qwen3-ASR-0.6B-GGUF/qwen3-asr-0.6b-q8_0.gguf',
+    url: 'https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/6ce7ba8b319aa35d385a9481d69fc03de14ac72f/Qwen3-ASR-0.6B-GGUF/qwen3-asr-0.6b-q8_0.gguf',
     mirror: 'https://modelscope.cn/models/audio-cpp/audio.cpp-gguf/resolve/master/Qwen3-ASR-0.6B-GGUF/qwen3-asr-0.6b-q8_0.gguf',
-    bytes: 1151272416,
-    sha256: '6c44ec2fb4cee513892d7863c1fcc3ea6b699ffa4d899b0ef4ab19956d9544f7',
+    bytes: 1151279968,
+    sha256: '5c53bbb9a6b2ade85c16c290c560658ca18b78a23c323378528f1f945683fcbe',
     family: 'qwen3_asr',
     mode: 'offline',
     languageAs: 'code',
@@ -287,6 +285,7 @@ const TRANSLATORS = {
     url: 'https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF/resolve/4e4500666915b3a2cc0d667b64d9745c0821b63c/plamo-3-translate-2b-Q4_K_M.gguf',
     mirror: 'https://modelscope.cn/models/pfnet/plamo-3-translate-2b-GGUF/resolve/master/plamo-3-translate-2b-Q4_K_M.gguf',
     bytes: 1807201888,
+    accepted: [{ bytes: 1807203040, sha256: '1ffd9073afcc70e35ccc942428aa2b73d7aa2b9ea779bf504b775369e0276c13' }],
     sha256: 'ac60fbb2e392349a6d3b53c7903655005377cf543703ad3869b31ab5d96a7ffb',
     languages: PLAMO_LANGUAGES,
   },
@@ -295,6 +294,7 @@ const TRANSLATORS = {
     url: 'https://huggingface.co/pfnet/plamo-3-translate-0.8b-GGUF/resolve/e11a613b483edceab3450941f18cc79307fc93e9/plamo-3-translate-0.8b-Q4_K_M.gguf',
     mirror: 'https://modelscope.cn/models/pfnet/plamo-3-translate-0.8b-GGUF/resolve/master/plamo-3-translate-0.8b-Q4_K_M.gguf',
     bytes: 573125696,
+    accepted: [{ bytes: 573126848, sha256: '70891ec70dc7ab4205745a38307867c2881b99239f20327927633abfe4bc9ec6' }],
     sha256: 'ff10c4aed0c478af8be61fe4d22fb463c0f639acfc168012062efba35ccbdd48',
     languages: PLAMO_LANGUAGES,
   },
@@ -1442,6 +1442,44 @@ function listsCudaDevice(exe) {
 const runtimeInstalls = new Map();
 const runningImages = new Map();
 
+/** Only the engine maker's repository follows main. Both official hosts publish the file's digest. */
+async function currentModel(file, fetch, signal) {
+  const match = /^https:\/\/huggingface\.co\/(audio-cpp\/audio\.cpp-gguf)\/resolve\/[^/]+\/(.+)$/.exec(file.url);
+  if (!match) return file;
+  const [, repo, path] = match;
+  const control = new AbortController();
+  const lookup = AbortSignal.any([signal, control.signal]);
+  const timeout = setTimeout(() => control.abort(), 4000);
+  async function metadata(url, init, read) {
+    const response = await fetch(url, { ...init, signal: lookup });
+    if (!response.ok) throw new Error('Model metadata is unavailable.');
+    const [bytes, sha256] = read(await response.json());
+    if (!Number.isSafeInteger(bytes) || bytes <= 0 || typeof sha256 !== 'string' || !/^[a-f\d]{64}$/i.test(sha256)) throw new Error('Invalid model metadata.');
+    return { bytes, sha256: sha256.toLowerCase() };
+  }
+  try {
+    const version = await Promise.any([
+      metadata(`https://huggingface.co/api/models/${repo}/paths-info/main`, {
+        method: 'POST', body: new URLSearchParams({ paths: path, expand: 'true' }),
+      }, (rows) => {
+        const file = rows.find((row) => row.path === path)?.lfs;
+        return [file?.size, file?.oid];
+      }),
+      metadata(`https://modelscope.cn/api/v1/models/${repo}/repo/files?Recursive=true`, {}, (data) => {
+        const file = data.Data.Files.find((row) => row.Path === path);
+        return [file?.Size, file?.Sha256];
+      }),
+    ]);
+    return { ...file, ...version, url: `https://huggingface.co/${repo}/resolve/main/${path}` };
+  } catch {
+    signal.throwIfAborted();
+    return file;
+  } finally {
+    clearTimeout(timeout);
+    control.abort();
+  }
+}
+
 function createNativeEngine(deps = {}) {
   const {
     dir,
@@ -1471,6 +1509,8 @@ function createNativeEngine(deps = {}) {
     /** A runtime told to stop is waited for this long, then told so that it cannot refuse. */
     stopPatienceMs = STOP_PATIENCE_MS,
     env = process.env,
+    disableCoopmat = async () => false,
+    engineInfo = {},
     sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     now = () => Date.now(),
     /** Whether a model's mirror is asked before the address it is published at. */
@@ -1544,7 +1584,7 @@ function createNativeEngine(deps = {}) {
   const childEnv = Object.fromEntries(Object.entries(env).filter(([name]) => !/^LLAMA_/i.test(name)));
 
   let child = null;
-  let tail = [];
+  let tail = '';
   let run = { state: 'stopped', model: null, port: 0, key: null, tail: '' };
   /** What is being fetched: id (or `engine`) → `{ received, total, abort }`. */
   const fetching = new Map();
@@ -1597,7 +1637,7 @@ function createNativeEngine(deps = {}) {
   const note = (chunk) => {
     const text = String(chunk);
     log?.(text);
-    tail = [...tail, ...text.split(/\r?\n/).filter((line) => line.trim())].slice(-TAIL_LINES);
+    tail = (tail + text).split(/\r?\n/).slice(-TAIL_LINES).join('\n');
   };
 
   /**
@@ -1605,12 +1645,10 @@ function createNativeEngine(deps = {}) {
    * right. Where it has a mirror, the other address is asked when the first does not answer or breaks off — and goes
    * on from what the first brought, the file being the same.
    */
-  async function fetchFile(key, { url, mirror, bytes, sha256 }, dest, progressTotal = bytes, offset = 0, install = null) {
+  async function fetchFile(key, file, dest, progressTotal = file.bytes, offset = 0, install = null) {
     const part = `${dest}.part`;
     const control = new AbortController();
     const state = { received: sizeOf(part), total: progressTotal, abort: () => control.abort(), verifying: false };
-    // A part larger than the whole is no part of it.
-    if (state.received > bytes) { files.rmSync(part, { force: true }); state.received = 0; }
     state.received += offset;
     const notify = (force = true) => {
       if (!install) return tell(force);
@@ -1621,24 +1659,34 @@ function createNativeEngine(deps = {}) {
     else fetching.set(key, state);
     failed.delete(key);
     notify();
-    // Its mirrors, then a public mirror of Hugging Face for a file published there: all the same file, by its hash.
-    const mirrors = [...[].concat(mirror ?? []), ...hfMirrorOf(url)];
-    const sources = mirrorFirst() ? [...mirrors, url] : [url, ...mirrors];
     try {
-      await pullWhole({
-        sources, part, bytes, files, answerWithinMs,
-        fetch: doFetch,
-        signal: control.signal,
-        name: path.basename(dest),
-        onReceived: (count) => { state.received = offset + count; notify(false); },
-        onTurn: () => notify(),
-        log: (line) => log?.(`[native-engine] ${line}\n`),
-      });
-      state.verifying = true;
-      notify();
-      if (sizeOf(part) !== bytes || (await hash(part)) !== sha256) {
+      const version = await currentModel(file, doFetch, control.signal);
+      const versions = [version, ...(version.accepted ?? [])];
+      const mirrors = [...[].concat(version.mirror ?? []), ...hfMirrorOf(version.url)];
+      const sources = mirrorFirst() ? [...mirrors, version.url] : [version.url, ...mirrors];
+      let resumed = sizeOf(part) > 0;
+      for (;;) {
+        await pullWhole({
+          sources, part, bytes: version.bytes, acceptedBytes: versions.map((one) => one.bytes), files, answerWithinMs,
+          fetch: doFetch, signal: control.signal, name: path.basename(dest),
+          onReceived: (count, total = version.bytes) => {
+            state.received = offset + count;
+            state.total = progressTotal - file.bytes + total;
+            notify(false);
+          },
+          onTurn: () => notify(),
+          log: (line) => log?.(`[native-engine] ${line}\n`),
+        });
+        state.verifying = true;
+        notify();
+        const size = sizeOf(part);
+        const digest = await hash(part);
+        if (versions.some((one) => one.bytes === size && one.sha256 === digest)) break;
         files.rmSync(part, { force: true });
-        throw new Error('The downloaded file is not the one expected, and was discarded.');
+        // A previous version can leave a prefix even when the server accepts the offset.
+        if (!resumed) throw new Error('The downloaded file is not the one expected, and was discarded.');
+        resumed = false;
+        state.verifying = false;
       }
       files.renameSync(part, dest);
     } finally {
@@ -1883,17 +1931,22 @@ function createNativeEngine(deps = {}) {
   let leaving = Promise.resolve();
 
   /** The runtime let go, with every recognition it had open told so: resolves once its process has ended — its video memory is free, and its files can be deleted. */
-  function halt() {
+  function halt(failure = null) {
     const mine = child;
     child = null;
     // Told, as when the runtime goes by itself: the page otherwise sends sound into nothing and waits for last words that never come.
-    for (const [streamId, stream] of streams) { stream.abort(); undump(streamId); onStream({ id: streamId, type: 'error', message: 'The recognition engine was stopped.' }); }
+    for (const [streamId, stream] of streams) {
+      stream.abort();
+      undump(streamId);
+      onStream({ id: streamId, type: 'error', message: 'The recognition engine was stopped.' });
+    }
     streams.clear();
     for (const one of speaking.values()) one.abort();
     speaking.clear();
     // Whatever is still on its way out is waited for too: a stop and a start asked at once are two halts, and the second finds nothing to end.
     if (mine) leaving = Promise.all([leaving, letGo(mine)]).then(() => {});
-    if (run.state !== 'stopped') setRun({ state: 'stopped', model: null, port: 0, key: null });
+    if (failure) setRun({ state: 'failed', tail: failure, port: 0, key: null });
+    else if (run.state !== 'stopped') setRun({ state: 'stopped', model: null, port: 0, key: null });
     return leaving;
   }
 
@@ -1917,7 +1970,7 @@ function createNativeEngine(deps = {}) {
       removeEarlierRuntimes();
     }
     if (!engineReady() || !modelHere(id)) return setRun({ state: 'failed', model: id, tail: 'The model is not downloaded.' });
-    tail = [];
+    tail = '';
     const cuda = build.backend === 'cuda';
     const fallBack = () => {
       note('The CUDA runtime could not start. Using Vulkan.\n');
@@ -1930,8 +1983,12 @@ function createNativeEngine(deps = {}) {
       if (!found) return fallBack();
     }
     let port;
+    let coopmatOff;
+    let card;
     try {
       port = await freePort();
+      coopmatOff = await disableCoopmat();
+      card = await engineInfo.card;
     } catch (error) {
       if (myTurn !== turn) return status();
       return setRun({ state: 'failed', model: id, tail: String(error?.message ?? error) });
@@ -1951,7 +2008,7 @@ function createNativeEngine(deps = {}) {
     try {
       // A runtime of several programs says which one runs this model (`program`): else the build's own.
       mine = spawn(runtime.program?.({ id, model, build, engineDir }) ?? exe, args, {
-        cwd: modelsDir, env: childEnv, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
+        cwd: modelsDir, env: coopmatOff && build.backend !== 'cpu' ? { ...childEnv, GGML_VK_DISABLE_COOPMAT: '1' } : childEnv, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
       });
     } catch (error) {
       if (cuda) return fallBack();
@@ -1960,11 +2017,16 @@ function createNativeEngine(deps = {}) {
     child = mine;
     runningImages.set(mine, engineDir);
     if (mine.pid) { try { files.writeFileSync(runFile, JSON.stringify({ pid: mine.pid })); } catch { /* a note, not a condition */ } }
+    const startedAt = now();
+    const { role, runtime: runtimeName, appVersion } = engineInfo;
+    log?.line?.(`Engine started: app=${appVersion} engine=${role} runtime=${runtimeName} ${ENGINE_.version} ${build.backend} model=${id} file=${model.file} card=${card?.name ?? 'unknown'} driver=${card?.driverVersion ?? 'unknown'} AMD switch=${coopmatOff ? 'on' : 'off'}`);
+    let deviceLost = false;
     let exited = false;
     let healthy = false;
-    const ended = (code) => {
+    const ended = (code, signal) => {
       if (exited) return;
       exited = true;
+      log?.line?.(`Engine ended: engine=${role} code=${code ?? 'none'} signal=${signal ?? 'none'} duration=${now() - startedAt}ms deviceLost=${deviceLost}`);
       runningImages.delete(mine);
       forget(mine.pid);
       if (child !== mine) return;
@@ -1972,10 +2034,22 @@ function createNativeEngine(deps = {}) {
       if (cuda && !healthy) return;
       for (const [streamId, stream] of streams) { stream.abort(); undump(streamId); onStream({ id: streamId, type: 'error', message: 'The recognition engine stopped.' }); }
       streams.clear();
-      if (run.state !== 'stopped') setRun({ state: code === 0 ? 'stopped' : 'failed', tail: tail.join('\n') });
+      if (run.state !== 'stopped') setRun({ state: code === 0 ? 'stopped' : 'failed', tail: tail.trimEnd() });
     };
-    mine.stdout?.on('data', note);
-    mine.stderr?.on('data', note);
+    for (const pipe of [mine.stdout, mine.stderr]) {
+      pipe?.setEncoding?.('utf8');
+      let suffix = '';
+      pipe?.on('data', (chunk) => {
+        note(chunk);
+        if (child !== mine || deviceLost) return;
+        const text = suffix + chunk;
+        suffix = text.slice(-64);
+        if (!/\b(?:ErrorDeviceLost|VK_ERROR_DEVICE_LOST|Device lost detected)\b/i.test(text)) return;
+        deviceLost = true;
+        turn += 1;
+        void halt(tail.trimEnd());
+      });
+    }
     mine.stdout?.on('error', () => {});
     mine.stderr?.on('error', () => {});
     mine.on('error', (error) => { note(error.message); ended(1); });
@@ -1997,7 +2071,7 @@ function createNativeEngine(deps = {}) {
       if (now() > deadline) {
         note('The engine did not answer in time.');
         mine.kill();
-        return setRun({ state: 'failed', tail: tail.join('\n') });
+        return setRun({ state: 'failed', tail: tail.trimEnd() });
       }
       await sleep(READY_POLL_MS);
     }
@@ -2013,6 +2087,7 @@ function createNativeEngine(deps = {}) {
 
   async function stop() {
     turn += 1;
+    starting = null;
     await halt();
     return status();
   }

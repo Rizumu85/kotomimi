@@ -89,7 +89,8 @@ export function nativeCoachFor(wanted: string): string | null {
  * other fields that are its own to choose (temperature and the like).
  */
 export async function nativeCoachAnswer(model: string, messages: unknown, extra: Record<string, unknown> = {}, doFetch: typeof fetch = (input, init) => fetch(input, init)): Promise<string> {
-  const status = await useNativeCoachStore.getState().start(model);
+  const coach = useNativeCoachStore.getState();
+  const status = coach.status.run.state === 'failed' && coach.status.run.model === model ? coach.status : await coach.start(model);
   if (status.run.state !== 'ready' || status.run.model !== model) throw new Error('The feedback engine of this computer could not start.');
   const response = await doFetch(`${coachBaseUrl()}/chat/completions`, {
     method: 'POST',
@@ -274,6 +275,7 @@ export function nativeTranslator(doFetch: typeof fetch = (input, init) => fetch(
     },
     async translate(text, _system, _wrap, previous) {
       if (!native) throw new Error('The translator was not told its model.');
+      if (useNativeTranslatorStore.getState().status.run.state === 'failed') throw new Error('The translation engine of this computer could not start.');
       const request = translatorRequest(NATIVE_TRANSLATORS.find((m) => m.id === native!.id)!, native.source, native.target);
       // Read as it is written, so that a model that has lost its way is stopped there (`runaway.ts`): the device that
       // asked waits for this one sentence, and its next ones behind it.

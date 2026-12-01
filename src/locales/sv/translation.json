@@ -2084,7 +2084,8 @@
       "smooth": "Körs utan problem",
       "maybeSlow": "Kan hacka",
       "cannot": "Kan inte köras",
-      "hint": "Behöver cirka {{need}} grafikminne. Cirka {{left}} finns kvar när de andra modellerna har räknats bort."
+      "hint": "Kräver cirka {{need}} grafikminne. När övriga modeller och program har tagit sitt finns cirka {{left}} kvar.",
+      "runTooBig": "Modellerna kanske inte får plats i grafikminnet samtidigt. De kan då gå långsammare eller stanna. Du kan byta till mindre modeller i inställningarna."
     },
     "gap": {
       "cannot": "{{model}} kan inte känna igen tal på {{languages}}",
@@ -2232,6 +2233,13 @@
         "name": "Undertexternas utseende",
         "text": "Storlek, färger och bakgrund för undertexterna ställer du in under det här kugghjulet."
       }
+    },
+    "amdVulkan": {
+      "label": "Kompatibilitetsläge för AMD",
+      "tooltip": "Experimentellt läge för AMD-grafikkort. Slå på det om appen eller ett spel kraschar när översättningen körs. Motorerna undviker då den del av drivrutinen som kan orsaka krascher på nyare AMD-kort. Motorerna startas om när du ändrar inställningen."
+    },
+    "logs": {
+      "open": "Öppna loggmappen"
     }
   }
 }

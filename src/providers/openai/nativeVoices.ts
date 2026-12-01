@@ -15,6 +15,7 @@ export interface VoiceOption {
 }
 
 export interface NativeVoiceModel extends NativeCardModel {
+  vramMB?: number;
   languages: readonly string[];
   /** The voices made for a language, by its base code, best first. */
   voices: Readonly<Record<string, readonly VoiceOption[]>>;
@@ -51,6 +52,7 @@ const QWEN_ALL: readonly VoiceOption[] = [...QWEN_ZH, ...QWEN_EN, ...QWEN_JA, ..
 export const NATIVE_VOICES: readonly NativeVoiceModel[] = [
   {
     id: 'qwen3-tts-1.7b-customvoice-q8',
+    vramMB: 3500, // Measured on an RTX 5070 Ti.
     name: 'Qwen3-TTS 1.7B',
     bytes: 2817055200,
     languages: ['zh', 'en', 'ja', 'ko', 'de', 'fr', 'ru', 'pt', 'es', 'it'],
@@ -65,6 +67,7 @@ export const NATIVE_VOICES: readonly NativeVoiceModel[] = [
   },
   {
     id: 'qwen3-tts-0.6b-customvoice-q8',
+    vramMB: 1700, // Measured on an RTX 5070 Ti.
     name: 'Qwen3-TTS 0.6B',
     bytes: 1710439392,
     languages: ['zh', 'en', 'ja', 'ko', 'de', 'fr', 'ru', 'pt', 'es', 'it'],
@@ -76,8 +79,10 @@ export const NATIVE_VOICES: readonly NativeVoiceModel[] = [
     },
     any: QWEN_ALL,
   },
+  // These three estimates use the Android catalog's measured holdsMb (Models.kt).
   {
     id: 'irodori-tts-v4.1-small-mf-q8',
+    vramMB: 2100,
     name: 'Irodori-TTS v4.1 Small',
     bytes: 1368276320,
     languages: ['ja'],
@@ -86,6 +91,7 @@ export const NATIVE_VOICES: readonly NativeVoiceModel[] = [
   },
   {
     id: 'qwen3-tts-1.7b-base-q8',
+    vramMB: 3400,
     name: 'Qwen3-TTS 1.7B Base',
     bytes: 2695186240,
     languages: ['zh', 'en', 'ja', 'ko', 'de', 'fr', 'ru', 'pt', 'es', 'it'],
@@ -95,6 +101,7 @@ export const NATIVE_VOICES: readonly NativeVoiceModel[] = [
   },
   {
     id: 'qwen3-tts-0.6b-base-q8',
+    vramMB: 2600,
     name: 'Qwen3-TTS 0.6B Base',
     bytes: 1991217728,
     languages: ['zh', 'en', 'ja', 'ko', 'de', 'fr', 'ru', 'pt', 'es', 'it'],

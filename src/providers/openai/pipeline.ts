@@ -234,7 +234,7 @@ export interface PipelineDeps {
     bridge(baseUrl: string, options?: { streamed?: boolean }): NativeBridge;
   };
   /** The native engine, when a leg hears by it: the main process's by default, stand-ins in tests. */
-  native: { bridge: NativeBridge; start(model: string): Promise<NativeEngineStatus>; /** Where a native text engine answers now, up with this model, and the key its present run asks for. Rejects when it is not up and cannot be brought up. */ base?(engine: 'translator' | 'coach', model: string): Promise<EngineAddress> };
+  native: { bridge: NativeBridge; start(model: string): Promise<NativeEngineStatus>; /** Where a native text engine answers now, up with this model, and the key its present run asks for. Rejects when it is not up and cannot be brought up. */ base?(engine: 'translator' | 'coach', model: string): Promise<EngineAddress | null> };
   /** What a voice is asked through (`voice.ts`): the page's own by default, stand-ins in tests. Its clock and `fetch` are the leg's. */
   voice: Pick<VoiceDeps, 'decode' | 'native' | 'edge' | 'recording'>;
 }
@@ -243,8 +243,13 @@ export interface PipelineDeps {
 export interface EngineAddress { base: string; key?: string }
 
 /** The native text engine's address, asked of the main process: it is started when it is not up, and answers at once when it is. */
-async function engineBaseNow(engine: 'translator' | 'coach', model: string): Promise<EngineAddress> {
-  const status = await askNativeEngine('start', model, engine === 'translator' ? 'native-translator' : 'native-coach');
+async function engineBaseNow(engine: 'translator' | 'coach', model: string): Promise<EngineAddress | null> {
+  const name = engine === 'translator' ? 'native-translator' : 'native-coach';
+  let status = await askNativeEngine('get', undefined, name);
+  if (!status.supported) return null;
+  if (status.run.model !== model || (status.run.state !== 'ready' && status.run.state !== 'failed')) {
+    status = await askNativeEngine('start', model, name);
+  }
   if (status.run.state !== 'ready' || status.run.model !== model || !status.run.port) throw new Error('The engine of this computer is not up.');
   return { base: `http://127.0.0.1:${status.run.port}/v1`, ...(status.run.key ? { key: status.run.key } : {}) };
 }
@@ -388,7 +393,7 @@ class PipelineLeg implements AdapterSession {
     private readonly stages: Stages,
     private readonly events: AdapterEvents,
     private readonly doFetch: typeof fetch,
-    private readonly engineBase: (engine: 'translator' | 'coach', model: string) => Promise<EngineAddress> = engineBaseNow,
+    private readonly engineBase: (engine: 'translator' | 'coach', model: string) => Promise<EngineAddress | null> = engineBaseNow,
     voice: Pick<VoiceDeps, 'decode' | 'native' | 'edge' | 'recording'> = liveVoiceDeps,
   ) {
     this.inner = eventsFrom((e) => this.onInner(e));
@@ -1147,17 +1152,12 @@ class PipelineLeg implements AdapterSession {
   /** Where a stage is asked now, and with what key. */
   private async whereOf(stage: TextStage): Promise<{ base: string; key?: string }> {
     const { credentials } = this.request;
-    let key = stage.key ? credentials[stage.key] : undefined;
-    let base = stage.baseUrl || httpBaseOf(credentials.endpoint);
     if (stage.engine) {
-      try {
-        const now = await this.engineBase(stage.engine, stage.model);
-        base = now.base;
-        key = now.key;
-      } catch {
-        // Not to be asked (a test, a build with no main process), or not up: the address it was built with.
-      }
+      const address = await this.engineBase(stage.engine, stage.model);
+      if (address) return address;
     }
+    const base = stage.baseUrl || httpBaseOf(credentials.endpoint);
+    const key = stage.key ? credentials[stage.key] : undefined;
     return { base, ...(key ? { key } : {}) };
   }
 

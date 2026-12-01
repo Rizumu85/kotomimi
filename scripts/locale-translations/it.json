@@ -67,6 +67,14 @@
     "en": "Text",
     "text": "Testo"
   },
+  "fork.amdVulkan.label": {
+    "en": "AMD compatibility mode",
+    "text": "Modalità compatibilità AMD"
+  },
+  "fork.amdVulkan.tooltip": {
+    "en": "Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.",
+    "text": "Funzione sperimentale per schede grafiche AMD. Attivala se l’app o un gioco si chiude all’improvviso durante l’uso. I motori eviteranno la parte del driver che può causare il problema sulle schede AMD più recenti. I motori si riavviano ogni volta che cambi questa impostazione."
+  },
   "fork.apart.merge": {
     "en": "Hear both sides in one place",
     "text": "Ascolta entrambe le voci nello stesso posto"
@@ -352,12 +360,16 @@
     "text": "Non può funzionare"
   },
   "fork.fit.hint": {
-    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models.",
-    "text": "Richiede circa {{need}} di memoria video; con gli altri modelli ne restano circa {{left}}."
+    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models and programs.",
+    "text": "Servono circa {{need}} di memoria video. Tenendo conto degli altri modelli e programmi, ne restano circa {{left}}."
   },
   "fork.fit.maybeSlow": {
     "en": "May lag",
     "text": "Potrebbe rallentare"
+  },
+  "fork.fit.runTooBig": {
+    "en": "The models together may not fit in video memory: they may slow down or stop. Smaller ones are in Settings.",
+    "text": "La memoria video potrebbe non bastare per tutti i modelli. Potrebbero rallentare o fermarsi durante l’uso. Puoi scegliere modelli più piccoli nelle impostazioni."
   },
   "fork.fit.smooth": {
     "en": "Runs smoothly",
@@ -758,6 +770,10 @@
   "fork.lessons.vrchat.text": {
     "en": "Playing VRChat? Press here to send your translations to its chatbox.",
     "text": "Giochi a VRChat? Premi qui per mandare le traduzioni nella sua chatbox."
+  },
+  "fork.logs.open": {
+    "en": "Open logs folder",
+    "text": "Apri la cartella dei log"
   },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",

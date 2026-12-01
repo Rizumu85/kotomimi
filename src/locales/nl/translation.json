@@ -2084,7 +2084,8 @@
       "smooth": "Draait soepel",
       "maybeSlow": "Kan haperen",
       "cannot": "Kan niet draaien",
-      "hint": "Heeft ongeveer {{need}} videogeheugen nodig. Naast de andere modellen is er nog ongeveer {{left}} over."
+      "hint": "Ongeveer {{need}} videogeheugen nodig. Na aftrek van wat andere modellen en programma’s gebruiken, blijft ongeveer {{left}} over.",
+      "runTooBig": "De modellen passen samen mogelijk niet in het videogeheugen. Daardoor kunnen ze trager werken of tussentijds stoppen. Bij Instellingen kun je kleinere modellen kiezen."
     },
     "gap": {
       "cannot": "{{model}} kan geen spraak in {{languages}} herkennen",
@@ -2232,6 +2233,13 @@
         "name": "Uiterlijk van de ondertiteling",
         "text": "Grootte, kleuren en achtergrond van de ondertiteling stel je allemaal in onder dit tandwiel."
       }
+    },
+    "amdVulkan": {
+      "label": "AMD-compatibiliteitsmodus",
+      "tooltip": "Experimentele optie voor AMD-videokaarten. Zet deze optie aan als de app of een game tijdens gebruik crasht. De engines omzeilen dan een onderdeel van het stuurprogramma dat op nieuwere AMD-kaarten crashes kan veroorzaken. Als je deze optie aan- of uitzet, starten de engines opnieuw."
+    },
+    "logs": {
+      "open": "Map met logbestanden openen"
     }
   }
 }

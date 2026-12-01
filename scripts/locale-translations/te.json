@@ -55,6 +55,14 @@
     "en": "Text",
     "text": "వచనం"
   },
+  "fork.amdVulkan.label": {
+    "en": "AMD compatibility mode",
+    "text": "AMD అనుకూలత మోడ్"
+  },
+  "fork.amdVulkan.tooltip": {
+    "en": "Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.",
+    "text": "ఇది AMD గ్రాఫిక్స్ కార్డుల కోసం ప్రయోగాత్మక ఎంపిక. యాప్ నడుస్తున్నప్పుడు అది లేదా గేమ్ క్రాష్ అయితే, దీన్ని ఆన్ చేయండి. కొత్త AMD గ్రాఫిక్స్ కార్డుల డ్రైవర్‌లో క్రాష్‌కు దారితీసే భాగాన్ని ఇంజిన్‌లు దాటవేస్తాయి. ఈ ఎంపికను మార్చితే ఇంజిన్‌లు మళ్లీ ప్రారంభమవుతాయి."
+  },
   "fork.apart.merge": {
     "en": "Hear both sides in one place",
     "text": "ఇద్దరి మాటలనూ ఒకే చోట వినండి"
@@ -340,12 +348,16 @@
     "text": "నడవదు"
   },
   "fork.fit.hint": {
-    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models.",
-    "text": "సుమారు {{need}} వీడియో మెమరీ కావాలి. ఇతర మోడళ్లు వాడేది పోగా సుమారు {{left}} మిగిలి ఉంది."
+    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models and programs.",
+    "text": "సుమారు {{need}} వీడియో మెమరీ అవసరం. ఇతర దశల్లోని మోడళ్లు, ఇతర ప్రోగ్రామ్‌లు వాడేది పోగా సుమారు {{left}} మిగిలి ఉంది."
   },
   "fork.fit.maybeSlow": {
     "en": "May lag",
     "text": "నెమ్మదించవచ్చు"
+  },
+  "fork.fit.runTooBig": {
+    "en": "The models together may not fit in video memory: they may slow down or stop. Smaller ones are in Settings.",
+    "text": "ఈ మోడళ్లన్నింటికీ వీడియో మెమరీ సరిపోకపోవచ్చు. అవి నెమ్మదిగా పని చేయవచ్చు లేదా మధ్యలో ఆగిపోవచ్చు. సెట్టింగ్‌లలో చిన్న మోడళ్లను ఎంచుకోవచ్చు."
   },
   "fork.fit.smooth": {
     "en": "Runs smoothly",
@@ -746,6 +758,10 @@
   "fork.lessons.vrchat.text": {
     "en": "Playing VRChat? Press here to send your translations to its chatbox.",
     "text": "VRChat ఆడుతున్నారా? అనువాదాలను దాని చాట్‌బాక్స్‌కు పంపడానికి ఇక్కడ నొక్కండి."
+  },
+  "fork.logs.open": {
+    "en": "Open logs folder",
+    "text": "లాగ్‌ల ఫోల్డర్ తెరవండి"
   },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",

@@ -14,7 +14,7 @@ describe('memory for native model recommendations', () => {
       adapter('0001', '    HardwareInformation.qwMemorySize    REG_QWORD    0x400000000') +
       adapter('0001\\Settings', '    HardwareInformation.qwMemorySize    REG_QWORD    0x800000000') });
     const read = createModelMemoryReader({ platform: 'win32', execFile });
-    const card = { memoryMB: 24576, cuda13: false };
+    const card = { memoryMB: 24576, cuda13: false, amd: false };
     expect(await Promise.all([read(), read()])).toEqual([card, card]);
     expect(await read()).toEqual(card);
     expect(execFile).toHaveBeenCalledTimes(3);
@@ -29,12 +29,12 @@ describe('memory for native model recommendations', () => {
       adapter('0001', '    MatchingDeviceId    REG_SZ    Root\\IndirectDisplay\n    HardwareInformation.qwMemorySize    REG_QWORD    0x800000000') +
       adapter('0002', '    DriverDesc    REG_SZ    Microsoft Basic Render Driver\n    HardwareInformation.qwMemorySize    REG_QWORD    0x800000000') +
       adapter('0003', '    HardwareInformation.qwMemorySize    REG_QWORD    invalid\n    HardwareInformation.MemorySize    REG_DWORD    0xffffffff') });
-    expect(await createModelMemoryReader({ platform: 'win32', execFile })()).toEqual({ memoryMB: 2048, cuda13: false });
+    expect(await createModelMemoryReader({ platform: 'win32', execFile })()).toEqual({ memoryMB: 2048, cuda13: false, amd: false });
   });
 
   it('keeps a known zero as zero, without falling back to DWORD', async () => {
     const execFile = vi.fn().mockResolvedValue({ stdout: adapter('0000', '    HardwareInformation.qwMemorySize    REG_QWORD    0x0\n    HardwareInformation.MemorySize    REG_DWORD    0xffffffff') });
-    expect(await createModelMemoryReader({ platform: 'win32', execFile })()).toEqual({ memoryMB: 0, cuda13: false });
+    expect(await createModelMemoryReader({ platform: 'win32', execFile })()).toEqual({ memoryMB: 0, cuda13: false, amd: false });
   });
 
   it('counts half of Mac memory, once, without querying Windows', async () => {
@@ -84,9 +84,10 @@ describe('memory for native model recommendations', () => {
       `    HardwareInformation.qwMemorySize    REG_QWORD    ${bytes}`,
       `    MatchingDeviceId    REG_SZ    PCI\\VEN_${ven}&DEV_1234`,
       `    DriverVersion    REG_SZ    ${version}`,
+      `    DriverDesc    REG_SZ    Card ${id}`,
     ].join('\n'));
-    const stdout = card('0000', '0x40000000', '10DE', '32.0.16.1742') + card('0001', '0x300000000', vendor, driver);
+    const stdout = card('0000', '0x40000000', '1002', '32.0.16.1742') + card('0001', '0x300000000', vendor, driver);
     const read = createModelMemoryReader({ platform: 'win32', execFile: async () => ({ stdout }) });
-    expect(await read()).toEqual({ memoryMB: 12288, cuda13 });
+    expect(await read()).toEqual({ memoryMB: 12288, cuda13, amd: vendor === '1002', name: 'Card 0001', driverVersion: driver });
   });
 });

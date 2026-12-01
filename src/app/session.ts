@@ -8,7 +8,10 @@
 import { createSessionRecording } from './sessionRecording';
 import { driveSessionLags, type LagModels, type LagPlanned, type LagStage } from './sessionLags';
 import { driveGpuMemoryLog } from './gpuMemoryLog';
-import { asrApiModelOf, runSideHearing, type LocalAISettings } from '../providers/openai/localai';
+import { nativeModelsMB } from '../providers/openai/nativePlans';
+import { readModelMemory, readOtherGpuMemory } from '../providers/openai/nativeMemory';
+import type { RunShape } from '../lib/session/types';
+import { asrApiModelOf, nativeRunModelIds, runSideHearing, type LocalAISettings } from '../providers/openai/localai';
 import { nativePicked } from '../providers/openai/localaiNative';
 import { heardBy, hearingOf } from '../providers/openai/localaiDevice';
 import { getAppAudio, type AppAudio } from '../lib/audio/appAudio';
@@ -34,7 +37,7 @@ import { createConversationView, type ConversationViewState, type Readable } fro
 import { createKaraoke, type KaraokeState } from '../lib/view/karaoke';
 import { presentProviders } from '../providers/registry';
 import { useProviderStore } from '../stores/providerStore';
-import { getEnvironment, isElectron } from '../utils/environment';
+import { getEnvironment, isElectron, isWindows } from '../utils/environment';
 import { trackBusy } from './busy';
 import { createAppPunctuation, type AppPunctuation } from './punctuation';
 import { driveReadiness } from './readiness';
@@ -134,6 +137,7 @@ export function createAppSession(options: AppSessionOptions = {}): AppSession {
     languages?: { source: string; target: string };
     stages?: Record<keyof LagModels, { location?: string; model: string | null }>;
   } = {};
+  let nativeRun: RunShape | null = null;
   let lagModels: LagModels = { speaker: null, participant: null, translation: null };
   /** Fork: the stages this computer's own models run: the only ones a falling-behind notice can offer a lighter plan for. */
   let lagPlanned: LagPlanned = new Set();
@@ -142,6 +146,7 @@ export function createAppSession(options: AppSessionOptions = {}): AppSession {
     platform: getEnvironment(),
     readShape: () => {
       const shape = options.refuse?.() ? null : readShapeFromStores(bridges.auth);
+      nativeRun = shape?.provider.id === 'localai' ? shape : null;
       if (shape) {
         const s = shape.settings as LocalAISettings;
         if (shape.provider.id === 'localai') {
@@ -206,14 +211,29 @@ export function createAppSession(options: AppSessionOptions = {}): AppSession {
   });
 
   // Fork: what another device heard, and translated with, a run of is forgotten as the next one begins, and once it is over.
-  let phase = runner.state.getState().phase;
-  runner.state.subscribe(() => {
-    const now = runner.state.getState().phase;
-    if (now !== phase && (now === 'starting' || now === 'idle')) {
+  runner.state.subscribe((now, before) => {
+    if (now.phase === before.phase) return;
+    if (now.phase === 'starting' || now.phase === 'idle') {
       useHeardByStore.getState().clear();
       useTranslatedByStore.getState().clear();
     }
-    phase = now;
+    if (now.phase === 'idle') nativeRun = null;
+    if (now.phase !== 'running' || !nativeRun || !isWindows()) return;
+    const { settings, pair, legs } = nativeRun;
+    const needMB = nativeModelsMB(nativeRunModelIds(settings as LocalAISettings, pair, legs));
+    if (needMB === null || needMB === 0) return;
+    const leg = legs[0];
+    const conversation = runner.conversation.get(leg)!;
+    void (async () => {
+      const memoryMB = await readModelMemory();
+      if (memoryMB === null) return;
+      const othersMB = await readOtherGpuMemory();
+      if (othersMB === null || needMB + othersMB <= memoryMB) return;
+      // The counters can answer after a stop or a new start.
+      if (runner.state.getState().phase !== 'running' || runner.conversation.get(leg) !== conversation) return;
+      conversation.notice({ severity: 'warning', code: 'native_run_too_big',
+        message: 'The models together may not fit in video memory: they may slow down or stop. Smaller ones are in Settings.' });
+    })();
   });
 
   const view = createConversationView(runner.conversation, appProjectionSettings(), clock);

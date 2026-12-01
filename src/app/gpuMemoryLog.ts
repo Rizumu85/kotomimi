@@ -2,9 +2,9 @@
  * Fork: what the engines hold on the graphics card, written to the diagnostic log while a run goes on — a quarter of
  * a minute after it starts, when its models are up, then every minute. Per engine (recognizer, voice, translator,
  * feedback), VRChat's beside them, and the whole card: dedicated memory and the shared memory Windows moves it to
- * when the card is full, where everything runs many times slower (`electron/gpu-memory.js`). Read only while the
- * diagnostic log records: each reading starts a PowerShell.
+ * when the card is full, where everything runs many times slower (`electron/gpu-memory.js`). The main process writes each reading to disk.
  */
+import { isWindows } from '../utils/environment';
 import type { Clock } from '../lib/contract/clock';
 import type { RunState } from '../lib/session/types';
 import useLogStore from '../stores/logStore';
@@ -20,15 +20,14 @@ export function driveGpuMemoryLog(deps: {
   invoke?: Invoke;
 }): () => void {
   const invoke = deps.invoke ?? (window as unknown as { electron?: { invoke: Invoke } }).electron?.invoke;
-  if (!invoke) return () => {};
+  if (!invoke || !isWindows()) return () => {};
   let timer: (() => void) | null = null;
   /** Counts runs: a reading that comes back after its run ended is not written into the next one. */
   let generation = 0;
   const read = async () => {
-    if (!useLogStore.getState().enabled) return;
     const mine = generation;
     const memory = await invoke('gpu-memory:get').catch(() => null);
-    if (memory && mine === generation && deps.runner.state.getState().phase === 'running') {
+    if (memory && useLogStore.getState().enabled && mine === generation && deps.runner.state.getState().phase === 'running') {
       useLogStore.getState().addRealtimeEvent({ type: 'local.memory', data: memory }, 'client', 'local.memory');
     }
   };

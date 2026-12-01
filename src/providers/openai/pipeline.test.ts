@@ -731,7 +731,7 @@ describe('a stage one of this computer\u2019s native engines answers', () => {
     speech.baseUrl = 'http://127.0.0.1:4200/v1';
     const sockets = fakeSockets();
     const { clock } = trackedClock();
-    const { events } = recordEvents();
+    const { events, log } = recordEvents();
     const urls: string[] = [];
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => { urls.push(String(input)); keys.push(new Headers(init?.headers).get('Authorization')); return sse('你好。'); });
     let port = 4200;
@@ -754,11 +754,11 @@ describe('a stage one of this computer\u2019s native engines answers', () => {
     expect(urls[1]).toBe('http://127.0.0.1:4311/v1/chat/completions');
     // …with the key of that run: each start of the engine makes another.
     expect(keys.slice(0, 2)).toEqual(['Bearer key-of-4200', 'Bearer key-of-4311']);
-    // Where it cannot be asked, the address the session was built with.
+    // A failed engine is reported without sending the sentence to its old port.
     base.mockRejectedValue(new Error('not up'));
     for (const frame of heard('item_3', '好的。')) socket.receive(frame);
-    await vi.waitFor(() => expect(urls).toHaveLength(3));
-    expect(urls[2]).toBe('http://127.0.0.1:4200/v1/chat/completions');
+    await vi.waitFor(() => expect(log).toContainEqual({ kind: 'degraded', payload: expect.objectContaining({ code: 'translation_failed' }) }));
+    expect(urls).toHaveLength(2);
     await session.stop();
   });
 });

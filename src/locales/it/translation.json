@@ -2084,7 +2084,8 @@
       "smooth": "Funziona senza rallentamenti",
       "maybeSlow": "Potrebbe rallentare",
       "cannot": "Non può funzionare",
-      "hint": "Richiede circa {{need}} di memoria video; con gli altri modelli ne restano circa {{left}}."
+      "hint": "Servono circa {{need}} di memoria video. Tenendo conto degli altri modelli e programmi, ne restano circa {{left}}.",
+      "runTooBig": "La memoria video potrebbe non bastare per tutti i modelli. Potrebbero rallentare o fermarsi durante l’uso. Puoi scegliere modelli più piccoli nelle impostazioni."
     },
     "gap": {
       "cannot": "{{model}} non riconosce il parlato in {{languages}}",
@@ -2232,6 +2233,13 @@
         "name": "Aspetto dei sottotitoli",
         "text": "Dimensione, colori e sfondo dei sottotitoli si regolano tutti sotto questo ingranaggio."
       }
+    },
+    "amdVulkan": {
+      "label": "Modalità compatibilità AMD",
+      "tooltip": "Funzione sperimentale per schede grafiche AMD. Attivala se l’app o un gioco si chiude all’improvviso durante l’uso. I motori eviteranno la parte del driver che può causare il problema sulle schede AMD più recenti. I motori si riavviano ogni volta che cambi questa impostazione."
+    },
+    "logs": {
+      "open": "Apri la cartella dei log"
     }
   }
 }

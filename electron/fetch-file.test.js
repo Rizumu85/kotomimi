@@ -117,6 +117,20 @@ describe('a file fetched from several addresses', () => {
     expect(large).toEqual(['github.com']);
   });
 
+  it('starts again at the same address when the range belongs to a different version', async () => {
+    const part = path.join(dir, 'weights.part');
+    fs.writeFileSync(part, 'old');
+    const requests = [];
+    const fetch = async (url, { headers }) => {
+      requests.push([url, headers.Range]);
+      return headers.Range ? new Response('rest', { status: 206, headers: { 'content-range': 'bytes 3-6/7' } })
+        : new Response('updated');
+    };
+    await pullWhole({ sources: [RELAY, GITHUB], part, bytes: 6, acceptedBytes: [6, 7], fetch });
+    expect(requests).toEqual([[RELAY, 'bytes=3-'], [RELAY, undefined]]);
+    expect(fs.readFileSync(part, 'utf8')).toBe('updated');
+  });
+
   it('asks nobody twice to find the quickest of one address', async () => {
     const tried = [];
     const asked = [];

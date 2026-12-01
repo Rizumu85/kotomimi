@@ -2084,7 +2084,8 @@
       "smooth": "Läuft flüssig",
       "maybeSlow": "Kann stocken",
       "cannot": "Nicht ausführbar",
-      "hint": "Benötigt etwa {{need}} Grafikspeicher. Neben den anderen Modellen sind noch etwa {{left}} frei."
+      "hint": "Benötigt etwa {{need}} Grafikspeicher. Mit den anderen Modellen und Programmen bleiben etwa {{left}} frei.",
+      "runTooBig": "Der Grafikspeicher reicht möglicherweise nicht für alle Modelle zusammen. Sie können langsamer werden oder mitten im Betrieb stoppen. In den Einstellungen kannst du kleinere Modelle auswählen."
     },
     "gap": {
       "cannot": "{{model}} kann {{languages}} nicht erkennen",
@@ -2232,6 +2233,13 @@
         "name": "Aussehen der Untertitel",
         "text": "Größe, Farben und Hintergrund der Untertitel stellst du alle unter diesem Zahnrad ein."
       }
+    },
+    "amdVulkan": {
+      "label": "AMD-Kompatibilitätsmodus",
+      "tooltip": "Experimentell, für AMD-Grafikkarten. Aktiviere den Modus, wenn die App oder ein Spiel während der Nutzung abstürzt. Die Engines umgehen dann einen Teil des Treibers, der bei neueren AMD-Grafikkarten Abstürze verursachen kann. Beim Umschalten starten die Engines neu."
+    },
+    "logs": {
+      "open": "Protokollordner öffnen"
     }
   }
 }

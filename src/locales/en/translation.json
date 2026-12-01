@@ -2088,7 +2088,8 @@
       "smooth": "Runs smoothly",
       "maybeSlow": "May lag",
       "cannot": "Cannot run",
-      "hint": "Needs about {{need}} of video memory; about {{left}} is left beside the other models."
+      "hint": "Needs about {{need}} of video memory; about {{left}} is left beside the other models and programs.",
+      "runTooBig": "The models together may not fit in video memory: they may slow down or stop. Smaller ones are in Settings."
     },
     "gap": {
       "cannot": "{{model}} cannot hear {{languages}}",
@@ -2232,6 +2233,13 @@
         "name": "Subtitle look",
         "text": "The size, colours and background of the subtitles are all under this gear."
       }
+    },
+    "amdVulkan": {
+      "label": "AMD compatibility mode",
+      "tooltip": "Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines."
+    },
+    "logs": {
+      "open": "Open logs folder"
     }
   }
 }

@@ -32,7 +32,8 @@ function windowsMemory(stdout) {
     // NVIDIA's 32.0.15.7742 is 577.42: the last digit of the third field and the four digits of the fourth.
     const driver = /^\d+\.\d+\.\d*(\d)\.(\d{4})$/.exec(adapter.driverversion ?? '');
     const cuda13 = /(?:^|\\|&)VEN_10DE(?:&|$)/i.test(device) && !!driver && Number(driver[1] + driver[2]) >= 58000;
-    largest = { memoryMB: bytes / MB, cuda13 };
+    largest = { memoryMB: bytes / MB, cuda13, amd: /(?:^|\\|&)VEN_1002(?:&|$)/i.test(device),
+      name: adapter.driverdesc, driverVersion: adapter.driverversion };
   }
   return largest;
 }

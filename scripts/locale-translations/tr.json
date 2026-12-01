@@ -55,6 +55,14 @@
     "en": "Text",
     "text": "Metin"
   },
+  "fork.amdVulkan.label": {
+    "en": "AMD compatibility mode",
+    "text": "AMD uyumluluk modu"
+  },
+  "fork.amdVulkan.tooltip": {
+    "en": "Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.",
+    "text": "AMD ekran kartları için deneysel bir özellik. Çalışma sırasında uygulama veya oyun çökerse bu modu açın. Böylece motorlar, yeni AMD ekran kartlarının sürücüsünde çökmeye yol açabilen bölümü kullanmaz. Bu ayarı değiştirdiğinizde motorlar yeniden başlar."
+  },
   "fork.apart.merge": {
     "en": "Hear both sides in one place",
     "text": "İki tarafı da aynı yerden dinle"
@@ -340,12 +348,16 @@
     "text": "Çalıştırılamaz"
   },
   "fork.fit.hint": {
-    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models.",
-    "text": "Yaklaşık {{need}} ekran kartı belleği gerekir. Diğer modellerin kullandığı bellek çıkarıldığında yaklaşık {{left}} kalır."
+    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models and programs.",
+    "text": "Yaklaşık {{need}} ekran kartı belleği gerekiyor. Diğer modeller ve programlar hesaba katıldığında yaklaşık {{left}} boş kalıyor."
   },
   "fork.fit.maybeSlow": {
     "en": "May lag",
     "text": "Takılabilir"
+  },
+  "fork.fit.runTooBig": {
+    "en": "The models together may not fit in video memory: they may slow down or stop. Smaller ones are in Settings.",
+    "text": "Bu modellerin tümü ekran kartı belleğine sığmayabilir. Yavaşlayabilir veya çalışırken durabilirler. Ayarlar'dan daha küçük modeller seçebilirsiniz."
   },
   "fork.fit.smooth": {
     "en": "Runs smoothly",
@@ -746,6 +758,10 @@
   "fork.lessons.vrchat.text": {
     "en": "Playing VRChat? Press here to send your translations to its chatbox.",
     "text": "VRChat mı oynuyorsun? Çevirileri sohbet kutusuna göndermek için buraya bas."
+  },
+  "fork.logs.open": {
+    "en": "Open logs folder",
+    "text": "Günlük klasörünü aç"
   },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",

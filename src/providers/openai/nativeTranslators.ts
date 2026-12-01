@@ -55,10 +55,10 @@ const PLAMO = ['ja', 'en', 'zh', 'ko', 'ar', 'az', 'be', 'bg', 'bn', 'ca', 'ceb'
  */
 export const NATIVE_TRANSLATORS: readonly NativeTranslator[] = [
   { id: 'index-translate-2b', vramMB: 1536, name: 'Index-Translate 2B', bytes: 1312164352, prompt: 'index', languages: 'any' },
-  { id: 'plamo-3-translate-2b', vramMB: 1946, name: 'PLaMo 3 Translate 2B', bytes: 1807201888, prompt: 'plamo', languages: PLAMO },
+  { id: 'plamo-3-translate-2b', vramMB: 1946, name: 'PLaMo 3 Translate 2B', bytes: 1807203040, prompt: 'plamo', languages: PLAMO },
   { id: 'hy-mt2-1.8b', vramMB: 1434, name: 'Hunyuan MT 2 1.8B', bytes: 1133080448, prompt: 'hunyuan', languages: HUNYUAN },
   { id: 'hy-mt2-streamrevise-v4', vramMB: 1390, name: 'Hunyuan MT 2 StreamRevise', bytes: 1069288640, prompt: 'revise', languages: ['zh', 'en', 'ja'] },
-  { id: 'plamo-3-translate-0.8b', vramMB: 614, name: 'PLaMo 3 Translate 0.8B', bytes: 573125696, prompt: 'plamo', languages: PLAMO },
+  { id: 'plamo-3-translate-0.8b', vramMB: 614, name: 'PLaMo 3 Translate 0.8B', bytes: 573126848, prompt: 'plamo', languages: PLAMO },
   { id: 'hy-mt1.5-1.8b', name: 'Hunyuan MT 1.5 1.8B', bytes: 1133080512, prompt: 'hunyuan', languages: HUNYUAN, retired: true },
 ];
 

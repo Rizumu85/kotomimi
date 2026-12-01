@@ -59,6 +59,14 @@
     "en": "Text",
     "text": "Văn bản"
   },
+  "fork.amdVulkan.label": {
+    "en": "AMD compatibility mode",
+    "text": "Chế độ tương thích AMD"
+  },
+  "fork.amdVulkan.tooltip": {
+    "en": "Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.",
+    "text": "Tính năng thử nghiệm dành cho card đồ họa AMD. Hãy bật chế độ này nếu ứng dụng hoặc trò chơi bị sập khi đang chạy. Các bộ xử lý sẽ tránh dùng phần dễ gây lỗi trong trình điều khiển của các card AMD đời mới. Các bộ xử lý sẽ khởi động lại khi bạn bật hoặc tắt chế độ này."
+  },
   "fork.apart.merge": {
     "en": "Hear both sides in one place",
     "text": "Nghe cả hai bên ở cùng một nơi"
@@ -344,12 +352,16 @@
     "text": "Không chạy được"
   },
   "fork.fit.hint": {
-    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models.",
-    "text": "Cần khoảng {{need}} bộ nhớ đồ họa; sau khi trừ các mô hình khác, còn khoảng {{left}}."
+    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models and programs.",
+    "text": "Cần khoảng {{need}} bộ nhớ đồ họa. Sau khi tính phần các mô hình khác và các chương trình khác sử dụng, còn khoảng {{left}}."
   },
   "fork.fit.maybeSlow": {
     "en": "May lag",
     "text": "Có thể bị giật"
+  },
+  "fork.fit.runTooBig": {
+    "en": "The models together may not fit in video memory: they may slow down or stop. Smaller ones are in Settings.",
+    "text": "Các mô hình này có thể cần nhiều bộ nhớ đồ họa hơn mức hiện có, nên có thể chạy chậm hoặc dừng giữa chừng. Bạn có thể chọn mô hình nhỏ hơn trong Cài đặt."
   },
   "fork.fit.smooth": {
     "en": "Runs smoothly",
@@ -750,6 +762,10 @@
   "fork.lessons.vrchat.text": {
     "en": "Playing VRChat? Press here to send your translations to its chatbox.",
     "text": "Đang chơi VRChat? Nhấn vào đây để gửi bản dịch vào khung chat của nó."
+  },
+  "fork.logs.open": {
+    "en": "Open logs folder",
+    "text": "Mở thư mục nhật ký"
   },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",

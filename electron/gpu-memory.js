@@ -15,7 +15,8 @@ function readGpuMemory(groups, { platform = process.platform, run = execFile } =
     `$own = @(${pids.join(',')})`,
     "$vr = @(Get-Process -Name VRChat | ForEach-Object { $_.Id })",
     "$all = $own + $vr",
-    "$c = (Get-Counter -Counter '\\GPU Process Memory(*)\\Dedicated Usage','\\GPU Process Memory(*)\\Shared Usage','\\GPU Adapter Memory(*)\\Dedicated Usage','\\GPU Adapter Memory(*)\\Shared Usage').CounterSamples",
+    "$c = (Get-Counter -Counter '\\GPU Process Memory(*)\\Dedicated Usage','\\GPU Process Memory(*)\\Shared Usage','\\GPU Adapter Memory(*)\\Dedicated Usage','\\GPU Adapter Memory(*)\\Shared Usage' -ErrorAction Stop).CounterSamples",
+    "if (-not ($c | Where-Object { $_.Path -like '*gpu adapter memory*dedicated usage' })) { exit 1 }",
     "$out = @{ vr = $vr; procs = @{}; card = @{ d = 0; s = 0 } }",
     "foreach ($x in $c) {",
     "  $shared = $x.Path -like '*shared usage'",
@@ -30,16 +31,21 @@ function readGpuMemory(groups, { platform = process.platform, run = execFile } =
     run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true, timeout: 15_000 }, (error, stdout) => {
       let read;
       try { read = error ? null : JSON.parse(String(stdout)); } catch { read = null; }
-      if (!read) { resolve(null); return; }
+      const valid = (n) => Number.isFinite(n) && n >= 0;
+      if (!valid(read?.card?.d) || !valid(read.card.s) || !read.procs ||
+          !Object.values(read.procs).every((p) => valid(p?.d) && valid(p.s))) { resolve(null); return; }
       const sizes = (pidList) => pidList.reduce((sum, pid) => {
         const one = read.procs?.[String(pid)];
         return one ? { dedicatedMB: sum.dedicatedMB + one.d / MB, sharedMB: sum.sharedMB + one.s / MB } : sum;
       }, { dedicatedMB: 0, sharedMB: 0 });
       const round = ({ dedicatedMB, sharedMB }) => ({ dedicatedMB: Math.round(dedicatedMB), sharedMB: Math.round(sharedMB) });
       const parts = Object.fromEntries(Object.entries(groups).filter(([, list]) => list.length).map(([name, list]) => [name, round(sizes(list))]));
+      // VRChat is part of the other programs. Subtract only our engines, before rounding.
+      const own = sizes([...new Set(pids)]).dedicatedMB;
+      const othersMB = Math.max(0, Math.round(read.card.d / MB - own));
       const vr = [].concat(read.vr ?? []);
       if (vr.length) parts.vrchat = round(sizes(vr));
-      resolve({ card: round({ dedicatedMB: read.card.d / MB, sharedMB: read.card.s / MB }), parts });
+      resolve({ card: round({ dedicatedMB: read.card.d / MB, sharedMB: read.card.s / MB }), parts, othersMB });
     });
   });
 }

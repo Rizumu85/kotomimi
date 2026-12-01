@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { driveGpuMemoryLog } from './gpuMemoryLog';
 import useLogStore from '../stores/logStore';
 import type { Clock } from '../lib/contract/clock';
@@ -34,7 +34,8 @@ function runner(phase: string) {
   };
 }
 
-afterEach(() => { useLogStore.getState().clearLogs(); useLogStore.setState({ enabled: false }); });
+beforeEach(() => { vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32'); });
+afterEach(() => { vi.restoreAllMocks(); useLogStore.getState().clearLogs(); useLogStore.setState({ enabled: false }); });
 
 describe('the graphics card in the diagnostic log', () => {
   it('reads a quarter of a minute into a run, then every minute, and stops with it', async () => {
@@ -56,12 +57,14 @@ describe('the graphics card in the diagnostic log', () => {
     off();
   });
 
-  it('starts nothing while the log does not record', async () => {
+  it('still asks for the file log when the diagnostic log is off', async () => {
     const { clock, pass } = fakeClock();
     const invoke = vi.fn(async () => ({}));
     const off = driveGpuMemoryLog({ runner: runner('running'), clock, invoke });
     await pass(80_000);
-    expect(invoke).not.toHaveBeenCalled();
+    expect(invoke).toHaveBeenCalledWith('gpu-memory:get');
+    const { logs, pendingLogs } = useLogStore.getState();
+    expect([...logs, ...pendingLogs].some((log) => log.eventType === 'local.memory')).toBe(false);
     off();
   });
 });

@@ -51,6 +51,14 @@
     "en": "Text",
     "text": "Teks"
   },
+  "fork.amdVulkan.label": {
+    "en": "AMD compatibility mode",
+    "text": "Mod keserasian AMD"
+  },
+  "fork.amdVulkan.tooltip": {
+    "en": "Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.",
+    "text": "Ciri percubaan untuk kad grafik AMD. Aktifkan mod ini jika aplikasi atau permainan tiba-tiba tertutup semasa Kotomimi berjalan. Enjin akan mengelakkan bahagian pemacu kad grafik AMD yang lebih baharu yang boleh menyebabkan masalah ini. Enjin akan dimulakan semula setiap kali mod ini dihidupkan atau dimatikan."
+  },
   "fork.apart.merge": {
     "en": "Hear both sides in one place",
     "text": "Dengar kedua-dua pihak di satu tempat"
@@ -336,12 +344,16 @@
     "text": "Tidak dapat dijalankan"
   },
   "fork.fit.hint": {
-    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models.",
-    "text": "Memerlukan kira-kira {{need}} memori video; baki kira-kira {{left}} selepas digunakan oleh model lain."
+    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models and programs.",
+    "text": "Memerlukan kira-kira {{need}} memori grafik. Baki selepas mengambil kira model dan program lain ialah kira-kira {{left}}."
   },
   "fork.fit.maybeSlow": {
     "en": "May lag",
     "text": "Mungkin tersekat-sekat"
+  },
+  "fork.fit.runTooBig": {
+    "en": "The models together may not fit in video memory: they may slow down or stop. Smaller ones are in Settings.",
+    "text": "Memori grafik mungkin tak cukup untuk semua model ini. Model mungkin berjalan lebih perlahan atau terhenti. Anda boleh pilih model yang lebih kecil dalam Tetapan."
   },
   "fork.fit.smooth": {
     "en": "Runs smoothly",
@@ -742,6 +754,10 @@
   "fork.lessons.vrchat.text": {
     "en": "Playing VRChat? Press here to send your translations to its chatbox.",
     "text": "Main VRChat? Tekan di sini untuk menghantar terjemahan ke chatbox-nya."
+  },
+  "fork.logs.open": {
+    "en": "Open logs folder",
+    "text": "Buka folder log"
   },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",

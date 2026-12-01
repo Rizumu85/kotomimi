@@ -126,6 +126,8 @@ export const INVOKE_CHANNELS = [
   'voice-library:export',
   // Fork: this computer's memory for native model recommendations
   'model-memory:get',
+  'amd-vulkan:get',
+  'amd-vulkan:set',
   'audio-engine:get',
   'audio-engine:set',
   'gpu-memory:get',
@@ -173,6 +175,8 @@ export const INVOKE_CHANNELS = [
   'session-recording:end',
   'session-recording:mark',
   'session-recording:open',
+  // Fork: the folder of the engines' and the app's own logs, for a bug report.
+  'logs:open',
   'subtitle:exit',
   'subtitle:show-main',
   'subtitle:set-always-on-top',

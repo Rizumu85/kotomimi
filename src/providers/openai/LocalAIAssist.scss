@@ -122,6 +122,12 @@
     &:disabled { cursor: default; opacity: 0.6; }
   }
 
+  // An off stage does not open: its whole head switches it on, so the icon lights wherever the head is hovered.
+  .kt-card--fold.is-off .kt-card__head:hover .kt-card__icon--switch.is-off:not(:disabled) {
+    color: vars.$text-primary;
+    border-color: vars.$text-muted;
+  }
+
   // All the room between the icon and what ends the head: the action and the chevron then sit at the end wherever the
   // stage runs. Sized to its content, the column took the width of the line under the name even folded away, and the
   // room left over moved the action (the user, 2026-11-29).
@@ -1305,13 +1311,15 @@
     }
 
     // A downloaded model's delete stands in the corner beside its name, so the state below it keeps the place the
-    // download button had.
+    // download button had. The name keeps the whole first line, less the delete's own room: held to the first
+    // column, it had only what the state button below left, and broke over three lines (the user, 2026-12-01).
     .model-card__info:has(~ .model-card__corner) .model-card__header {
-      grid-column: 1;
+      grid-row: 1;
+      padding-right: 22px;
     }
 
     .model-card__corner {
-      grid-column: 2;
+      grid-column: 1 / -1;
       grid-row: 1;
       justify-self: end;
       align-self: start;

@@ -55,6 +55,14 @@
     "en": "Text",
     "text": "உரை"
   },
+  "fork.amdVulkan.label": {
+    "en": "AMD compatibility mode",
+    "text": "AMD இணக்கப் பயன்முறை"
+  },
+  "fork.amdVulkan.tooltip": {
+    "en": "Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.",
+    "text": "AMD கிராபிக்ஸ் கார்டுகளுக்கான சோதனை அம்சம். பயன்படுத்தும்போது செயலியோ கேமோ திடீரென மூடப்பட்டால், இதை இயக்கவும். புதிய AMD கார்டுகளின் டிரைவரில் சிக்கல் ஏற்படுத்தக்கூடிய பகுதியை எஞ்சின்கள் தவிர்க்கும். இந்த அமைப்பை மாற்றினால் எஞ்சின்கள் மீண்டும் தொடங்கும்."
+  },
   "fork.apart.merge": {
     "en": "Hear both sides in one place",
     "text": "இரு தரப்பையும் ஒரே இடத்தில் கேட்க"
@@ -340,12 +348,16 @@
     "text": "இயக்க முடியாது"
   },
   "fork.fit.hint": {
-    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models.",
-    "text": "சுமார் {{need}} வரைகலை நினைவகம் தேவை. மற்ற மாதிரிகள் பயன்படுத்தியது போக சுமார் {{left}} மீதமுள்ளது."
+    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models and programs.",
+    "text": "சுமார் {{need}} கிராபிக்ஸ் நினைவகம் தேவை. மற்ற மாடல்களும் நிரல்களும் பயன்படுத்துவது போக, சுமார் {{left}} மீதமுள்ளது."
   },
   "fork.fit.maybeSlow": {
     "en": "May lag",
     "text": "தடுமாறலாம்"
+  },
+  "fork.fit.runTooBig": {
+    "en": "The models together may not fit in video memory: they may slow down or stop. Smaller ones are in Settings.",
+    "text": "இந்த மாடல்கள் அனைத்துக்கும் கிராபிக்ஸ் நினைவகம் போதாமல் போகலாம். அவை மெதுவாக இயங்கலாம் அல்லது நடுவில் நின்றுவிடலாம். அமைப்புகளில் சிறிய மாடல்களைத் தேர்வு செய்யலாம்."
   },
   "fork.fit.smooth": {
     "en": "Runs smoothly",
@@ -746,6 +758,10 @@
   "fork.lessons.vrchat.text": {
     "en": "Playing VRChat? Press here to send your translations to its chatbox.",
     "text": "VRChat விளையாடுகிறீர்களா? மொழிபெயர்ப்புகளை அதன் சாட்பாக்ஸுக்கு அனுப்ப இங்கே அழுத்துங்கள்."
+  },
+  "fork.logs.open": {
+    "en": "Open logs folder",
+    "text": "பதிவுகள் கோப்புறையைத் திற"
   },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",

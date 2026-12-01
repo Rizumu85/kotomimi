@@ -11,7 +11,7 @@ import { useSetSetupWizardOpen } from '../../../stores/layoutStore';
 import { useUpdateStatus, useCheckForUpdates, useOpenUpdateDialog } from '../../../stores/updateStore';
 import { useSetUILanguage, useDiagnosticLogs, useSetDiagnosticLogs, useThemeSetting, useSetThemeSetting, useRecordSessions, useSetRecordSessions } from '../../../stores/settingsStore';
 import { openSessionRecordings } from '../../../app/sessionRecording';
-import { AudioEnginePickers } from './AudioEnginePickers';
+import { AmdVulkanSwitch, AudioEnginePickers } from './AudioEnginePickers';
 import { useAnalytics } from '../../../lib/analytics';
 import { changeLanguageWithLoad } from '../../../locales';
 import { INTERFACE_LANGUAGES } from './interfaceLanguages';
@@ -307,6 +307,13 @@ const HelpSection: React.FC<HelpSectionProps> = ({ toggleSettings, isSessionActi
             <span>{t('settings.diagnosticLogs', 'Diagnostic logs')}</span>
           </button>
         </Tooltip>
+        {/* Fork: the engines' and the app's own logs, written whatever the switch above says: the folder to send with a report. */}
+        {isElectron() && (
+          <button type="button" className="help-link" onClick={() => { void (window as unknown as { electron?: { invoke(channel: string): Promise<unknown> } }).electron?.invoke('logs:open'); }}>
+            <FolderOpen size={13} />
+            <span>{t('fork.logs.open', 'Open logs folder')}</span>
+          </button>
+        )}
         {/*
           Fork: every session recorded to this computer, for looking back at what went wrong (echo, lost words, odd
           recognitions): the microphone as used and unprocessed, the other side, and the lines. Desktop only.
@@ -333,6 +340,7 @@ const HelpSection: React.FC<HelpSectionProps> = ({ toggleSettings, isSessionActi
         )}
         {/* Fork: experimental choices for comparing on a computer where something runs slowly. */}
         {isElectron() && <AudioEnginePickers disabled={isSessionActive} />}
+        {isElectron() && <AmdVulkanSwitch disabled={isSessionActive} />}
         {/*
           Fork: upstream's support address and discussion board are Sokuji's own, and answer for Sokuji.
           This build is not theirs to support: its one link goes to the fork's own issues.

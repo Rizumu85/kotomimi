@@ -51,6 +51,14 @@
     "en": "Text",
     "text": "Teksti"
   },
+  "fork.amdVulkan.label": {
+    "en": "AMD compatibility mode",
+    "text": "AMD-yhteensopivuustila"
+  },
+  "fork.amdVulkan.tooltip": {
+    "en": "Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.",
+    "text": "Kokeellinen toiminto AMD-näytönohjaimille. Ota tämä käyttöön, jos sovellus tai peli kaatuu käytön aikana. Tällöin moottorit ohittavat ajurin osan, joka voi aiheuttaa kaatumisia uudemmilla AMD-näytönohjaimilla. Moottorit käynnistyvät uudelleen, kun muutat asetusta."
+  },
   "fork.apart.merge": {
     "en": "Hear both sides in one place",
     "text": "Molemmat puolet kuuluviin samassa paikassa"
@@ -336,12 +344,16 @@
     "text": "Ei toimi"
   },
   "fork.fit.hint": {
-    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models.",
-    "text": "Tarvitsee noin {{need}} näyttömuistia. Muiden mallien jälkeen vapaana on noin {{left}}."
+    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models and programs.",
+    "text": "Tarvitsee noin {{need}} näyttömuistia. Muiden mallien ja ohjelmien käytön jälkeen vapaana on noin {{left}}."
   },
   "fork.fit.maybeSlow": {
     "en": "May lag",
     "text": "Saattaa takerrella"
+  },
+  "fork.fit.runTooBig": {
+    "en": "The models together may not fit in video memory: they may slow down or stop. Smaller ones are in Settings.",
+    "text": "Mallit eivät välttämättä mahdu yhtä aikaa näyttömuistiin. Ne voivat hidastua tai pysähtyä kesken käytön. Voit vaihtaa pienempiin malleihin asetuksissa."
   },
   "fork.fit.smooth": {
     "en": "Runs smoothly",
@@ -742,6 +754,10 @@
   "fork.lessons.vrchat.text": {
     "en": "Playing VRChat? Press here to send your translations to its chatbox.",
     "text": "Pelaatko VRChatia? Paina tästä, niin käännökset menevät sen chat-ruutuun."
+  },
+  "fork.logs.open": {
+    "en": "Open logs folder",
+    "text": "Avaa lokikansio"
   },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",

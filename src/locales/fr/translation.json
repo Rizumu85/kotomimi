@@ -2084,7 +2084,8 @@
       "smooth": "Fonctionne sans ralentissement",
       "maybeSlow": "Risque de ralentissements",
       "cannot": "Ne peut pas fonctionner",
-      "hint": "Nécessite environ {{need}} de mémoire vidéo. Les autres modèles en laissent environ {{left}} de disponible."
+      "hint": "Il faut environ {{need}} de mémoire vidéo. Il en reste environ {{left}} après prise en compte des autres modèles et programmes.",
+      "runTooBig": "Ensemble, ces modèles risquent de dépasser la mémoire vidéo disponible. Ils peuvent ralentir ou s’arrêter en cours de route. Vous pouvez choisir des modèles plus petits dans les paramètres."
     },
     "gap": {
       "cannot": "{{model}} ne reconnaît pas la parole dans ces langues : {{languages}}",
@@ -2232,6 +2233,13 @@
         "name": "Apparence des sous-titres",
         "text": "La taille, les couleurs et le fond des sous-titres se règlent tous sous cet engrenage."
       }
+    },
+    "amdVulkan": {
+      "label": "Mode de compatibilité AMD",
+      "tooltip": "Option expérimentale pour les cartes graphiques AMD. Si l’application ou un jeu plante, activez cette option pour que les moteurs évitent une partie du pilote qui peut provoquer des plantages sur les cartes AMD récentes. Les moteurs redémarrent à chaque changement de cette option."
+    },
+    "logs": {
+      "open": "Ouvrir le dossier des journaux"
     }
   }
 }

@@ -65,10 +65,11 @@ import { glossaryRecognitionTerms } from '../../lib/glossary/glossary';
 import { recognizerAsked, serverBilingual } from './serverRecognizers';
 import { phoneBase, plainAddress } from '../../lib/lan/discover';
 import { alsoFirst, alsoInto, theirsInto, alsoListed, alsoLit, alsoSpoken, backInto, crossings, myRow, theirRow, theirLitLanguages, theyLitOf, deviceLanguage, canDetectOther, hearingOf, type HearingChoice, shownAsSaid, speaksBoth, coachIs, coachesAtOwnDevice, coachesNatively, cutsSentencesHere, hearingPlace, hearsAtOwnDevice, translatesAtOwnDevice, translatePlace, detectsOther, heardBy, hearsNatively, needsServer, serverDetects, PLACE_FIELDS, PLACES, translatesNatively, type AsrHere, type Place } from './localaiDevice';
-import { NATIVE_MODELS, isApple, preferNative, type NativeModel, type NativePick } from './localaiNative';
+import { NATIVE_MODELS, isApple, nativeHearingModels, preferNative, type NativeModel, type NativePick } from './localaiNative';
 import { NATIVE_DEFAULT_MODEL, appleExtraGap, downloadedAppleLanguages, coachBaseUrl, coachGap, coachIdle, coachUp, hearingPick, hearsByDownloaded, holdNativeForRun, nativeEither, nativeGap, nativeUp, restNative, translatorUp, nativeIdle, nativePicked, translatorBaseUrl, translatorGap, translatorIdle, watchNativeEngine } from './localaiNative';
 import { NATIVE_COACH_EXTRA, NATIVE_COACHES, NATIVE_DEFAULT_COACH, nativeCoach } from './nativeCoaches';
 import { VOICE_DEFAULTS, clonedVoices, serverLendsVoice, speaksAlong, speaksAtServer, speaksByKeyedApi, speaksNatively, voiceChoice, voiceOnPhone, voiceSpeaks, voiceStageOf, type VoiceChoice } from './localaiVoice';
+import { nativeVoice } from './nativeVoices';
 import { voiceGap, voiceIdle, voiceUnrecorded, voiceUp, warmCloned } from './localaiNative';
 import { defaultPairedModel, namedAmong, pairedLanguages, recognitionLimits, speechDetection, tellingOf, toldLanguage, type Telling } from './hearingPlan';
 import { NATIVE_DEFAULT_TRANSLATOR, NATIVE_TRANSLATORS, nativeTranslates, nativeTranslator, translatorRequest } from './nativeTranslators';
@@ -1151,6 +1152,17 @@ function nativeNeeds(s: LocalAISettings, pair: { source: string; target: string 
     // Only the speaker's leg speaks.
     ...(legs.includes('speaker') && voicesAny(s.speak, theirsInto(s, pair)) && speaksNatively(s.speak) ? { speaks: s.speak.nativeModel, ...(clonedVoices(s.speak, theirsInto(s, pair)) ? { speaksIn: clonedVoices(s.speak, theirsInto(s, pair))!.reads } : {}) } : {}),
   };
+}
+
+/** The model ids the engines load for the legs in this run. */
+export function nativeRunModelIds(s: LocalAISettings, pair: { source: string; target: string }, legs: readonly LegName[]): string[] {
+  const needs = nativeNeeds(settled(s), pair, legs);
+  return [
+    ...(needs.hears ? nativeHearingModels(needs.hears.pick, needs.hears.heard).map((model) => model.id) : []),
+    ...(needs.translates ? [nativeTranslator(needs.translates).id] : []),
+    ...(needs.speaks ? [nativeVoice(needs.speaks).id] : []),
+    ...(needs.coaches ? [nativeCoach(needs.coaches).id] : []),
+  ];
 }
 
 export interface NativeUps { hears: typeof nativeUp; translates: typeof translatorUp; coaches: typeof coachUp; speaks?: typeof voiceUp; /** Fork: the recordings a cloning voice model will speak from, read ahead (`warmCloned`). */ reads?: typeof warmCloned; rest: typeof restNative }

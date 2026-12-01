@@ -51,6 +51,14 @@
     "en": "Text",
     "text": "Текст"
   },
+  "fork.amdVulkan.label": {
+    "en": "AMD compatibility mode",
+    "text": "Режим сумісності з AMD"
+  },
+  "fork.amdVulkan.tooltip": {
+    "en": "Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.",
+    "text": "Експериментальна функція для відеокарт AMD. Увімкніть її, якщо під час роботи застосунку він або гра аварійно закривається. У цьому режимі рушії оминають частину драйвера новіших відеокарт AMD, яка може спричиняти збої. Після перемикання рушії перезапустяться."
+  },
   "fork.apart.merge": {
     "en": "Hear both sides in one place",
     "text": "Слухати обидві сторони в одному місці"
@@ -336,12 +344,16 @@
     "text": "Не запуститься"
   },
   "fork.fit.hint": {
-    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models.",
-    "text": "Потрібно близько {{need}} відеопам’яті. Після завантаження інших моделей залишиться близько {{left}}."
+    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models and programs.",
+    "text": "Потрібно близько {{need}} відеопам’яті. З урахуванням інших моделей і програм доступно близько {{left}}."
   },
   "fork.fit.maybeSlow": {
     "en": "May lag",
     "text": "Можливі затримки"
+  },
+  "fork.fit.runTooBig": {
+    "en": "The models together may not fit in video memory: they may slow down or stop. Smaller ones are in Settings.",
+    "text": "Усім моделям разом може не вистачити відеопам’яті. Через це вони можуть працювати повільніше або зупинитися. У налаштуваннях можна вибрати менші моделі."
   },
   "fork.fit.smooth": {
     "en": "Runs smoothly",
@@ -742,6 +754,10 @@
   "fork.lessons.vrchat.text": {
     "en": "Playing VRChat? Press here to send your translations to its chatbox.",
     "text": "Граєте у VRChat? Натисніть тут, щоб надсилати переклади в його чат."
+  },
+  "fork.logs.open": {
+    "en": "Open logs folder",
+    "text": "Відкрити папку журналів"
   },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",

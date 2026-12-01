@@ -55,6 +55,14 @@
     "en": "Text",
     "text": "লেখা"
   },
+  "fork.amdVulkan.label": {
+    "en": "AMD compatibility mode",
+    "text": "AMD সামঞ্জস্য মোড"
+  },
+  "fork.amdVulkan.tooltip": {
+    "en": "Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.",
+    "text": "AMD গ্রাফিক্স কার্ডের জন্য পরীক্ষামূলক সুবিধা। চালানোর সময় অ্যাপ বা গেম ক্র্যাশ করলে এটি চালু করুন। এতে ইঞ্জিনগুলো নতুন AMD গ্রাফিক্স কার্ডের ড্রাইভারের যে অংশে ক্র্যাশের ঝুঁকি বেশি, সেটি এড়িয়ে চলবে। এই সেটিং বদলালে ইঞ্জিনগুলো আবার চালু হবে।"
+  },
   "fork.apart.merge": {
     "en": "Hear both sides in one place",
     "text": "দুই পক্ষের কথা এক জায়গায় শুনুন"
@@ -340,12 +348,16 @@
     "text": "চালানো যাবে না"
   },
   "fork.fit.hint": {
-    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models.",
-    "text": "প্রায় {{need}} ভিডিও মেমরি দরকার। অন্য ধাপের মডেলগুলোর মেমরি বাদ দিলে প্রায় {{left}} বাকি থাকে।"
+    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models and programs.",
+    "text": "প্রায় {{need}} ভিডিও মেমরি লাগবে। অন্য ধাপের মডেল ও অন্যান্য প্রোগ্রামের ব্যবহার বাদ দিলে প্রায় {{left}} খালি আছে।"
   },
   "fork.fit.maybeSlow": {
     "en": "May lag",
     "text": "আটকে যেতে পারে"
+  },
+  "fork.fit.runTooBig": {
+    "en": "The models together may not fit in video memory: they may slow down or stop. Smaller ones are in Settings.",
+    "text": "সব মডেল একসঙ্গে চালাতে ভিডিও মেমরি কম পড়তে পারে। এতে মডেলগুলো ধীরে চলতে পারে বা মাঝপথে থেমে যেতে পারে। সেটিংসে ছোট মডেল বেছে নিতে পারেন।"
   },
   "fork.fit.smooth": {
     "en": "Runs smoothly",
@@ -746,6 +758,10 @@
   "fork.lessons.vrchat.text": {
     "en": "Playing VRChat? Press here to send your translations to its chatbox.",
     "text": "VRChat খেলছেন? অনুবাদ তার চ্যাটবক্সে পাঠাতে এখানে চাপুন।"
+  },
+  "fork.logs.open": {
+    "en": "Open logs folder",
+    "text": "লগ ফোল্ডার খুলুন"
   },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",

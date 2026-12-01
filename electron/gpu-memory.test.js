@@ -15,6 +15,7 @@ describe('what the engines hold on the graphics card', () => {
     });
     const read = await readGpuMemory({ recognizer: [101, 102], voice: [201], translator: [] }, { platform: 'win32', run });
     expect(read).toEqual({
+      othersMB: 4700,
       card: { dedicatedMB: 9000, sharedMB: 1700 },
       parts: {
         recognizer: { dedicatedMB: 1600, sharedMB: 20 },
@@ -22,6 +23,12 @@ describe('what the engines hold on the graphics card', () => {
         vrchat: { dedicatedMB: 3800, sharedMB: 70 },
       },
     });
+  });
+
+  it('leaves missing or malformed counter data unknown', async () => {
+    for (const data of [{}, { card: { d: null, s: 0 }, procs: {} }, { card: { d: MB, s: 0 }, procs: { 1: { s: 0 } } }]) {
+      expect(await readGpuMemory({}, { platform: 'win32', run: answer(data) })).toBeNull();
+    }
   });
 
   it('is nothing where it cannot be read: another system, a failed call, an answer that is no JSON', async () => {

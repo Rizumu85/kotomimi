@@ -2084,7 +2084,8 @@
       "smooth": "Berjalan lancar",
       "maybeSlow": "Mungkin tersekat-sekat",
       "cannot": "Tidak dapat dijalankan",
-      "hint": "Memerlukan kira-kira {{need}} memori video; baki kira-kira {{left}} selepas digunakan oleh model lain."
+      "hint": "Memerlukan kira-kira {{need}} memori grafik. Baki selepas mengambil kira model dan program lain ialah kira-kira {{left}}.",
+      "runTooBig": "Memori grafik mungkin tak cukup untuk semua model ini. Model mungkin berjalan lebih perlahan atau terhenti. Anda boleh pilih model yang lebih kecil dalam Tetapan."
     },
     "gap": {
       "cannot": "{{model}} tidak dapat mengecam pertuturan dalam {{languages}}",
@@ -2232,6 +2233,13 @@
         "name": "Rupa sari kata",
         "text": "Saiz, warna dan latar sari kata semuanya di bawah gear ini."
       }
+    },
+    "amdVulkan": {
+      "label": "Mod keserasian AMD",
+      "tooltip": "Ciri percubaan untuk kad grafik AMD. Aktifkan mod ini jika aplikasi atau permainan tiba-tiba tertutup semasa Kotomimi berjalan. Enjin akan mengelakkan bahagian pemacu kad grafik AMD yang lebih baharu yang boleh menyebabkan masalah ini. Enjin akan dimulakan semula setiap kali mod ini dihidupkan atau dimatikan."
+    },
+    "logs": {
+      "open": "Buka folder log"
     }
   }
 }

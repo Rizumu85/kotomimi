@@ -117,6 +117,32 @@ describe('stage cards fold to their head (fork)', () => {
     expect(head('providers.localai.translateStage')).toBeTruthy();
   });
 
+  it('keep a stage that is off folded, with nothing to open: a press on its head switches it on and opens it', () => {
+    const ready = { state: 'ready', models: [] } as const;
+    const off = draw({ readiness: ready });
+    const coach = () => screen.getByRole('region', { name: COACH });
+    // No chevron and no body; "off" stays said under the name.
+    expect(off.card(COACH).queryByRole('button', { name: COACH })).toBeNull();
+    expect(coach().querySelector('.kt-card__body')?.hasAttribute('hidden')).toBe(true);
+    expect(coach().querySelector('.kt-card__summary:not(.is-gone)')).not.toBeNull();
+    fireEvent.click(off.card(COACH).getByText(COACH));
+    expect(off.update).toHaveBeenLastCalledWith(expect.objectContaining({ coach: true }));
+    expect(localStorage.getItem('kotomimi.fold.stage.coach')).toBe('1');
+    off.unmount();
+    // Opened once before it went off: still nothing shown while it is off.
+    draw({ readiness: ready });
+    expect(coach().querySelector('.kt-card__body')?.hasAttribute('hidden')).toBe(true);
+    expect(coach().classList.contains('is-open')).toBe(false);
+  });
+
+  it('fold a stage as it is switched off', () => {
+    localStorage.setItem('kotomimi.fold.stage.coach', '1');
+    const { card, update } = draw({ readiness: { state: 'ready', models: [] }, settings: { coach: true } });
+    fireEvent.click(card(COACH).getByRole('switch', { name: 'providers.localai.coach' }));
+    expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ coach: false }));
+    expect(localStorage.getItem('kotomimi.fold.stage.coach')).toBe('0');
+  });
+
   it('put feedback after the voice', () => {
     const { container } = draw();
     const names = [...container.querySelectorAll('.kt-card--fold')].map((card) => card.getAttribute('aria-label'));

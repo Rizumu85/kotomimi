@@ -107,6 +107,14 @@
     "en": "Text",
     "text": "Teksto"
   },
+  "fork.amdVulkan.label": {
+    "en": "AMD compatibility mode",
+    "text": "Mode para sa AMD"
+  },
+  "fork.amdVulkan.tooltip": {
+    "en": "Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.",
+    "text": "Eksperimental na opsyon para sa mga AMD graphics card. I-on ito kung biglang nagsasara ang app o laro habang ginagamit ang Kotomimi. Iiwasan ng mga engine ang bahagi ng driver na puwedeng magdulot ng ganitong problema sa mga mas bagong AMD card. Muling magsisimula ang mga engine kapag binago ang setting na ito."
+  },
   "fork.apart.merge": {
     "en": "Hear both sides in one place",
     "text": "Pakinggan ang magkabilang panig sa iisang lugar"
@@ -392,12 +400,16 @@
     "text": "Hindi kayang patakbuhin"
   },
   "fork.fit.hint": {
-    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models.",
-    "text": "Kailangan ng mga {{need}} na memorya ng video; mga {{left}} ang natitira matapos ibawas ang gamit ng ibang modelo."
+    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models and programs.",
+    "text": "Kailangan ng humigit-kumulang {{need}} na memorya ng graphics card. Mga {{left}} ang natitira matapos ibawas ang gamit ng ibang modelo at programa."
   },
   "fork.fit.maybeSlow": {
     "en": "May lag",
     "text": "Maaaring bumagal"
+  },
+  "fork.fit.runTooBig": {
+    "en": "The models together may not fit in video memory: they may slow down or stop. Smaller ones are in Settings.",
+    "text": "Baka hindi magkasya sa memorya ng graphics card ang lahat ng modelo. Maaaring bumagal o huminto ang mga ito habang tumatakbo. Puwedeng pumili ng mas maliliit na modelo sa Mga Setting."
   },
   "fork.fit.smooth": {
     "en": "Runs smoothly",
@@ -798,6 +810,10 @@
   "fork.lessons.vrchat.text": {
     "en": "Playing VRChat? Press here to send your translations to its chatbox.",
     "text": "Naglalaro ng VRChat? Pindutin dito para ipadala ang mga salin sa chatbox nito."
+  },
+  "fork.logs.open": {
+    "en": "Open logs folder",
+    "text": "Buksan ang folder ng mga log"
   },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",

@@ -17,12 +17,13 @@ export interface NativeCoach {
   id: string;
   name: string;
   bytes: number;
+  vramMB?: number;
   /** Any language a small multilingual chat model reads. */
   languages: 'any';
 }
 
 export const NATIVE_COACHES: readonly NativeCoach[] = [
-  { id: 'gemma-4-e2b', name: 'Gemma 4 E2B', bytes: 3106738272, languages: 'any' },
+  { id: 'gemma-4-e2b', name: 'Gemma 4 E2B', bytes: 3106738272, vramMB: 1536, languages: 'any' },
 ];
 
 export const NATIVE_DEFAULT_COACH = NATIVE_COACHES[0].id;

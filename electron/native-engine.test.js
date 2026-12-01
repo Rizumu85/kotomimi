@@ -708,7 +708,101 @@ describe('a download', () => {
   });
 });
 
+describe('model versions', () => {
+  const repo = 'audio-cpp/audio.cpp-gguf';
+  const file = 'family/m1.gguf';
+  const url = `https://huggingface.co/${repo}/resolve/pinned/${file}`;
+  const mirror = `https://modelscope.cn/models/${repo}/resolve/master/${file}`;
+  const latest = Buffer.from('the latest weights');
+  const model = { ...CATALOG.models.m1, url, mirror };
+  const catalog = { ...CATALOG, models: { m1: model } };
+
+  it.each(['huggingface.co', 'modelscope.cn', 'neither'])('uses the first valid official answer or the pin: %s', async (winner) => {
+    const asked = [];
+    const hosts = [];
+    const { engine } = computer({ catalog, mirrorFirst: () => winner === 'modelscope.cn', fetch: async (source, init) => {
+      if (source.endsWith('engine.zip')) return answer([ARCHIVE]);
+      if (source.includes('/api/')) {
+        const host = new URL(source).host;
+        hosts.push(host);
+        if (host !== winner) return Response.json({ Data: { Files: [{ Path: 'wrong', Size: 2, Sha256: sha(latest) }] } });
+        if (host === 'huggingface.co') {
+          expect(init.method).toBe('POST');
+          expect(init.body.get('paths')).toBe(file);
+          return Response.json([{ path: file, lfs: { size: latest.length, oid: sha(latest) } }]);
+        }
+        return Response.json({ Data: { Files: [{ Path: file, Size: latest.length, Sha256: sha(latest) }] } });
+      }
+      asked.push(source);
+      return new Response(winner === 'neither' ? MODEL : latest);
+    } });
+    expect((await engine.download('m1')).models.m1.state).toBe('downloaded');
+    expect(hosts.sort()).toEqual(['huggingface.co', 'modelscope.cn']);
+    expect(asked).toEqual([winner === 'neither' ? url : winner === 'modelscope.cn' ? mirror : url.replace('/pinned/', '/main/')]);
+  });
+
+  it('uses the pinned revision when neither metadata request answers in time', async () => {
+    const aborted = [];
+    const { engine } = computer({ catalog, mirrorFirst: () => false, fetch: async (source, init) => {
+      if (source.endsWith('engine.zip')) return answer([ARCHIVE]);
+      if (source.includes('/api/')) return new Promise((_, reject) => init.signal.addEventListener('abort', () => {
+        aborted.push(new URL(source).host);
+        reject(init.signal.reason);
+      }));
+      expect(source).toBe(url);
+      return answer([MODEL]);
+    } });
+    expect((await engine.download('m1')).models.m1.state).toBe('downloaded');
+    expect(aborted.sort()).toEqual(['huggingface.co', 'modelscope.cn']);
+  });
+
+  it.each(['pinned', 'updated', 'corrupt'])('checks the size and digest of each accepted version: %s', async (which) => {
+    const body = which === 'pinned' ? MODEL : which === 'updated' ? latest : Buffer.alloc(latest.length);
+    const { engine } = computer({ catalog: { ...CATALOG, models: { m1: { ...CATALOG.models.m1,
+      accepted: [{ bytes: latest.length, sha256: sha(latest) }] } } }, fetch: async (source) => {
+      expect(source).not.toContain('/api/');
+      return new Response(source.endsWith('engine.zip') ? ARCHIVE : body);
+    } });
+    expect((await engine.download('m1')).models.m1.state).toBe(which === 'corrupt' ? 'failed' : 'downloaded');
+  });
+
+  it('replaces an old prefix even when the new version accepts its offset', async () => {
+    fs.mkdirSync(path.dirname(modelFile()), { recursive: true });
+    fs.writeFileSync(`${modelFile()}.part`, 'OLD');
+    const { engine, world } = computer();
+    expect((await engine.download('m1')).models.m1.state).toBe('downloaded');
+    expect(world.requests.filter((r) => r.url.endsWith('m1.gguf')).map((r) => r.range)).toEqual(['bytes=3-', undefined]);
+    expect(fs.readFileSync(modelFile())).toEqual(MODEL);
+  });
+});
+
 describe('a run', () => {
+  it('ends a lost device and keeps the failure and the process lifetime on record', async () => {
+    let time = 100;
+    const lines = [];
+    const log = Object.assign(() => {}, { line: (line) => lines.push(line) });
+    const { engine, world } = computer({ now: () => time, log, disableCoopmat: () => true,
+      engineInfo: { role: 'recognition', runtime: 'audio.cpp', appVersion: '2.1', card: { name: 'RX 9060 XT', driverVersion: '32.1' } } });
+    await engine.download('m1');
+    await engine.start('m1');
+    const stream = engine.openStream({ model: 'm1' });
+    const { child } = world.started[0];
+    time += 65000;
+    child.stderr.emit('data', 'ggml_vulkan: vk::Device::allocateMemory: ErrorDevice');
+    child.stderr.emit('data', 'Lost\n');
+    expect(child.killed).toBe(true);
+    child.emit('exit', null, 'SIGTERM');
+    await new Promise(setImmediate);
+    expect(engine.status().run).toMatchObject({ state: 'failed', model: 'm1', tail: expect.stringContaining('ErrorDeviceLost') });
+    expect(engine.openStream({ model: 'm1' })).toBeNull();
+    expect(world.streamEvents).toContainEqual(expect.objectContaining({ id: stream, type: 'error' }));
+    expect(world.started).toHaveLength(1);
+    expect(lines).toEqual([
+      'Engine started: app=2.1 engine=recognition runtime=audio.cpp 1.0.0 vulkan model=m1 file=m1.gguf card=RX 9060 XT driver=32.1 AMD switch=on',
+      'Engine ended: engine=recognition code=none signal=SIGTERM duration=65000ms deviceLost=true',
+    ]);
+  });
+
   it('refuses a model that is not downloaded, in words', async () => {
     const { world, engine } = computer();
     expect((await engine.start('m1')).run).toMatchObject({ state: 'failed', model: 'm1', tail: 'The model is not downloaded.' });

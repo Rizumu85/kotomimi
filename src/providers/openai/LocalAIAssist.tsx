@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { CircleAlert, CircleCheck, CircleHelp, Cloud, GraduationCap, Languages, Loader, Merge, Mic, Monitor, MonitorSmartphone, RefreshCw, Split, Star, Volume2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ServerFinder, type FinderStage } from '../../components/LanSharing/ServerFinder';
@@ -45,7 +45,8 @@ import { choiceOf, perLanguage, recognizerChoices } from './serverRecognizers';
 import { SpeedLine, useSpeedTest } from './SpeedTestView';
 import { PlanCard, gb } from './PlanCard';
 import { usePlans } from './usePlans';
-import { currentNativeModels, nativeModelFit, type NativeStage } from './nativePlans';
+import { selectedNativeModels, nativeModelFit, type NativeFitStage, type NativeStage } from './nativePlans';
+import { settingsOtherGpuMemory } from './nativeMemory';
 import { sessionLags } from '../../app/sessionLags';
 import { useRunPhase } from '../../app/useRun';
 import { useStore } from 'zustand';
@@ -117,19 +118,31 @@ const HEARING_LINK = ['hearing'];
  * name where it runs and with what, so the stages are seen at once, each line starting where the names do. `opened`:
  * open until the user has opened or folded it themselves (a stage that is not ready yet). `on`: a stage that can be
  * switched off is switched by its icon: lit on, grey off, and "off" on the line under the name. A switch of its own in
- * the head took the room the model's name needs (the user, 2026-11-29).
+ * the head took the room the model's name needs (the user, 2026-11-29). Off, it has nothing to show, so it does not
+ * open: a press on its head switches it on, and it opens as it goes on and folds as it goes off (the user,
+ * 2026-12-01: an off stage opened onto an empty card).
  */
 function StageCard({ id, fold: key, opened = false, targets = [], tour = false, icon, title, tooltip, summary, on, action, children }: { id?: string; /** What keeps its open state. */ fold: string; opened?: boolean; /** The settings navigation's names for it: a link to it opens it. */ targets?: readonly string[]; /** The tour's models step points here: at the card, which shows folded or open. */ tour?: boolean; icon: ReactNode; title: string; tooltip: string; /** Where it runs and with what. */ summary?: string; /** The stage switched on or off; `label` says what it does, for a screen reader. */ on?: { checked: boolean; onChange(): void; label: string; disabled?: boolean }; /** What acts on the whole card, a small button in the open card's head. */ action?: ReactNode; children?: ReactNode }) {
   const { t } = useTranslation();
   const fold = useFold(`stage.${key}`, opened, targets);
+  const off = on !== undefined && !on.checked;
+  const shown = fold.open && !off;
+  /** Switched, and opened or folded with it. */
+  const flip = () => {
+    if (!on || on.disabled) return;
+    on.onChange();
+    if (fold.open !== off) fold.toggle();
+  };
+  // Off, the whole head switches it on (a press on the help mark aside), as the icon does.
+  const head = off ? { onClick: (event: MouseEvent<HTMLElement>) => { if (!(event.target as HTMLElement).closest('button, .tooltip-trigger')) flip(); } } : fold.head;
   return (
-    <section className={`kt-card kt-card--fold${fold.open ? ' is-open' : ''}`} aria-label={title} {...(id ? { id } : {})} {...(tour ? { 'data-tour': 'engine-chips' } : {})}>
+    <section className={`kt-card kt-card--fold${shown ? ' is-open' : ''}${off ? ' is-off' : ''}`} aria-label={title} {...(id ? { id } : {})} {...(tour ? { 'data-tour': 'engine-chips' } : {})}>
       {/* Folded, the name and the line under it are one block: the icon, the switch and the chevron centred beside both. */}
-      <h4 className="kt-card__head" {...fold.head}>
+      <h4 className="kt-card__head" {...head}>
         {on ? (
           <Tooltip content={on.label} position="top">
             <button
-              type="button" role="switch" aria-checked={on.checked} aria-label={on.label} onClick={on.onChange} disabled={on.disabled}
+              type="button" role="switch" aria-checked={on.checked} aria-label={on.label} onClick={flip} disabled={on.disabled}
               className={`kt-card__icon kt-card__icon--switch${on.checked ? '' : ' is-off'}`}
             >
               {icon}
@@ -143,14 +156,15 @@ function StageCard({ id, fold: key, opened = false, targets = [], tour = false, 
           </span>
           {/* Kept while open, folded away with the body, so that the name moves rather than jumps. */}
           {(() => {
-            const line = on && !on.checked ? t('common.off', 'Off') : summary;
-            return line && <span className={`kt-card__summary${fold.open ? ' is-gone' : ''}`} title={line} {...(fold.open ? { 'aria-hidden': true } : {})}>{line}</span>;
+            const line = off ? t('common.off', 'Off') : summary;
+            return line && <span className={`kt-card__summary${shown ? ' is-gone' : ''}`} title={line} {...(shown ? { 'aria-hidden': true } : {})}>{line}</span>;
           })()}
         </span>
-        {fold.open && action}
-        <FoldChevron fold={fold} label={title} />
+        {shown && action}
+        {!off && <FoldChevron fold={fold} label={title} />}
       </h4>
-      <div className="kt-card__body" {...fold.body}>{children}</div>
+      {/* Off and still kept open from before: hidden outright. Going off, it folds in motion as any fold does. */}
+      <div className="kt-card__body" {...fold.body} hidden={fold.body.hidden || (off && fold.open)}>{children}</div>
     </section>
   );
 }
@@ -489,6 +503,27 @@ interface NativeRunner {
 const NONE_ENTRY = '\u0000none';
 
 
+/** The fit prop for a native model card. */
+export function useNativeModelFit(settings: S, pair: Props['pair']) {
+  const { t } = useTranslation();
+  const { memoryMB } = useNativeRecommendationInputs();
+  const [othersMB, setOthersMB] = useState<number | null>(null);
+  useEffect(() => {
+    let mounted = true;
+    void settingsOtherGpuMemory().then((value) => { if (mounted) setOthersMB(value); });
+    return () => { mounted = false; };
+  }, []);
+  const behind = useStore(sessionLags.state, (s) => s.fallingBehind);
+  const current = selectedNativeModels(settings, pair);
+  return (id: string, at: NativeFitStage) => {
+    const { fit, needMB, leftMB } = nativeModelFit(id, at, current, memoryMB, Object.values(behind).map((one) => one!.model), othersMB);
+    if (fit === null || fit === 'cpu') return undefined;
+    const tone = fit === 'smooth' ? 'ok' as const : fit === 'maybe-slow' ? 'warn' as const : 'bad' as const;
+    const label = t(fit === 'smooth' ? 'fork.fit.smooth' : fit === 'maybe-slow' ? 'fork.fit.maybeSlow' : 'fork.fit.cannot');
+    return { label, tone, hint: t('fork.fit.hint', { need: gb(needMB ?? 0), left: gb(Math.max(0, leftMB ?? 0)) }) };
+  };
+}
+
 /**
  * This computer's models for one stage: for each direction a run would load,
  * the model in use — chosen from the ones downloaded — and, beside it, the
@@ -551,8 +586,8 @@ function DeviceModels({ stage, settings, update, pair, legs, drawn, models, disa
     return mine && !ready.some((m) => m.id === mine.id) ? [mine, ...ready] : ready;
   };
   // Fork: the one model recommended in a list: the recommended plan's for this stage (`nativePlans.ts`), and why.
-  const { memoryMB, lending } = useNativeRecommendationInputs();
-  const { plans, recommended } = usePlans(settings, pair);
+  const fitOf = useNativeModelFit(settings, pair);
+  const { plans, recommended, inputs: { memoryMB, lending } } = usePlans(settings, pair);
   const plan = plans.find((p) => p.id === recommended)!;
   const advise = (kind: 'asr' | 'translation', offered: readonly NativeCardModel[], languages: readonly string[], at: NativeStage): { id: string | null; hint?: string } => {
     // The Mac's own recognition is the most accurate there, and leads its list.
@@ -565,15 +600,6 @@ function DeviceModels({ stage, settings, update, pair, legs, drawn, models, disa
         : advice.id === 'index-translate-2b' ? 'translateDefault'
           : null;
     return { id: advice.id, ...(said ? { hint: t(`providers.localai.recommendWhy.${said}`) } : {}) };
-  };
-  // Fork: how well each model runs here beside the other stages' models (`nativeModelFit`), as its card's chip.
-  const behind = useStore(sessionLags.state, (s) => s.fallingBehind);
-  const fitOf = (id: string, at: NativeStage) => {
-    const { fit, needMB, leftMB } = nativeModelFit(id, at, currentNativeModels(settings, pair), memoryMB, Object.values(behind).map((one) => one!.model));
-    if (fit === null || fit === 'cpu') return undefined;
-    const tone = fit === 'smooth' ? 'ok' as const : fit === 'maybe-slow' ? 'warn' as const : 'bad' as const;
-    const label = t(fit === 'smooth' ? 'fork.fit.smooth' : fit === 'maybe-slow' ? 'fork.fit.maybeSlow' : 'fork.fit.cannot');
-    return { label, tone, hint: t('fork.fit.hint', { need: gb(needMB ?? 0), left: gb(Math.max(0, leftMB ?? 0)) }) };
   };
   /** The list with the recommended one first. */
   const leading = <M extends NativeCardModel>(list: readonly M[], id: string | null): M[] => [...list.filter((m) => m.id === id), ...list.filter((m) => m.id !== id)];
@@ -786,7 +812,7 @@ function DeviceModels({ stage, settings, update, pair, legs, drawn, models, disa
   );
 }
 
-function DeviceChat({ disabled, native, kind = 'coach' }: { disabled?: boolean; native: NativeRunner; /** Fork: the engine whose models these are: the feedback's, or the voice's. */ kind?: 'coach' | 'voice' }) {
+function DeviceChat({ disabled, native, kind = 'coach', fit }: { disabled?: boolean; native: NativeRunner; /** Fork: the engine whose models these are: the feedback's, or the voice's. */ kind?: 'coach' | 'voice'; /** How each model fits the card beside the run's others (`useNativeModelFit`). */ fit?: (id: string) => ReturnType<ReturnType<typeof useNativeModelFit>> }) {
   const { t } = useTranslation();
   const engine = useNativeModels(kind);
   // The engine's model whose download ends while this is shown is the one wanted: it is used from then on.
@@ -837,7 +863,7 @@ function DeviceChat({ disabled, native, kind = 'coach' }: { disabled?: boolean; 
             <div className="model-management-section kt-here__native">
               <div className="model-subgroup">
                 <div className="model-subgroup__label"><Star size={11} />{t('models.recommendedGroup', 'Recommended')}</div>
-                {engine.offered.map((m, at) => <NativeEngineCard key={m.id} kind={kind} model={m} onDownloadStarted={() => downloading(m.id)} recommended={at === 0} selected={mine?.id === m.id} onSelect={() => { if (mine?.id !== m.id) native.onPick(m.id); }} disabled={disabled} />)}
+                {engine.offered.map((m, at) => <NativeEngineCard key={m.id} kind={kind} model={m} onDownloadStarted={() => downloading(m.id)} recommended={at === 0} fit={fit?.(m.id)} selected={mine?.id === m.id} onSelect={() => { if (mine?.id !== m.id) native.onPick(m.id); }} disabled={disabled} />)}
               </div>
             </div>
           )}
@@ -869,6 +895,8 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
   const { t, i18n } = useTranslation();
   // Speaking and feedback switch on and off while a run is on: it goes on with them (`liveReads`).
   const running = useRunPhase() === 'running';
+  // The voice's and the feedback's models are told how they fit beside the run's others, as the stages' lists are.
+  const fitOf = useNativeModelFit(settings, pair);
   // The places an earlier build's settings were read into are written together by the first edit made here (`PLACE_FIELDS`).
   const pinned = useRef(false);
   const latest = useRef(settings);
@@ -1584,6 +1612,7 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
               <DeviceChat
                 kind="voice"
                 disabled={disabled}
+                fit={(id) => fitOf(id, 'voice')}
                 native={{
                   onPick: (nativeModel) => putVoice({ nativeModel }),
                   inUse: () => nativeVoice(voice.nativeModel),
@@ -1660,6 +1689,7 @@ export function LocalAIAssist({ settings, values, set, fill, update, disabled, p
             {settings.coachAt === 'device' && (
               <DeviceChat
                 disabled={disabled}
+                fit={(id) => fitOf(id, 'coach')}
                 native={{
                   onPick: (coachNativeModel) => put({ coachHere: 'native', coachNativeModel }),
                   inUse: () => nativeCoach(settings.coachNativeModel),

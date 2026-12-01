@@ -2084,7 +2084,8 @@
       "smooth": "Maayos na tatakbo",
       "maybeSlow": "Maaaring bumagal",
       "cannot": "Hindi kayang patakbuhin",
-      "hint": "Kailangan ng mga {{need}} na memorya ng video; mga {{left}} ang natitira matapos ibawas ang gamit ng ibang modelo."
+      "hint": "Kailangan ng humigit-kumulang {{need}} na memorya ng graphics card. Mga {{left}} ang natitira matapos ibawas ang gamit ng ibang modelo at programa.",
+      "runTooBig": "Baka hindi magkasya sa memorya ng graphics card ang lahat ng modelo. Maaaring bumagal o huminto ang mga ito habang tumatakbo. Puwedeng pumili ng mas maliliit na modelo sa Mga Setting."
     },
     "gap": {
       "cannot": "Hindi makilala ng {{model}} ang pananalita sa {{languages}}",
@@ -2232,6 +2233,13 @@
         "name": "Itsura ng subtitle",
         "text": "Nasa gear na ito ang laki, kulay at background ng mga subtitle."
       }
+    },
+    "amdVulkan": {
+      "label": "Mode para sa AMD",
+      "tooltip": "Eksperimental na opsyon para sa mga AMD graphics card. I-on ito kung biglang nagsasara ang app o laro habang ginagamit ang Kotomimi. Iiwasan ng mga engine ang bahagi ng driver na puwedeng magdulot ng ganitong problema sa mga mas bagong AMD card. Muling magsisimula ang mga engine kapag binago ang setting na ito."
+    },
+    "logs": {
+      "open": "Buksan ang folder ng mga log"
     }
   }
 }

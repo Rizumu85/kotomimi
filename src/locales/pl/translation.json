@@ -2084,7 +2084,8 @@
       "smooth": "Działa płynnie",
       "maybeSlow": "Może się zacinać",
       "cannot": "Nie da się uruchomić",
-      "hint": "Wymaga około {{need}} pamięci graficznej. Po uwzględnieniu pozostałych modeli zostaje około {{left}}."
+      "hint": "Potrzeba ok. {{need}} pamięci karty graficznej. Po uwzględnieniu pozostałych modeli i programów zostaje ok. {{left}}.",
+      "runTooBig": "Wszystkie modele razem mogą się nie zmieścić w pamięci karty graficznej. Mogą wtedy działać wolniej lub przestać działać w trakcie pracy. W ustawieniach możesz wybrać mniejsze modele."
     },
     "gap": {
       "cannot": "{{model}} nie rozpoznaje mowy w tych językach: {{languages}}",
@@ -2232,6 +2233,13 @@
         "name": "Wygląd napisów",
         "text": "Rozmiar, kolory i tło napisów ustawisz pod tym kołem zębatym."
       }
+    },
+    "amdVulkan": {
+      "label": "Tryb zgodności z kartami AMD",
+      "tooltip": "Funkcja eksperymentalna dla kart graficznych AMD. Włącz ją, jeśli podczas pracy aplikacji ona lub gra się zawiesza albo niespodziewanie zamyka. W tym trybie silniki omijają część sterownika, która może powodować awarie na nowszych kartach AMD. Zmiana ustawienia uruchomi silniki ponownie."
+    },
+    "logs": {
+      "open": "Otwórz folder z logami"
     }
   }
 }

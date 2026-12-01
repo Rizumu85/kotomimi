@@ -1,12 +1,16 @@
 import type { LanguagePair } from '../../lib/provider/types';
 import type { LocalAISettings } from './localai';
-import { alsoLit, alsoSpoken, alsoInto, backInto, crossings, hearingOf, theirLitLanguages, theyLitOf } from './localaiDevice';
+import { alsoLit, alsoSpoken, alsoInto, backInto, coachesNatively, crossings, hearingOf, theirLitLanguages, theyLitOf } from './localaiDevice';
 import { isApple, NATIVE_MODELS, nativeEngineOf } from './localaiNative';
+import { speaksNatively } from './localaiVoice';
+import { NATIVE_COACHES } from './nativeCoaches';
 import { NATIVE_TRANSLATORS, nativeTranslates } from './nativeTranslators';
+import { NATIVE_VOICES } from './nativeVoices';
 
 export type NativePlanId = 'light' | 'balanced' | 'accurate';
 export type NativeSide = 'speaker' | 'participant';
 export type NativeStage = NativeSide | 'translation';
+export type NativeFitStage = NativeStage | 'voice' | 'coach';
 export type NativePlatform = 'darwin' | 'win32' | 'linux';
 export interface PlanRecognition {
   model: string | null;
@@ -73,6 +77,11 @@ export function currentNativeModels(s: LocalAISettings, pair: LanguagePair): Rec
   return { speaker: forSide('speaker'), participant: forSide('participant'), translation: s.translateAt === 'device' ? s.translateNativeModel : null };
 }
 
+export function selectedNativeModels(s: LocalAISettings, pair: LanguagePair): Record<NativeFitStage, string | null> {
+  return { ...currentNativeModels(s, pair), voice: speaksNatively(s.speak) ? s.speak.nativeModel : null,
+    coach: coachesNatively(s) ? s.coachNativeModel : null };
+}
+
 export function nativePlans(input: NativePlanInputs): { plans: NativePlan[]; recommended: NativePlanId; current: NativePlanId | null } {
   const { settings: s, pair, platform, downloaded } = input;
   const recommended = recommendedNativePlan(input.memoryMB, input.lending);
@@ -129,14 +138,28 @@ export function nativeLanguageGap(input: NativePlanInputs, side: NativeSide): { 
 }
 
 export interface NativeFit { fit: 'smooth' | 'maybe-slow' | 'cannot' | 'cpu' | null; needMB: number | null; leftMB: number | null }
-export function nativeModelFit(id: string, stage: NativeStage, current: Partial<Record<NativeStage, string | null>>, memoryMB: number | null | undefined, fallingBehind: readonly string[] = []): NativeFit {
-  const model = [...NATIVE_MODELS, ...NATIVE_TRANSLATORS].find((m) => m.id === id);
-  const needMB = model?.vramMB ?? null;
-  const others = [...new Set(Object.entries(current).filter(([key, value]) => key !== stage && value && value !== id).map(([, value]) => value!))];
-  const known = memoryMB != null && Number.isFinite(memoryMB) && memoryMB >= 0;
-  const sizes = others.map((id) => [...NATIVE_MODELS, ...NATIVE_TRANSLATORS].find((m) => m.id === id)?.vramMB);
-  const leftMB = known && sizes.every((size) => size !== undefined) ? memoryMB! - sizes.reduce<number>((sum, size) => sum + size!, 0) : null;
-  const fit = model && 'usesGpu' in model && model.usesGpu === false ? 'cpu' : isApple(id) || leftMB === null || needMB === null ? null
-    : needMB > leftMB ? 'cannot' : needMB > leftMB - 6144 || fallingBehind.includes(id) ? 'maybe-slow' : 'smooth';
+const catalog = [...NATIVE_MODELS, ...NATIVE_TRANSLATORS, ...NATIVE_VOICES, ...NATIVE_COACHES];
+const cpuOnly = (model: typeof catalog[number] | undefined) => model && 'usesGpu' in model && model.usesGpu === false;
+
+/** Two sides using the same model share its memory. */
+export function nativeModelsMB(ids: readonly string[]): number | null {
+  let total = 0;
+  for (const id of new Set(ids)) {
+    const model = catalog.find((m) => m.id === id);
+    if (cpuOnly(model)) continue;
+    if (model?.vramMB === undefined) return null;
+    total += model.vramMB;
+  }
+  return total;
+}
+
+export function nativeModelFit(id: string, stage: NativeFitStage, current: Partial<Record<NativeFitStage, string | null>>, memoryMB: number | null | undefined, fallingBehind: readonly string[] = [], othersMB: number | null = null): NativeFit {
+  const model = catalog.find((m) => m.id === id);
+  const needMB = cpuOnly(model) ? 0 : model?.vramMB ?? null;
+  const otherStagesMB = nativeModelsMB(Object.entries(current).flatMap(([key, value]) => key !== stage && value && value !== id ? [value] : []));
+  const leftMB = memoryMB != null && otherStagesMB !== null ? memoryMB - (othersMB ?? 0) - otherStagesMB : null;
+  const margin = othersMB === null ? 6144 : 1536;
+  const fit = cpuOnly(model) ? 'cpu' : isApple(id) || leftMB === null || needMB === null ? null
+    : needMB > leftMB ? 'cannot' : needMB > leftMB - margin || fallingBehind.includes(id) ? 'maybe-slow' : 'smooth';
   return { fit, needMB, leftMB };
 }

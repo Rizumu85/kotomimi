@@ -142,6 +142,7 @@ export const NOTICE_ALIASES: Readonly<Record<string, string>> = {
   server_translator_unfit: 'providers.localai.translatorUnfit',
   localai_here_down: 'providers.localai.hereDown',
   // Fork: the native recognition engine of this computer — not downloaded, coming up, or failed to.
+  native_run_too_big: 'fork.fit.runTooBig',
   native_unsupported: 'providers.localai.nativeUnsupported',
   native_missing: 'providers.localai.nativeMissing',
   native_updating: 'providers.localai.nativeUpdating',

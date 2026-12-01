@@ -59,6 +59,14 @@
     "en": "Text",
     "text": "Tekst"
   },
+  "fork.amdVulkan.label": {
+    "en": "AMD compatibility mode",
+    "text": "AMD-compatibiliteitsmodus"
+  },
+  "fork.amdVulkan.tooltip": {
+    "en": "Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.",
+    "text": "Experimentele optie voor AMD-videokaarten. Zet deze optie aan als de app of een game tijdens gebruik crasht. De engines omzeilen dan een onderdeel van het stuurprogramma dat op nieuwere AMD-kaarten crashes kan veroorzaken. Als je deze optie aan- of uitzet, starten de engines opnieuw."
+  },
   "fork.apart.merge": {
     "en": "Hear both sides in one place",
     "text": "Beide kanten op één plek beluisteren"
@@ -344,12 +352,16 @@
     "text": "Kan niet draaien"
   },
   "fork.fit.hint": {
-    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models.",
-    "text": "Heeft ongeveer {{need}} videogeheugen nodig. Naast de andere modellen is er nog ongeveer {{left}} over."
+    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models and programs.",
+    "text": "Ongeveer {{need}} videogeheugen nodig. Na aftrek van wat andere modellen en programma’s gebruiken, blijft ongeveer {{left}} over."
   },
   "fork.fit.maybeSlow": {
     "en": "May lag",
     "text": "Kan haperen"
+  },
+  "fork.fit.runTooBig": {
+    "en": "The models together may not fit in video memory: they may slow down or stop. Smaller ones are in Settings.",
+    "text": "De modellen passen samen mogelijk niet in het videogeheugen. Daardoor kunnen ze trager werken of tussentijds stoppen. Bij Instellingen kun je kleinere modellen kiezen."
   },
   "fork.fit.smooth": {
     "en": "Runs smoothly",
@@ -750,6 +762,10 @@
   "fork.lessons.vrchat.text": {
     "en": "Playing VRChat? Press here to send your translations to its chatbox.",
     "text": "Speel je VRChat? Druk hier om je vertalingen naar de chatbox te sturen."
+  },
+  "fork.logs.open": {
+    "en": "Open logs folder",
+    "text": "Map met logbestanden openen"
   },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",

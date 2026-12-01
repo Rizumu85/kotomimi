@@ -55,6 +55,14 @@
     "en": "Text",
     "text": "文字"
   },
+  "fork.amdVulkan.label": {
+    "en": "AMD compatibility mode",
+    "text": "AMD 互換モード"
+  },
+  "fork.amdVulkan.tooltip": {
+    "en": "Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.",
+    "text": "AMD 製グラフィックカード向けの試験機能です。使用中にアプリやゲームがクラッシュする場合は、オンにしてください。エンジンが新しい AMD 製グラフィックカードのドライバーでクラッシュしやすい部分を回避します。設定を切り替えると、エンジンが再起動します。"
+  },
   "fork.apart.merge": {
     "en": "Hear both sides in one place",
     "text": "両方の音声を同じ場所で聞く"
@@ -340,12 +348,16 @@
     "text": "動作不可"
   },
   "fork.fit.hint": {
-    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models.",
-    "text": "ビデオメモリが約 {{need}} 必要です。他の処理のモデルを除くと、残りは約 {{left}} です。"
+    "en": "Needs about {{need}} of video memory; about {{left}} is left beside the other models and programs.",
+    "text": "ビデオメモリが約 {{need}} 必要です。他の処理で使うモデルや他のアプリの使用分を除くと、空きは約 {{left}} です。"
   },
   "fork.fit.maybeSlow": {
     "en": "May lag",
     "text": "動作が遅くなる可能性あり"
+  },
+  "fork.fit.runTooBig": {
+    "en": "The models together may not fit in video memory: they may slow down or stop. Smaller ones are in Settings.",
+    "text": "モデルを合わせるとビデオメモリが足りず、動作が遅くなったり、途中で止まったりすることがあります。設定で小さいモデルに切り替えられます。"
   },
   "fork.fit.smooth": {
     "en": "Runs smoothly",
@@ -746,6 +758,10 @@
   "fork.lessons.vrchat.text": {
     "en": "Playing VRChat? Press here to send your translations to its chatbox.",
     "text": "VRChat で使う？ここを押して設定を開き、訳文をチャットボックスに出せます。"
+  },
+  "fork.logs.open": {
+    "en": "Open logs folder",
+    "text": "ログフォルダーを開く"
   },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",

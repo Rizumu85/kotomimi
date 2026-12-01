@@ -2084,7 +2084,8 @@
       "smooth": "Funciona sem problemas",
       "maybeSlow": "Pode ter atrasos",
       "cannot": "Não é possível executar",
-      "hint": "Precisa de cerca de {{need}} de memória gráfica; com os outros modelos, restam cerca de {{left}}."
+      "hint": "São necessários cerca de {{need}} de memória gráfica. Depois de contar com os outros modelos e programas, ficam cerca de {{left}} livres.",
+      "runTooBig": "Os modelos podem precisar de mais memória gráfica do que a disponível. Podem ficar mais lentos ou parar a meio. Pode escolher modelos mais pequenos nas Definições."
     },
     "gap": {
       "cannot": "{{model}} não reconhece fala em {{languages}}",
@@ -2232,6 +2233,13 @@
         "name": "Aspeto das legendas",
         "text": "O tamanho, as cores e o fundo das legendas estão todos nesta roda dentada."
       }
+    },
+    "amdVulkan": {
+      "label": "Modo de compatibilidade AMD",
+      "tooltip": "Funcionalidade experimental para placas gráficas AMD. Ative esta opção se a aplicação ou um jogo fechar inesperadamente durante a utilização. Os motores passam a evitar uma parte do controlador das placas AMD mais recentes que pode causar falhas. Os motores reiniciam ao alterar esta opção."
+    },
+    "logs": {
+      "open": "Abrir pasta de registos"
     }
   }
 }

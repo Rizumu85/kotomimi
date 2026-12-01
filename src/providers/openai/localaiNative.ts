@@ -95,7 +95,7 @@ export const NATIVE_MODELS: readonly NativeModel[] = [
   // It reads a whole stretch before it writes, and names the language right from that: measured 2026-10-05 on
   // Korean, Russian, Spanish, English, Chinese and noisy Japanese with no language given. (R2T2 can be left to
   // detect too, but writes the first words of a stretch in the wrong language: it is not offered for that.)
-  { id: 'qwen3-asr-1.7b-q8', vramMB: 3072, name: 'Qwen3-ASR 1.7B GGUF', bytes: 2473010048, languages: QWEN_LANGUAGES, limits: WINDOW_LIMITS, detects: true },
+  { id: 'qwen3-asr-1.7b-q8', vramMB: 3072, name: 'Qwen3-ASR 1.7B GGUF', bytes: 2473017600, languages: QWEN_LANGUAGES, limits: WINDOW_LIMITS, detects: true },
   { id: 'r2t2-q8', vramMB: 3072, name: 'Confucius4 R2T2 GGUF', bytes: 2477512064, languages: ['ja', 'zh', 'en', 'ko', 'fr', 'de', 'it', 'pt', 'ru', 'es', 'ar'] },
   // The lightest and the quickest: 0.3-0.4 GB of video memory, a stretch read in a twentieth of a second, and as
   // right as the small Qwen3 below. Read a stretch at a time, as that one is, and begun again as often: its
@@ -107,7 +107,7 @@ export const NATIVE_MODELS: readonly NativeModel[] = [
   // the two at the top, and about 22 % of the characters wrong where the 1.7B has 16 (measured 2026-10-06 on the
   // stretches the app cuts). Told none it wrote Korean, Japanese, English, Chinese, Spanish, Portuguese, French,
   // German and Russian each in its own language, as the 1.7B did (measured 2026-11-06 on whole clips of each).
-  { id: 'qwen3-asr-0.6b-q8', vramMB: 1843, name: 'Qwen3-ASR 0.6B GGUF', bytes: 1151272416, languages: QWEN_LANGUAGES, limits: WINDOW_LIMITS, detects: true },
+  { id: 'qwen3-asr-0.6b-q8', vramMB: 1843, name: 'Qwen3-ASR 0.6B GGUF', bytes: 1151279968, languages: QWEN_LANGUAGES, limits: WINDOW_LIMITS, detects: true },
   // The last choice: half the video memory of the small Qwen3 again, and about 27 % of the characters wrong in the
   // app — of the sentences the app cuts, it writes nothing for one short one in five. What it has over
   // SenseVoice-Small, which is lighter and more right, is its languages.
@@ -367,7 +367,7 @@ export async function nativeGap(chosen: NativePick | string, heard: readonly str
     ? pick.selections.find((side) => !nativePicked(side.pick, side.language, has))?.language
     : heard.find((language) => !nativePicked(pick, language, has));
   if (unchosen !== undefined) return { ok: false, reason: `No native recognition model is chosen for ${unchosen}.`, code: 'native_unchosen', params: { source: unchosen } };
-  const models = hearing(pick, heard, has);
+  const models = nativeHearingModels(pick, heard, has);
   const kept = models.find((one) => nativeUpdating(status, one.id));
   if (kept) return updating(status, kept.id, (id) => store.download(id), 'native_updating', 'recognition');
   const absent = models.find((one) => !nativeDownloaded(status, one.id));
@@ -392,7 +392,7 @@ export async function nativeGap(chosen: NativePick | string, heard: readonly str
 }
 
 /** The models that hear a run's languages: each once. */
-const hearing = (pick: NativePick, heard: readonly string[], has?: (id: string) => boolean): NativeModel[] => [...new Map((pick.selections ?? heard.map((language) => ({ pick, language }))).flatMap((side) => {
+export const nativeHearingModels = (pick: NativePick, heard: readonly string[], has?: (id: string) => boolean): NativeModel[] => [...new Map((pick.selections ?? heard.map((language) => ({ pick, language }))).flatMap((side) => {
   const one = nativePicked(side.pick, side.language, has);
   if (!one) return [];
   const extras = side.pick.either?.others.flatMap((language) => nativeModelFor(one.id, language) ?? []) ?? [];
@@ -433,7 +433,7 @@ export async function nativeUp(chosen: NativePick | string, heard: readonly stri
   const pick: NativePick = typeof chosen === 'string' ? { model: chosen } : chosen;
   const start = deps.start ?? ((id: string) => useNativeEngineStore.getState().start(id));
   const asked = new Set<string>();
-  await Promise.all(hearing(pick, heard).map(async (one) => {
+  await Promise.all(nativeHearingModels(pick, heard).map(async (one) => {
     const engine = nativeEngineOf(one.id);
     if (asked.has(engine)) return;
     asked.add(engine);
@@ -612,7 +612,7 @@ export function holdNativeForRun(deps?: NativeRestDeps, uses: { asr?: boolean; a
 
 /** Whether a run that hears these languages by this pick runs by the engine the app downloads, not only the Mac's own recognition. */
 export function hearsByDownloaded(chosen: NativePick | string, heard: readonly string[]): boolean {
-  return hearing(typeof chosen === 'string' ? { model: chosen } : chosen, heard).some((one) => !isApple(one.id));
+  return nativeHearingModels(typeof chosen === 'string' ? { model: chosen } : chosen, heard).some((one) => !isApple(one.id));
 }
 
 /**

@@ -94,6 +94,8 @@ import { AdapterStartError } from '../lib/contract/adapter';
 import { createVirtualClock } from '../lib/contract/clock';
 import { settleReports } from '../lib/diagnostics/report';
 import { autoSaveConversation } from '../lib/export/appAutoSave';
+import * as appShape from '../lib/session/appShape';
+import { LOCALAI_DEFAULTS } from '../providers/openai/localai';
 import { DEFAULT_CLOSE_TIMEOUT_MS } from '../lib/session/runner';
 import { usePanelNotesStore } from '../stores/panelNotesStore';
 import { fakeLeasedProvider } from '../providers/fake/leased';
@@ -175,6 +177,58 @@ describe('createAppSession', () => {
     expect(getAppAudio).toHaveBeenCalledTimes(1);
     expect(loaded.playback).toBe(playback);
     expect(loaded.capture).toMatchObject({ openSource: expect.any(Function), echo: expect.any(Object), levels: expect.any(Object) });
+  });
+
+  it('checks fresh memory without delaying start, and files one warning in the run that asked', async () => {
+    const { session } = await setup();
+    const shape = appShape.readShapeFromStores({ signedIn: false, getToken: async () => null })!;
+    // Exercise the runner with local model choices and the fake's capture and adapter.
+    const settings = { ...shape.settings as object, ...LOCALAI_DEFAULTS, coach: false, asrVia: 'api',
+      translateAt: 'device', translateNativeModel: 'index-translate-2b' };
+    const pick = vi.spyOn(appShape, 'readShapeFromStores').mockReturnValue({ ...shape, settings, pair: { source: 'en', target: 'ja' },
+      provider: { ...shape.provider, id: 'localai' } });
+    const platform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32');
+    const readings: ((answer: unknown) => void)[] = [];
+    let capacity: number | null = 4096;
+    const invoke = vi.fn(async (channel: string) => channel === 'model-memory:get' ? capacity
+      : channel === 'gpu-memory:get' ? new Promise((resolve) => readings.push(resolve)) : null);
+    vi.stubGlobal('electron', { invoke });
+    const notices = () => session.runner.conversation.get('speaker')!.snapshot().notices;
+    try {
+      await session.runner.start();
+      expect(session.runner.state.getState().phase).toBe('running');
+      expect(notices()).toHaveLength(0);
+      await session.runner.stop();
+      await session.runner.start();
+      await flush();
+      expect(readings).toHaveLength(2);
+      readings[0]({ othersMB: 4096 });
+      readings[1]({ othersMB: 2560 }); // The 1536 MB translator fits exactly.
+      await flush();
+      expect(notices()).toHaveLength(0);
+      await session.runner.stop();
+      await session.runner.start();
+      await flush();
+      readings[2]({ othersMB: 2561 });
+      await flush();
+      expect(notices()).toEqual([expect.objectContaining({ severity: 'warning', code: 'native_run_too_big' })]);
+      await session.runner.stop();
+      capacity = null;
+      await session.runner.start();
+      await flush();
+      expect(readings).toHaveLength(3);
+      expect(notices()).toHaveLength(0);
+      await session.runner.stop();
+      invoke.mockClear();
+      Object.assign(settings, { asrVia: 'device', asrNativeModel: 'x-asr-zh-en', translateAt: 'api' });
+      await session.runner.start();
+      expect(session.runner.state.getState().phase).toBe('running');
+      expect(invoke).not.toHaveBeenCalledWith('gpu-memory:get');
+      expect(invoke).not.toHaveBeenCalledWith('model-memory:get');
+    } finally {
+      await session.runner.stop();
+      platform.mockRestore(); pick.mockRestore(); vi.unstubAllGlobals();
+    }
   });
 
   it('opens a leg only once the playback has loaded, and plays the run through it', async () => {
