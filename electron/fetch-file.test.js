@@ -131,6 +131,20 @@ describe('a file fetched from several addresses', () => {
     expect(fs.readFileSync(part, 'utf8')).toBe('updated');
   });
 
+  it('keeps the part when an address answers with a size no version has, and goes on at the next', async () => {
+    const part = path.join(dir, 'kept.part');
+    fs.writeFileSync(part, 'upd');
+    const requests = [];
+    const fetch = async (url, { headers }) => {
+      requests.push([url, headers.Range]);
+      return url === RELAY ? new Response('xxxxx', { status: 206, headers: { 'content-range': 'bytes 3-7/9' } })
+        : new Response('ated', { status: 206, headers: { 'content-range': 'bytes 3-6/7' } });
+    };
+    await pullWhole({ sources: [RELAY, GITHUB], part, bytes: 7, acceptedBytes: [6, 7], fetch });
+    expect(requests).toEqual([[RELAY, 'bytes=3-'], [GITHUB, 'bytes=3-']]);
+    expect(fs.readFileSync(part, 'utf8')).toBe('updated');
+  });
+
   it('asks nobody twice to find the quickest of one address', async () => {
     const tried = [];
     const asked = [];

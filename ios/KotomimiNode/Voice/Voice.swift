@@ -234,10 +234,12 @@ final class LentVoices {
     /// Keeps a recording, already read as a WAV: its id. Handed over again, it is the same one, used now.
     func keep(_ bytes: Data, words: String, language: String) throws -> String {
         let id = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
-        if let at = kept.firstIndex(where: { $0.id == id }) {
+        // The system may empty the caches folder: one kept whose file is gone is written again.
+        if let at = kept.firstIndex(where: { $0.id == id }), FileManager.default.fileExists(atPath: file(id).path) {
             kept.append(kept.remove(at: at))
             return id
         }
+        kept.removeAll { $0.id == id }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try bytes.write(to: file(id))
         kept.append((id, words, language))
@@ -249,6 +251,7 @@ final class LentVoices {
     func get(_ id: String) -> (file: URL, words: String, language: String)? {
         guard let at = kept.firstIndex(where: { $0.id == id }) else { return nil }
         let one = kept.remove(at: at)
+        guard FileManager.default.fileExists(atPath: file(id).path) else { return nil }
         kept.append(one)
         return (file(id), one.words, one.language)
     }

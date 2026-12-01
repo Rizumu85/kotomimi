@@ -165,6 +165,18 @@ describe('the check of a text stage on a phone', () => {
     expect(fetch.mock.calls.every(([url]) => String(url) === `${BASE}/models`)).toBe(true);
   });
 
+  it('refuses a run that speaks by itself where the voice’s phone lends no voice, not the one chosen, or has not the memory', async () => {
+    const voice = { id: 'qwen3-tts-0.6b-base-q8', kind: 'voice', name: 'Qwen3-TTS 0.6B Base', holds_mb: 2300, loaded: false, languages: ['zh', 'ja'] };
+    const speak = { ...LOCALAI_DEFAULTS.speak, on: true, auto: true, at: 'server' as const, other: PHONE, otherModel: voice.id };
+    await expect(check(phoneOnly({ ...LENT, text: [...LENT.text, voice] }), { speak })).resolves.toMatchObject({ ok: true });
+    await expect(check(phoneOnly({ ...LENT, text: [...LENT.text, voice], memory_mb: { total: 3843, available: 1160 } }), { speak }))
+      .resolves.toMatchObject({ ok: false, code: 'phone_model_too_big', params: { address: PHONE, name: 'Qwen3-TTS 0.6B Base' } });
+    await expect(check(phoneOnly(LENT), { speak })).resolves.toMatchObject({ ok: false, code: 'phone_model_gone', params: { name: 'Qwen3-TTS 0.6B Base' } });
+    await expect(check(phoneOnly(LENT), { speak: { ...speak, otherModel: '' } })).resolves.toMatchObject({ ok: false, code: 'server_no_voice' });
+    // Lines said on demand find out when one is said.
+    await expect(check(phoneOnly(LENT), { speak: { ...speak, auto: false } })).resolves.toMatchObject({ ok: true });
+  });
+
   it('refuses a feedback model the phone does not lend: a translator of the same name is no feedback model', async () => {
     const refused = await check(phoneOnly(LENT), { coach: true, coachOtherModel: 'hy-mt2-1.8b' });
     expect(refused).toMatchObject({ ok: false, code: 'phone_model_gone' });

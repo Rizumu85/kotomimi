@@ -256,6 +256,8 @@ final class Lending {
     }
 
     private func answer(_ request: Request) async -> Response {
+        // A request read whole after sharing stopped is not answered: nothing a computer hands over is kept past the stop.
+        guard door != nil else { return .error(503, "This device is no longer lent.") }
         let origin = request.headers["origin"]
         let own = origin == nil || origin == "null" || origin!.hasPrefix("file://")
         guard own, Lending.localName(request.headers["host"]) else {
@@ -701,6 +703,9 @@ final class Lending {
         if phase == .waiting { phase = .working }
         voiceIdle?.cancel()
         await freeIdleRecognizer()
+        // As a computer reckons this device's room (`phoneRoom`): the text models up count as room, and go for a voice
+        // that would not fit beside them (as `roomFor` lets the voice go for a text model).
+        if voiceEngine.loadedId != model.id, !engine.up.isEmpty, Int(os_proc_available_memory() / 1_048_576) < model.holdsMb { await engine.releaseNow() }
         let began = Date()
         defer {
             voiceIdle = Task { [weak self] in

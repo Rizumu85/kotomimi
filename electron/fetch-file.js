@@ -194,12 +194,12 @@ async function pullWhole({ sources: given, part, bytes, acceptedBytes = [bytes],
     const range = /^bytes (\d+)-\d+\/(\d+|\*)/.exec(header('content-range'));
     const length = response.status === 206 ? range?.[2] : !header('content-encoding') && header('content-length');
     const total = /^\d+$/.test(length) ? Number(length) : null;
+    // A size that is no file this download takes is refused before anything is dropped: the part stays for the next address.
+    if (total !== null && !acceptedBytes.includes(total)) throw refuse('The download answered with another file.');
+    // The other file accepted (a model's new or old build): the part is of the one before, and goes.
     if (received && response.status === 206 && total !== null && total !== bytes) return restart();
     if (response.status === 206 && range && Number(range[1]) !== received) throw refuse('The download answered with another file.');
-    if (total !== null) {
-      if (!acceptedBytes.includes(total)) throw refuse('The download answered with another file.');
-      bytes = total;
-    }
+    if (total !== null) bytes = total;
     if (!response.body) throw refuse('The download has no body.');
     // The server sent the whole file where a rest was asked for: start over.
     if (response.status === 200 && received > 0) { files.rmSync(part, { force: true }); received = 0; }

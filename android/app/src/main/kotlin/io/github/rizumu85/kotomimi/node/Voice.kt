@@ -41,9 +41,11 @@ class LentVoices(private val folder: File) {
         // Before anything is written: what a computer sends as words may be anything at all.
         val said = Said(text.orEmpty().replace(SPACES, " ").trim().take(MOST_WORDS), language?.takeIf { Voice.LANGUAGE.matches(it) }.orEmpty())
         val id = MessageDigest.getInstance("SHA-256").digest(wav).joinToString("") { "%02x".format(it) }
-        if (id !in kept) {
+        // The system may empty the cache folder: one kept whose file is gone is written again.
+        val file = File(folder, "$id.wav")
+        if (id !in kept || !file.exists()) {
             folder.mkdirs()
-            File(folder, "$id.wav").writeBytes(wav)
+            file.writeBytes(wav)
         }
         kept[id] = said
         while (kept.size > MOST_KEPT) {
@@ -59,7 +61,11 @@ class LentVoices(private val folder: File) {
     fun get(id: String): Recording? {
         val said = kept[id] ?: return null
         val file = File(folder, "$id.wav")
-        return if (file.exists()) Recording(file.path, said.text, said.language) else null
+        if (!file.exists()) {
+            kept.remove(id)
+            return null
+        }
+        return Recording(file.path, said.text, said.language)
     }
 
     /** Sharing stopped or starts: nothing of another device's is left. */

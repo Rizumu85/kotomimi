@@ -445,6 +445,18 @@ nonisolated final class TextEngine: @unchecked Sendable {
         }
     }
 
+    /// The same, done once this returns.
+    func releaseNow() async {
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            queue.async { [self] in
+                for (_, entry) in loaded { kt_model_free(entry.model) }
+                loaded.removeAll()
+                names.withLock { $0.removeAll() }
+                done.resume()
+            }
+        }
+    }
+
     private func answerHere(_ model: TextModel, at path: URL, _ asked: Asked) throws -> Answer {
         let engine = try loadedHere(model, at: path)
         let began = Date()

@@ -69,7 +69,7 @@ import { NATIVE_MODELS, isApple, nativeHearingModels, preferNative, type NativeM
 import { NATIVE_DEFAULT_MODEL, appleExtraGap, downloadedAppleLanguages, coachBaseUrl, coachGap, coachIdle, coachUp, hearingPick, hearsByDownloaded, holdNativeForRun, nativeEither, nativeGap, nativeUp, restNative, translatorUp, nativeIdle, nativePicked, translatorBaseUrl, translatorGap, translatorIdle, watchNativeEngine } from './localaiNative';
 import { NATIVE_COACH_EXTRA, NATIVE_COACHES, NATIVE_DEFAULT_COACH, nativeCoach } from './nativeCoaches';
 import { VOICE_DEFAULTS, clonedVoices, serverLendsVoice, speaksAlong, speaksAtServer, speaksByKeyedApi, speaksNatively, voiceChoice, voiceOnPhone, voiceSpeaks, voiceStageOf, type VoiceChoice } from './localaiVoice';
-import { nativeVoice } from './nativeVoices';
+import { NATIVE_VOICES, nativeVoice } from './nativeVoices';
 import { voiceGap, voiceIdle, voiceUnrecorded, voiceUp, warmCloned } from './localaiNative';
 import { defaultPairedModel, namedAmong, pairedLanguages, recognitionLimits, speechDetection, tellingOf, toldLanguage, type Telling } from './hearingPlan';
 import { NATIVE_DEFAULT_TRANSLATOR, NATIVE_TRANSLATORS, nativeTranslates, nativeTranslator, translatorRequest } from './nativeTranslators';
@@ -733,7 +733,7 @@ function phoneTranslatorUnfit(s: LocalAISettings, source: string, target: string
 }
 
 /** A text model of the desktop's own, by the name it has here; its id where it has none. */
-const nativeTextName = (id: string): string => NATIVE_TRANSLATORS.find((m) => m.id === id)?.name ?? NATIVE_COACHES.find((m) => m.id === id)?.name ?? id;
+const nativeTextName = (id: string): string => NATIVE_TRANSLATORS.find((m) => m.id === id)?.name ?? NATIVE_COACHES.find((m) => m.id === id)?.name ?? NATIVE_VOICES.find((m) => m.id === id)?.name ?? id;
 
 /** Where a Realtime endpoint is, as a person reads it: `ws://192.168.1.20:8790/v1/realtime` → `192.168.1.20:8790`. */
 function hostOf(endpoint: string): string {
@@ -983,8 +983,16 @@ export function createLocalAICheck(deps: LocalAICheckDeps = {}) {
             const label = knownDeviceLabel(voicePhone);
             throw new CheckError(`The ${label.tablet ? 'tablet' : 'phone'} (${label.address}) could not be reached.`, 'phone_unreachable', { address: label.address, name: label.name, form: label.tablet ? 'tablet' : 'phone' });
           }
-          for (const m of lent ?? []) {
-            if (m.kind === 'voice') models.push({ id: m.id, kind: 'voice', from: 'voice', host: KOTOMIMI_HOST, ...(m.languages?.length ? { languages: m.languages } : {}) });
+          const voices = (lent ?? []).filter((m) => m.kind === 'voice');
+          for (const m of voices) models.push({ id: m.id, kind: 'voice', from: 'voice', host: KOTOMIMI_HOST, ...(m.languages?.length ? { languages: m.languages } : {}) });
+          // A run that speaks by itself, of a phone that answered: one that lends no voice, not the one chosen, or has
+          // not the memory for it now would refuse every sentence.
+          if (lent !== null && ctx.legs.includes('speaker') && speaksAlong(s.speak)) {
+            const named = s.speak.otherModel.trim();
+            const chosen = voices.find((m) => m.id === (named || voices[0]?.id));
+            if (!chosen && !named) return { ok: false, code: 'server_no_voice', reason: 'The other device lends no voice model.' };
+            if (!chosen) return { ok: false, code: 'phone_model_gone', params: { address: voicePhone, name: nativeTextName(named) }, reason: `The phone (${voicePhone}) lends no voice model ${named} now.` };
+            if (chosen.fits === false) return { ok: false, code: 'phone_model_too_big', params: { address: voicePhone, name: nativeTextName(chosen.id) }, reason: `The phone (${voicePhone}) has not the memory for ${chosen.id} now.` };
           }
         }
         return { ok: true, models };
