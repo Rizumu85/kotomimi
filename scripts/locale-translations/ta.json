@@ -695,6 +695,58 @@
     "en": "Unpin",
     "text": "மேலிருந்து நீக்கு"
   },
+  "fork.lessons.fix-word.name": {
+    "en": "Fix a misheard word",
+    "text": "தவறாகக் கேட்ட சொல்லைத் திருத்து"
+  },
+  "fork.lessons.fix-word.text": {
+    "en": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on.",
+    "text": "ஒரு சொல் தவறாகக் கேட்கப்பட்டதா? அதைத் தேர்ந்தெடுத்து, பக்கத்திலுள்ள பேனாவை அழுத்தி சரியாக எழுதுங்கள்: அதன்பின் அப்படியே கேட்கப்படும்."
+  },
+  "fork.lessons.gotIt": {
+    "en": "Got it",
+    "text": "சரி"
+  },
+  "fork.lessons.modes.name": {
+    "en": "Me / Other / Both",
+    "text": "நான் / மற்றவர் / இரண்டும்"
+  },
+  "fork.lessons.modes.text": {
+    "en": "“Me” translates what you say, “Other” what you hear, “Both” both.",
+    "text": "“நான்” நீங்கள் சொல்வதையும், “மற்றவர்” நீங்கள் கேட்பதையும், “இரண்டும்” இரண்டையும் மொழிபெயர்க்கும்."
+  },
+  "fork.lessons.reading-aids.name": {
+    "en": "Reading aids",
+    "text": "வாசிப்பு உதவி"
+  },
+  "fork.lessons.reading-aids.text": {
+    "en": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text.",
+    "text": "எப்படிப் படிப்பது என்று தெரியவில்லையா? இங்கே உரையின் மேல் கானா, பின்யின் அல்லது ரோமாஜியைச் சேர்க்கலாம்."
+  },
+  "fork.lessons.start.name": {
+    "en": "Start translating",
+    "text": "மொழிபெயர்ப்பைத் தொடங்கு"
+  },
+  "fork.lessons.start.text": {
+    "en": "Press here to start: speak, and the translation shows.",
+    "text": "தொடங்க இங்கே அழுத்துங்கள்: பேசினால் மொழிபெயர்ப்பு தெரியும்."
+  },
+  "fork.lessons.subtitle-style.name": {
+    "en": "Subtitle look",
+    "text": "வசனத்தின் தோற்றம்"
+  },
+  "fork.lessons.subtitle-style.text": {
+    "en": "The size, colours and background of the subtitles are all under this gear.",
+    "text": "வசனத்தின் அளவு, நிறங்கள், பின்னணி எல்லாம் இந்தக் கியரில் உள்ளன."
+  },
+  "fork.lessons.vrchat.name": {
+    "en": "VRChat",
+    "text": "VRChat"
+  },
+  "fork.lessons.vrchat.text": {
+    "en": "Playing VRChat? Press here to send your translations to its chatbox.",
+    "text": "VRChat விளையாடுகிறீர்களா? மொழிபெயர்ப்புகளை அதன் சாட்பாக்ஸுக்கு அனுப்ப இங்கே அழுத்துங்கள்."
+  },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",
     "text": "சீன உரைக்கு மேலே பின்யின் காட்டு"

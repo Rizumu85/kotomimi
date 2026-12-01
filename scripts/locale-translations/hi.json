@@ -695,6 +695,58 @@
     "en": "Unpin",
     "text": "ऊपर से हटाएँ"
   },
+  "fork.lessons.fix-word.name": {
+    "en": "Fix a misheard word",
+    "text": "गलत सुना शब्द ठीक करें"
+  },
+  "fork.lessons.fix-word.text": {
+    "en": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on.",
+    "text": "कोई शब्द गलत सुना गया? उसे चुनें, बगल वाली कलम दबाएँ और सही लिखें: आगे से वह ऐसे ही सुना जाएगा।"
+  },
+  "fork.lessons.gotIt": {
+    "en": "Got it",
+    "text": "ठीक है"
+  },
+  "fork.lessons.modes.name": {
+    "en": "Me / Other / Both",
+    "text": "मैं / दूसरा / दोनों"
+  },
+  "fork.lessons.modes.text": {
+    "en": "“Me” translates what you say, “Other” what you hear, “Both” both.",
+    "text": "“मैं” आपकी कही बात का अनुवाद करता है, “दूसरा” आपकी सुनी बात का, “दोनों” दोनों का।"
+  },
+  "fork.lessons.reading-aids.name": {
+    "en": "Reading aids",
+    "text": "पढ़ने में मदद"
+  },
+  "fork.lessons.reading-aids.text": {
+    "en": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text.",
+    "text": "पढ़ना नहीं आता? यहाँ टेक्स्ट के ऊपर काना, पिनयिन या रोमाजी जोड़ सकते हैं।"
+  },
+  "fork.lessons.start.name": {
+    "en": "Start translating",
+    "text": "अनुवाद शुरू करें"
+  },
+  "fork.lessons.start.text": {
+    "en": "Press here to start: speak, and the translation shows.",
+    "text": "शुरू करने के लिए यहाँ दबाएँ: बोलिए, और अनुवाद दिखेगा।"
+  },
+  "fork.lessons.subtitle-style.name": {
+    "en": "Subtitle look",
+    "text": "सबटाइटल का रूप"
+  },
+  "fork.lessons.subtitle-style.text": {
+    "en": "The size, colours and background of the subtitles are all under this gear.",
+    "text": "सबटाइटल का आकार, रंग और बैकग्राउंड सब इसी गियर में हैं।"
+  },
+  "fork.lessons.vrchat.name": {
+    "en": "VRChat",
+    "text": "VRChat"
+  },
+  "fork.lessons.vrchat.text": {
+    "en": "Playing VRChat? Press here to send your translations to its chatbox.",
+    "text": "VRChat खेल रहे हैं? अनुवाद उसके चैटबॉक्स में भेजने के लिए यहाँ दबाएँ।"
+  },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",
     "text": "चीनी के ऊपर पिनयिन दिखाएँ"

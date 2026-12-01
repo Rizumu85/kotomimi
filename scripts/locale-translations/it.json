@@ -707,6 +707,58 @@
     "en": "Unpin",
     "text": "Non fissare più"
   },
+  "fork.lessons.fix-word.name": {
+    "en": "Fix a misheard word",
+    "text": "Correggi una parola sentita male"
+  },
+  "fork.lessons.fix-word.text": {
+    "en": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on.",
+    "text": "Una parola sentita male? Selezionala, premi la matita accanto e scrivila giusta: da allora sarà sentita così."
+  },
+  "fork.lessons.gotIt": {
+    "en": "Got it",
+    "text": "Ho capito"
+  },
+  "fork.lessons.modes.name": {
+    "en": "Me / Other / Both",
+    "text": "Io / Altro / Entrambi"
+  },
+  "fork.lessons.modes.text": {
+    "en": "“Me” translates what you say, “Other” what you hear, “Both” both.",
+    "text": "«Io» traduce ciò che dici, «Altro» ciò che senti, «Entrambi» entrambi."
+  },
+  "fork.lessons.reading-aids.name": {
+    "en": "Reading aids",
+    "text": "Aiuti alla lettura"
+  },
+  "fork.lessons.reading-aids.text": {
+    "en": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text.",
+    "text": "Non sai come si legge? Qui puoi aggiungere kana, pinyin o romaji sopra il testo."
+  },
+  "fork.lessons.start.name": {
+    "en": "Start translating",
+    "text": "Avvia la traduzione"
+  },
+  "fork.lessons.start.text": {
+    "en": "Press here to start: speak, and the translation shows.",
+    "text": "Premi qui per iniziare: parla e comparirà la traduzione."
+  },
+  "fork.lessons.subtitle-style.name": {
+    "en": "Subtitle look",
+    "text": "Aspetto dei sottotitoli"
+  },
+  "fork.lessons.subtitle-style.text": {
+    "en": "The size, colours and background of the subtitles are all under this gear.",
+    "text": "Dimensione, colori e sfondo dei sottotitoli si regolano tutti sotto questo ingranaggio."
+  },
+  "fork.lessons.vrchat.name": {
+    "en": "VRChat",
+    "text": "VRChat"
+  },
+  "fork.lessons.vrchat.text": {
+    "en": "Playing VRChat? Press here to send your translations to its chatbox.",
+    "text": "Giochi a VRChat? Premi qui per mandare le traduzioni nella sua chatbox."
+  },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",
     "text": "Pinyin sopra il testo cinese"

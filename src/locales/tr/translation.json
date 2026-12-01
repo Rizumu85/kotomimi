@@ -2204,6 +2204,33 @@
       "cuda": "CUDA motoru",
       "vulkan": "Vulkan motoru",
       "tooltip": "Deneysel özellik. Konuşma tanıma ve sesli okuma için kullanılacak motoru seçer. Otomatik seçim bu NVIDIA ekran kartında CUDA kullanır. Seçimi değiştirdiğinizde motorlar yeniden başlatılır. İlk geçişte diğer motor indirilir."
+    },
+    "lessons": {
+      "gotIt": "Anladım",
+      "start": {
+        "name": "Çeviriye başla",
+        "text": "Başlamak için buraya bas: konuş, çeviri görünsün."
+      },
+      "modes": {
+        "name": "Ben / Karşı taraf / Her ikisi",
+        "text": "\"Ben\" söylediğini, \"Karşı taraf\" duyduğunu, \"Her ikisi\" ikisini de çevirir."
+      },
+      "fix-word": {
+        "name": "Yanlış duyulan kelimeyi düzelt",
+        "text": "Bir kelime yanlış mı duyuldu? Seç, yanındaki kaleme bas ve doğrusunu yaz: bundan sonra öyle duyulur."
+      },
+      "reading-aids": {
+        "name": "Okuma yardımı",
+        "text": "Nasıl okunduğunu bilmiyor musun? Burada metnin üstüne kana, pinyin ya da romaji ekleyebilirsin."
+      },
+      "vrchat": {
+        "name": "VRChat",
+        "text": "VRChat mı oynuyorsun? Çevirileri sohbet kutusuna göndermek için buraya bas."
+      },
+      "subtitle-style": {
+        "name": "Altyazı görünümü",
+        "text": "Altyazının boyutu, renkleri ve arka planı bu dişlinin altında."
+      }
     }
   }
 }

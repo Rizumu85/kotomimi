@@ -695,6 +695,58 @@
     "en": "Unpin",
     "text": "固定を解除"
   },
+  "fork.lessons.fix-word.name": {
+    "en": "Fix a misheard word",
+    "text": "聞き違えた語を直す"
+  },
+  "fork.lessons.fix-word.text": {
+    "en": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on.",
+    "text": "聞き違えた語がある？選んで横のペンを押し、正しく書けば次からそう聞き取ります。"
+  },
+  "fork.lessons.gotIt": {
+    "en": "Got it",
+    "text": "わかった"
+  },
+  "fork.lessons.modes.name": {
+    "en": "Me / Other / Both",
+    "text": "自分 / 相手 / 両方"
+  },
+  "fork.lessons.modes.text": {
+    "en": "“Me” translates what you say, “Other” what you hear, “Both” both.",
+    "text": "「自分」は自分の話を、「相手」は聞こえた相手の話を、「両方」は両方を訳します。"
+  },
+  "fork.lessons.reading-aids.name": {
+    "en": "Reading aids",
+    "text": "読み方の補助"
+  },
+  "fork.lessons.reading-aids.text": {
+    "en": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text.",
+    "text": "読み方がわからない？ここで文字にかな・ピンイン・ローマ字を付けられます。"
+  },
+  "fork.lessons.start.name": {
+    "en": "Start translating",
+    "text": "翻訳を始める"
+  },
+  "fork.lessons.start.text": {
+    "en": "Press here to start: speak, and the translation shows.",
+    "text": "ここを押すと始まります。話すと訳文が出ます。"
+  },
+  "fork.lessons.subtitle-style.name": {
+    "en": "Subtitle look",
+    "text": "字幕の見た目"
+  },
+  "fork.lessons.subtitle-style.text": {
+    "en": "The size, colours and background of the subtitles are all under this gear.",
+    "text": "字幕の文字サイズ・色・背景は、すべてこの歯車から変えられます。"
+  },
+  "fork.lessons.vrchat.name": {
+    "en": "VRChat",
+    "text": "VRChat"
+  },
+  "fork.lessons.vrchat.text": {
+    "en": "Playing VRChat? Press here to send your translations to its chatbox.",
+    "text": "VRChat で使う？ここを押して設定を開き、訳文をチャットボックスに出せます。"
+  },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",
     "text": "中国語の上にピンインを表示"

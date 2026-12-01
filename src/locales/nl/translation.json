@@ -2204,6 +2204,33 @@
       "cuda": "CUDA-engine",
       "vulkan": "Vulkan-engine",
       "tooltip": "Experimenteel. Kies de engine voor spraakherkenning en voorlezen. De automatische stand gebruikt CUDA op deze NVIDIA-videokaart. Na het wisselen starten de engines opnieuw. Bij de eerste wissel wordt de andere engine gedownload."
+    },
+    "lessons": {
+      "gotIt": "Begrepen",
+      "start": {
+        "name": "Vertalen starten",
+        "text": "Druk hier om te beginnen: spreek, en de vertaling verschijnt."
+      },
+      "modes": {
+        "name": "Ik / Ander / Beide",
+        "text": "‘Ik’ vertaalt wat jij zegt, ‘Ander’ wat je hoort, ‘Beide’ allebei."
+      },
+      "fix-word": {
+        "name": "Verkeerd gehoord woord verbeteren",
+        "text": "Een woord verkeerd gehoord? Selecteer het, druk op het potlood ernaast en schrijf het goed: vanaf dan wordt het zo gehoord."
+      },
+      "reading-aids": {
+        "name": "Leeshulp",
+        "text": "Weet je niet hoe het wordt uitgesproken? Hier zet je kana, pinyin of romaji boven de tekst."
+      },
+      "vrchat": {
+        "name": "VRChat",
+        "text": "Speel je VRChat? Druk hier om je vertalingen naar de chatbox te sturen."
+      },
+      "subtitle-style": {
+        "name": "Uiterlijk van de ondertiteling",
+        "text": "Grootte, kleuren en achtergrond van de ondertiteling stel je allemaal in onder dit tandwiel."
+      }
     }
   }
 }

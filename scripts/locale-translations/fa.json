@@ -695,6 +695,58 @@
     "en": "Unpin",
     "text": "برداشتن سنجاق"
   },
+  "fork.lessons.fix-word.name": {
+    "en": "Fix a misheard word",
+    "text": "اصلاح کلمه‌ای که اشتباه شنیده شد"
+  },
+  "fork.lessons.fix-word.text": {
+    "en": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on.",
+    "text": "کلمه‌ای اشتباه شنیده شد؟ انتخابش کنید، قلم کنارش را بزنید و درستش را بنویسید: از آن به بعد همین‌طور شنیده می‌شود."
+  },
+  "fork.lessons.gotIt": {
+    "en": "Got it",
+    "text": "باشه"
+  },
+  "fork.lessons.modes.name": {
+    "en": "Me / Other / Both",
+    "text": "من / طرف مقابل / هر دو"
+  },
+  "fork.lessons.modes.text": {
+    "en": "“Me” translates what you say, “Other” what you hear, “Both” both.",
+    "text": "«من» حرف شما را ترجمه می‌کند، «طرف مقابل» آنچه می‌شنوید را، «هر دو» هر دو را."
+  },
+  "fork.lessons.reading-aids.name": {
+    "en": "Reading aids",
+    "text": "کمک خواندن"
+  },
+  "fork.lessons.reading-aids.text": {
+    "en": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text.",
+    "text": "نمی‌دانید چطور خوانده می‌شود؟ اینجا می‌توانید کانا، پین‌یین یا روماجی را روی متن بگذارید."
+  },
+  "fork.lessons.start.name": {
+    "en": "Start translating",
+    "text": "شروع ترجمه"
+  },
+  "fork.lessons.start.text": {
+    "en": "Press here to start: speak, and the translation shows.",
+    "text": "برای شروع اینجا را بزنید: صحبت کنید تا ترجمه بیاید."
+  },
+  "fork.lessons.subtitle-style.name": {
+    "en": "Subtitle look",
+    "text": "ظاهر زیرنویس"
+  },
+  "fork.lessons.subtitle-style.text": {
+    "en": "The size, colours and background of the subtitles are all under this gear.",
+    "text": "اندازه، رنگ‌ها و پس‌زمینهٔ زیرنویس همه زیر این چرخ‌دنده است."
+  },
+  "fork.lessons.vrchat.name": {
+    "en": "VRChat",
+    "text": "VRChat"
+  },
+  "fork.lessons.vrchat.text": {
+    "en": "Playing VRChat? Press here to send your translations to its chatbox.",
+    "text": "VRChat بازی می‌کنید؟ اینجا را بزنید تا ترجمه‌ها به چت‌باکس آن بروند."
+  },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",
     "text": "نمایش پین‌یین بالای متن چینی"

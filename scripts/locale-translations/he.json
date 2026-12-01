@@ -695,6 +695,58 @@
     "en": "Unpin",
     "text": "ביטול הצמדה"
   },
+  "fork.lessons.fix-word.name": {
+    "en": "Fix a misheard word",
+    "text": "תיקון מילה שנשמעה לא נכון"
+  },
+  "fork.lessons.fix-word.text": {
+    "en": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on.",
+    "text": "מילה נשמעה לא נכון? סמנו אותה, לחצו על העט שלידה וכתבו אותה נכון: מעכשיו היא תישמע כך."
+  },
+  "fork.lessons.gotIt": {
+    "en": "Got it",
+    "text": "הבנתי"
+  },
+  "fork.lessons.modes.name": {
+    "en": "Me / Other / Both",
+    "text": "אני / הצד השני / שניהם"
+  },
+  "fork.lessons.modes.text": {
+    "en": "“Me” translates what you say, “Other” what you hear, “Both” both.",
+    "text": "„אני” מתרגם את מה שאתם אומרים, „הצד השני” את מה שאתם שומעים, „שניהם” את שניהם."
+  },
+  "fork.lessons.reading-aids.name": {
+    "en": "Reading aids",
+    "text": "עזרי קריאה"
+  },
+  "fork.lessons.reading-aids.text": {
+    "en": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text.",
+    "text": "לא יודעים איך קוראים את זה? כאן אפשר להוסיף קאנה, פיניין או רומאג׳י מעל הטקסט."
+  },
+  "fork.lessons.start.name": {
+    "en": "Start translating",
+    "text": "התחלת תרגום"
+  },
+  "fork.lessons.start.text": {
+    "en": "Press here to start: speak, and the translation shows.",
+    "text": "לחצו כאן כדי להתחיל: מדברים, והתרגום מופיע."
+  },
+  "fork.lessons.subtitle-style.name": {
+    "en": "Subtitle look",
+    "text": "מראה הכתוביות"
+  },
+  "fork.lessons.subtitle-style.text": {
+    "en": "The size, colours and background of the subtitles are all under this gear.",
+    "text": "הגודל, הצבעים והרקע של הכתוביות נמצאים כולם מתחת לגלגל השיניים הזה."
+  },
+  "fork.lessons.vrchat.name": {
+    "en": "VRChat",
+    "text": "VRChat"
+  },
+  "fork.lessons.vrchat.text": {
+    "en": "Playing VRChat? Press here to send your translations to its chatbox.",
+    "text": "משחקים ב-VRChat? לחצו כאן כדי לשלוח את התרגומים לצ׳אט שלו."
+  },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",
     "text": "פין-יין מעל הטקסט בסינית"

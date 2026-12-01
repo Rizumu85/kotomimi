@@ -699,6 +699,58 @@
     "en": "Unpin",
     "text": "Bỏ ghim"
   },
+  "fork.lessons.fix-word.name": {
+    "en": "Fix a misheard word",
+    "text": "Sửa từ bị nghe sai"
+  },
+  "fork.lessons.fix-word.text": {
+    "en": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on.",
+    "text": "Có từ bị nghe sai? Chọn nó, nhấn cây bút bên cạnh và viết lại cho đúng: từ đó về sau sẽ nghe như vậy."
+  },
+  "fork.lessons.gotIt": {
+    "en": "Got it",
+    "text": "Đã hiểu"
+  },
+  "fork.lessons.modes.name": {
+    "en": "Me / Other / Both",
+    "text": "Tôi / Đối phương / Cả hai"
+  },
+  "fork.lessons.modes.text": {
+    "en": "“Me” translates what you say, “Other” what you hear, “Both” both.",
+    "text": "“Tôi” dịch điều bạn nói, “Đối phương” dịch điều bạn nghe, “Cả hai” dịch cả hai."
+  },
+  "fork.lessons.reading-aids.name": {
+    "en": "Reading aids",
+    "text": "Hỗ trợ đọc"
+  },
+  "fork.lessons.reading-aids.text": {
+    "en": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text.",
+    "text": "Không biết đọc thế nào? Ở đây có thể thêm kana, pinyin hoặc romaji phía trên chữ."
+  },
+  "fork.lessons.start.name": {
+    "en": "Start translating",
+    "text": "Bắt đầu dịch"
+  },
+  "fork.lessons.start.text": {
+    "en": "Press here to start: speak, and the translation shows.",
+    "text": "Nhấn vào đây để bắt đầu: nói, và bản dịch sẽ hiện ra."
+  },
+  "fork.lessons.subtitle-style.name": {
+    "en": "Subtitle look",
+    "text": "Giao diện phụ đề"
+  },
+  "fork.lessons.subtitle-style.text": {
+    "en": "The size, colours and background of the subtitles are all under this gear.",
+    "text": "Cỡ chữ, màu và nền của phụ đề đều chỉnh trong bánh răng này."
+  },
+  "fork.lessons.vrchat.name": {
+    "en": "VRChat",
+    "text": "VRChat"
+  },
+  "fork.lessons.vrchat.text": {
+    "en": "Playing VRChat? Press here to send your translations to its chatbox.",
+    "text": "Đang chơi VRChat? Nhấn vào đây để gửi bản dịch vào khung chat của nó."
+  },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",
     "text": "Hiện bính âm trên tiếng Trung"

@@ -2204,6 +2204,33 @@
       "lineFailed": "This line could not be read aloud",
       "woman": "Female voice",
       "man": "Male voice"
+    },
+    "lessons": {
+      "gotIt": "Got it",
+      "start": {
+        "name": "Start translating",
+        "text": "Press here to start: speak, and the translation shows."
+      },
+      "modes": {
+        "name": "Me / Other / Both",
+        "text": "“Me” translates what you say, “Other” what you hear, “Both” both."
+      },
+      "fix-word": {
+        "name": "Fix a misheard word",
+        "text": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on."
+      },
+      "reading-aids": {
+        "name": "Reading aids",
+        "text": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text."
+      },
+      "vrchat": {
+        "name": "VRChat",
+        "text": "Playing VRChat? Press here to send your translations to its chatbox."
+      },
+      "subtitle-style": {
+        "name": "Subtitle look",
+        "text": "The size, colours and background of the subtitles are all under this gear."
+      }
     }
   }
 }

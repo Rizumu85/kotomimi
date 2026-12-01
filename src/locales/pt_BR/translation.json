@@ -2204,6 +2204,33 @@
       "cuda": "Motor CUDA",
       "vulkan": "Motor Vulkan",
       "tooltip": "Configuração experimental do motor de reconhecimento de fala e leitura em voz alta. O modo automático usa CUDA nesta placa de vídeo NVIDIA. Ao trocar de motor, os motores reiniciam. Na primeira troca, o outro motor precisa ser baixado."
+    },
+    "lessons": {
+      "gotIt": "Entendi",
+      "start": {
+        "name": "Começar a traduzir",
+        "text": "Toque aqui para começar: fale e a tradução aparece."
+      },
+      "modes": {
+        "name": "Eu / Outro / Ambos",
+        "text": "\"Eu\" traduz o que você diz, \"Outro\" o que você ouve, \"Ambos\" os dois."
+      },
+      "fix-word": {
+        "name": "Corrigir palavra ouvida errado",
+        "text": "Alguma palavra foi ouvida errado? Selecione, toque no lápis ao lado e escreva certo: daí em diante ela é ouvida assim."
+      },
+      "reading-aids": {
+        "name": "Ajudas de leitura",
+        "text": "Não sabe como se lê? Aqui dá para pôr kana, pinyin ou romaji sobre o texto."
+      },
+      "vrchat": {
+        "name": "VRChat",
+        "text": "Jogando VRChat? Toque aqui para mandar as traduções para o chat dele."
+      },
+      "subtitle-style": {
+        "name": "Aparência das legendas",
+        "text": "O tamanho, as cores e o fundo das legendas ficam todos nesta engrenagem."
+      }
     }
   }
 }

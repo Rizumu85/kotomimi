@@ -4,6 +4,9 @@ import { useTranslation } from 'react-i18next';
 import Tooltip from '../../Tooltip/Tooltip';
 import { isElectron } from '../../../utils/environment';
 import { useStartBasicsTour } from '../../Tour/useStartBasicsTour';
+import { LessonList } from '../../Lessons/LessonList';
+import { useLessonStore } from '../../../stores/lessonStore';
+import { scenarioKept } from '../../SetupWizard/setupDraft';
 import { useSetSetupWizardOpen } from '../../../stores/layoutStore';
 import { useUpdateStatus, useCheckForUpdates, useOpenUpdateDialog } from '../../../stores/updateStore';
 import { useSetUILanguage, useDiagnosticLogs, useSetDiagnosticLogs, useThemeSetting, useSetThemeSetting, useRecordSessions, useSetRecordSessions } from '../../../stores/settingsStore';
@@ -101,7 +104,8 @@ const HelpSection: React.FC<HelpSectionProps> = ({ toggleSettings, isSessionActi
           <Wand2 size={13} />
           <span>{t('setup.rerun', 'Run setup again')}</span>
         </button>
-        <button type="button" className="help-link" onClick={() => { startTour(); if (toggleSettings) toggleSettings(); }}>
+        {/* Fork: Kotomimi teaches a little at a time (`lessons.ts`): restarting is every lesson again, not the long tour. */}
+        <button type="button" className="help-link" onClick={() => { if (scenarioKept()) useLessonStore.getState().reset(); else startTour(); if (toggleSettings) toggleSettings(); }}>
           <HelpCircle size={13} />
           <span>{t('tour.restart', 'Restart Setup Guide')}</span>
         </button>
@@ -340,6 +344,7 @@ const HelpSection: React.FC<HelpSectionProps> = ({ toggleSettings, isSessionActi
           </button>
         </Tooltip>
       </div>
+      {scenarioKept() && <LessonList onPick={() => { if (toggleSettings) toggleSettings(); }} />}
     </div>
   );
 };

@@ -695,6 +695,58 @@
     "en": "Unpin",
     "text": "เลิกปักหมุด"
   },
+  "fork.lessons.fix-word.name": {
+    "en": "Fix a misheard word",
+    "text": "แก้คำที่ได้ยินผิด"
+  },
+  "fork.lessons.fix-word.text": {
+    "en": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on.",
+    "text": "มีคำที่ได้ยินผิด? เลือกคำนั้น กดปากกาข้าง ๆ แล้วเขียนให้ถูก ครั้งต่อไปจะได้ยินแบบนั้น"
+  },
+  "fork.lessons.gotIt": {
+    "en": "Got it",
+    "text": "เข้าใจแล้ว"
+  },
+  "fork.lessons.modes.name": {
+    "en": "Me / Other / Both",
+    "text": "ฉัน / อีกฝ่าย / ทั้งคู่"
+  },
+  "fork.lessons.modes.text": {
+    "en": "“Me” translates what you say, “Other” what you hear, “Both” both.",
+    "text": "“ฉัน” แปลสิ่งที่คุณพูด “อีกฝ่าย” แปลสิ่งที่คุณได้ยิน “ทั้งคู่” แปลทั้งสองอย่าง"
+  },
+  "fork.lessons.reading-aids.name": {
+    "en": "Reading aids",
+    "text": "ตัวช่วยการอ่าน"
+  },
+  "fork.lessons.reading-aids.text": {
+    "en": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text.",
+    "text": "อ่านไม่ออก? ตรงนี้ใส่คานะ พินอิน หรือโรมาจิไว้เหนือข้อความได้"
+  },
+  "fork.lessons.start.name": {
+    "en": "Start translating",
+    "text": "เริ่มแปล"
+  },
+  "fork.lessons.start.text": {
+    "en": "Press here to start: speak, and the translation shows.",
+    "text": "กดตรงนี้เพื่อเริ่ม: พูดแล้วคำแปลจะขึ้นมา"
+  },
+  "fork.lessons.subtitle-style.name": {
+    "en": "Subtitle look",
+    "text": "หน้าตาซับไตเติล"
+  },
+  "fork.lessons.subtitle-style.text": {
+    "en": "The size, colours and background of the subtitles are all under this gear.",
+    "text": "ขนาด สี และพื้นหลังของซับไตเติล ปรับได้ทั้งหมดในเฟืองนี้"
+  },
+  "fork.lessons.vrchat.name": {
+    "en": "VRChat",
+    "text": "VRChat"
+  },
+  "fork.lessons.vrchat.text": {
+    "en": "Playing VRChat? Press here to send your translations to its chatbox.",
+    "text": "เล่น VRChat อยู่? กดตรงนี้เพื่อส่งคำแปลไปที่แชตบ็อกซ์"
+  },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",
     "text": "แสดงพินอินเหนือข้อความภาษาจีน"

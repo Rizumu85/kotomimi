@@ -5,7 +5,7 @@ import { getScenario } from '../../../lib/setup/scenarios';
 import { pairSentence } from '../languageSentence';
 import StatusMessage from '../../Settings/shared/StatusMessage';
 import { textOnlyCapabilityOf, wizardProvider } from '../providerPaths';
-import { useKept, type SetupAction, type SetupDraft } from '../setupDraft';
+import { scenarioKept, type SetupAction, type SetupDraft } from '../setupDraft';
 import { FinishPlans } from './FinishPlans';
 import { useProviderStore } from '../../../stores/providerStore';
 
@@ -56,7 +56,7 @@ const StepFinish: React.FC<Props> = ({ draft, dispatch, isSignedIn, error }) => 
       <h2>{t('setup.steps.finish.title', 'Ready')}</h2>
       <dl className="setup-summary">
         {/* Fork: no use was asked, so none is named: the mode says what it sets. */}
-        {!useKept() && <><dt>{t('setup.summary.scenario', 'Scenario')}</dt><dd>{t(`setup.scenarios.${preset.id}.title`, preset.id)}</dd></>}
+        {!scenarioKept() && <><dt>{t('setup.summary.scenario', 'Scenario')}</dt><dd>{t(`setup.scenarios.${preset.id}.title`, preset.id)}</dd></>}
         <dt>{t('setup.summary.mode', 'Mode')}</dt><dd>{modeLabel} · {output}</dd>
         <dt>{t('setup.summary.provider', 'Provider')}</dt><dd>{providerName}</dd>
         {/* Fork: the Kotomimi step's third start — what Finish does besides writing the settings. */}

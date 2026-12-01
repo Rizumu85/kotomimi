@@ -18,7 +18,7 @@ import { getScenario } from '../../lib/setup/scenarios';
 import { buildTourCtx } from '../Tour/tourContext';
 import { useTour } from '../Tour/TourProvider';
 import { isElectron, isExtension, isLinux, isMacOS, isWindows } from '../../utils/environment';
-import { initialDraft, draftFromRecord, setupReducer, canAdvance, LAST_STEP, shownSteps } from './setupDraft';
+import { initialDraft, draftFromRecord, setupReducer, canAdvance, LAST_STEP, shownSteps, scenarioKept } from './setupDraft';
 import type { SetupDraft } from './setupDraft';
 import { useApplySetup } from './useApplySetup';
 import { offersRecord, wizardProvider } from './providerPaths';
@@ -94,7 +94,9 @@ const SetupWizard: React.FC<SetupWizardProps> = ({ variant, onClose }) => {
       // actually supplied a key or pressed "Skip for now". The provider path is
       // not passed — buildTourCtx derives it from the provider, which on this
       // path is the one the draft just wrote.
-      if (variant === 'first-run') {
+      // Fork: Kotomimi, which asks no use, hands off to no tour: the app teaches a little at a time from here
+      // (`src/lib/lessons/lessons.ts`).
+      if (variant === 'first-run' && !scenarioKept()) {
         const preset = getScenario(draft.scenario!);
         startTour(buildTourCtx({
           record: { scenario: draft.scenario },

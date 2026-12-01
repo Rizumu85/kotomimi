@@ -695,6 +695,58 @@
     "en": "Unpin",
     "text": "고정 해제"
   },
+  "fork.lessons.fix-word.name": {
+    "en": "Fix a misheard word",
+    "text": "잘못 들은 단어 고치기"
+  },
+  "fork.lessons.fix-word.text": {
+    "en": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on.",
+    "text": "잘못 들은 단어가 있나요? 선택하고 옆의 펜을 눌러 바르게 쓰면 다음부터 그렇게 들어요."
+  },
+  "fork.lessons.gotIt": {
+    "en": "Got it",
+    "text": "알겠어요"
+  },
+  "fork.lessons.modes.name": {
+    "en": "Me / Other / Both",
+    "text": "나 / 상대방 / 모두"
+  },
+  "fork.lessons.modes.text": {
+    "en": "“Me” translates what you say, “Other” what you hear, “Both” both.",
+    "text": "‘나’는 내가 한 말을, ‘상대방’는 들리는 말을, ‘모두’는 둘 다 번역해요."
+  },
+  "fork.lessons.reading-aids.name": {
+    "en": "Reading aids",
+    "text": "읽기 도우미"
+  },
+  "fork.lessons.reading-aids.text": {
+    "en": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text.",
+    "text": "어떻게 읽는지 모르겠나요? 여기서 글자 위에 가나, 병음, 로마자를 달 수 있어요."
+  },
+  "fork.lessons.start.name": {
+    "en": "Start translating",
+    "text": "번역 시작"
+  },
+  "fork.lessons.start.text": {
+    "en": "Press here to start: speak, and the translation shows.",
+    "text": "여기를 누르면 시작돼요. 말하면 번역이 나와요."
+  },
+  "fork.lessons.subtitle-style.name": {
+    "en": "Subtitle look",
+    "text": "자막 모양"
+  },
+  "fork.lessons.subtitle-style.text": {
+    "en": "The size, colours and background of the subtitles are all under this gear.",
+    "text": "자막의 글자 크기, 색, 배경은 모두 이 톱니바퀴에서 바꿔요."
+  },
+  "fork.lessons.vrchat.name": {
+    "en": "VRChat",
+    "text": "VRChat"
+  },
+  "fork.lessons.vrchat.text": {
+    "en": "Playing VRChat? Press here to send your translations to its chatbox.",
+    "text": "VRChat에서 쓰나요? 여기를 눌러 설정을 열고 번역을 채팅박스로 보내요."
+  },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",
     "text": "중국어 위에 병음 표시"

@@ -2204,6 +2204,33 @@
       "cuda": "Moteur CUDA",
       "vulkan": "Moteur Vulkan",
       "tooltip": "Réglage expérimental du moteur de reconnaissance vocale et de lecture à voix haute. En mode automatique, cette carte graphique NVIDIA utilise CUDA. Les moteurs redémarrent à chaque changement. Le premier changement nécessite de télécharger l’autre moteur."
+    },
+    "lessons": {
+      "gotIt": "Compris",
+      "start": {
+        "name": "Lancer la traduction",
+        "text": "Appuyez ici pour commencer : parlez, et la traduction s’affiche."
+      },
+      "modes": {
+        "name": "Moi / Autre / Les deux",
+        "text": "« Moi » traduit ce que vous dites, « Autre » ce que vous entendez, « Les deux » les deux."
+      },
+      "fix-word": {
+        "name": "Corriger un mot mal entendu",
+        "text": "Un mot mal entendu ? Sélectionnez-le, appuyez sur le crayon à côté et écrivez-le correctement : il sera entendu ainsi désormais."
+      },
+      "reading-aids": {
+        "name": "Aides à la lecture",
+        "text": "Vous ne savez pas comment ça se lit ? Ici, ajoutez des kana, du pinyin ou du romaji au-dessus du texte."
+      },
+      "vrchat": {
+        "name": "VRChat",
+        "text": "Vous jouez à VRChat ? Appuyez ici pour envoyer vos traductions dans sa chatbox."
+      },
+      "subtitle-style": {
+        "name": "Apparence des sous-titres",
+        "text": "La taille, les couleurs et le fond des sous-titres se règlent tous sous cet engrenage."
+      }
     }
   }
 }

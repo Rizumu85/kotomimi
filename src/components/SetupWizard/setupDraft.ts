@@ -34,7 +34,7 @@ export function setHiddenSetupSteps(steps: readonly SetupStep[]): void {
 /** Fork: the provider is not chosen in the wizard (its steps are hidden): the one the draft has stays, whatever the use. */
 export const providerKept = (): boolean => hidden.includes(2);
 /** Fork: the use is not asked (its step is hidden): every setup takes `KOTOMIMI_SCENARIO`. */
-export const useKept = (): boolean => hidden.includes(1);
+export const scenarioKept = (): boolean => hidden.includes(1);
 /** The steps the wizard walks, in order. */
 export const shownSteps = (): SetupStep[] => ([0, 1, 2, 3, 4, 5] as SetupStep[]).filter((step) => !hidden.includes(step));
 
@@ -47,7 +47,7 @@ export const shownSteps = (): SetupStep[] => ([0, 1, 2, 3, 4, 5] as SetupStep[])
  */
 function kotomimiStart(draft: SetupDraft): SetupDraft {
   // The use, not asked: the one every setup takes, over a re-run's saved one too.
-  const d = useKept() ? { ...draft, scenario: KOTOMIMI_SCENARIO } : draft;
+  const d = scenarioKept() ? { ...draft, scenario: KOTOMIMI_SCENARIO } : draft;
   if (d.providerPath !== null && d.provider !== null) return d;
   return { ...d, providerPath: 'own-key', provider: 'localai' as ProviderType, credentials: {}, credentialChoice: { setting: 'asrVia', value: 'device' }, credentialsValidated: true, credentialsPending: false };
 }

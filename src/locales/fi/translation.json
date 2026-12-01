@@ -2204,6 +2204,33 @@
       "cuda": "CUDA-moottori",
       "vulkan": "Vulkan-moottori",
       "tooltip": "Kokeellinen asetus puheentunnistuksen ja ääneenluvun moottorin valintaan. Automaattinen valinta käyttää CUDAa tällä NVIDIA-näytönohjaimella. Vaihto käynnistää moottorit uudelleen. Ensimmäisellä vaihtokerralla toinen moottori ladataan."
+    },
+    "lessons": {
+      "gotIt": "Selvä",
+      "start": {
+        "name": "Aloita kääntäminen",
+        "text": "Aloita painamalla tästä: puhu, niin käännös tulee näkyviin."
+      },
+      "modes": {
+        "name": "Minä / Toinen / Molemmat",
+        "text": "”Minä” kääntää sen, mitä sanot, ”Toinen” sen, mitä kuulet, ja ”Molemmat” molemmat."
+      },
+      "fix-word": {
+        "name": "Korjaa väärin kuultu sana",
+        "text": "Kuultiinko sana väärin? Valitse se, paina viereistä kynää ja kirjoita se oikein: siitä lähtien se kuullaan niin."
+      },
+      "reading-aids": {
+        "name": "Lukuapu",
+        "text": "Etkö tiedä, miten se luetaan? Täällä voit lisätä tekstin päälle kanat, pinyinin tai romajin."
+      },
+      "vrchat": {
+        "name": "VRChat",
+        "text": "Pelaatko VRChatia? Paina tästä, niin käännökset menevät sen chat-ruutuun."
+      },
+      "subtitle-style": {
+        "name": "Tekstityksen ulkoasu",
+        "text": "Tekstityksen koko, värit ja tausta löytyvät kaikki tämän rattaan alta."
+      }
     }
   }
 }

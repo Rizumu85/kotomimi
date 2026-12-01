@@ -695,6 +695,58 @@
     "en": "Unpin",
     "text": "Lepas sematan"
   },
+  "fork.lessons.fix-word.name": {
+    "en": "Fix a misheard word",
+    "text": "Perbaiki kata yang salah dengar"
+  },
+  "fork.lessons.fix-word.text": {
+    "en": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on.",
+    "text": "Ada kata yang salah dengar? Pilih kata itu, tekan pena di sebelahnya, lalu tulis yang benar: setelah itu akan didengar begitu."
+  },
+  "fork.lessons.gotIt": {
+    "en": "Got it",
+    "text": "Oke"
+  },
+  "fork.lessons.modes.name": {
+    "en": "Me / Other / Both",
+    "text": "Saya / Lawan bicara / Keduanya"
+  },
+  "fork.lessons.modes.text": {
+    "en": "“Me” translates what you say, “Other” what you hear, “Both” both.",
+    "text": "\"Saya\" menerjemahkan yang Anda ucapkan, \"Lawan bicara\" yang Anda dengar, \"Keduanya\" keduanya."
+  },
+  "fork.lessons.reading-aids.name": {
+    "en": "Reading aids",
+    "text": "Bantuan membaca"
+  },
+  "fork.lessons.reading-aids.text": {
+    "en": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text.",
+    "text": "Tidak tahu cara membacanya? Di sini Anda bisa menambahkan kana, pinyin, atau romaji di atas teks."
+  },
+  "fork.lessons.start.name": {
+    "en": "Start translating",
+    "text": "Mulai menerjemahkan"
+  },
+  "fork.lessons.start.text": {
+    "en": "Press here to start: speak, and the translation shows.",
+    "text": "Tekan di sini untuk mulai: bicaralah, dan terjemahannya muncul."
+  },
+  "fork.lessons.subtitle-style.name": {
+    "en": "Subtitle look",
+    "text": "Tampilan subtitel"
+  },
+  "fork.lessons.subtitle-style.text": {
+    "en": "The size, colours and background of the subtitles are all under this gear.",
+    "text": "Ukuran, warna, dan latar subtitel semuanya ada di roda gigi ini."
+  },
+  "fork.lessons.vrchat.name": {
+    "en": "VRChat",
+    "text": "VRChat"
+  },
+  "fork.lessons.vrchat.text": {
+    "en": "Playing VRChat? Press here to send your translations to its chatbox.",
+    "text": "Main VRChat? Tekan di sini untuk mengirim terjemahan ke chatbox-nya."
+  },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",
     "text": "Pinyin di atas teks Mandarin"

@@ -747,6 +747,58 @@
     "en": "Unpin",
     "text": "Alisin sa itaas"
   },
+  "fork.lessons.fix-word.name": {
+    "en": "Fix a misheard word",
+    "text": "Itama ang maling narinig na salita"
+  },
+  "fork.lessons.fix-word.text": {
+    "en": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on.",
+    "text": "May salitang mali ang pagkarinig? Piliin ito, pindutin ang panulat sa tabi at isulat nang tama: ganoon na ito maririnig mula noon."
+  },
+  "fork.lessons.gotIt": {
+    "en": "Got it",
+    "text": "Sige"
+  },
+  "fork.lessons.modes.name": {
+    "en": "Me / Other / Both",
+    "text": "Ako / Kausap / Pareho"
+  },
+  "fork.lessons.modes.text": {
+    "en": "“Me” translates what you say, “Other” what you hear, “Both” both.",
+    "text": "Isinasalin ng \"Ako\" ang sinasabi mo, ng \"Kausap\" ang naririnig mo, at ng \"Pareho\" ang dalawa."
+  },
+  "fork.lessons.reading-aids.name": {
+    "en": "Reading aids",
+    "text": "Tulong sa pagbasa"
+  },
+  "fork.lessons.reading-aids.text": {
+    "en": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text.",
+    "text": "Hindi alam kung paano basahin? Dito, puwedeng lagyan ng kana, pinyin o romaji ang teksto."
+  },
+  "fork.lessons.start.name": {
+    "en": "Start translating",
+    "text": "Magsimulang magsalin"
+  },
+  "fork.lessons.start.text": {
+    "en": "Press here to start: speak, and the translation shows.",
+    "text": "Pindutin dito para magsimula: magsalita, at lalabas ang salin."
+  },
+  "fork.lessons.subtitle-style.name": {
+    "en": "Subtitle look",
+    "text": "Itsura ng subtitle"
+  },
+  "fork.lessons.subtitle-style.text": {
+    "en": "The size, colours and background of the subtitles are all under this gear.",
+    "text": "Nasa gear na ito ang laki, kulay at background ng mga subtitle."
+  },
+  "fork.lessons.vrchat.name": {
+    "en": "VRChat",
+    "text": "VRChat"
+  },
+  "fork.lessons.vrchat.text": {
+    "en": "Playing VRChat? Press here to send your translations to its chatbox.",
+    "text": "Naglalaro ng VRChat? Pindutin dito para ipadala ang mga salin sa chatbox nito."
+  },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",
     "text": "Pinyin sa itaas ng tekstong Tsino"

@@ -3,6 +3,7 @@ import MainPanel from '../MainPanel/MainPanel';
 import LogsPanel from '../LogsPanel/LogsPanel';
 import { Settings as SettingsComponent } from '../Settings';
 import TourOverlay from '../Tour/TourOverlay';
+import { LessonHint } from '../Lessons/LessonHint';
 import SetupWizard from '../SetupWizard/SetupWizard';
 import TitleBar from '../TitleBar/TitleBar';
 import PanelResizer from './PanelResizer';
@@ -206,6 +207,8 @@ const MainLayout: React.FC = () => {
     </div>
     {setupWizardOpen && <SetupWizard variant="rerun" onClose={() => setSetupWizardOpen(false)} />}
     <TourOverlay />
+    {/* Fork: the app taught a little at a time, in place of the long tour (`src/lib/lessons/lessons.ts`). */}
+    <LessonHint />
     {electronSubtitleWindow && <SubtitleWindow />}
     </>
   );

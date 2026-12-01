@@ -2204,6 +2204,33 @@
       "cuda": "Bộ xử lý CUDA",
       "vulkan": "Bộ xử lý Vulkan",
       "tooltip": "Tính năng thử nghiệm. Chọn bộ xử lý dùng để nhận dạng giọng nói và đọc thành tiếng. Chế độ tự động dùng CUDA trên card đồ họa NVIDIA này. Khi chuyển, bộ xử lý sẽ khởi động lại. Lần đầu chuyển, ứng dụng sẽ tải bộ xử lý còn lại."
+    },
+    "lessons": {
+      "gotIt": "Đã hiểu",
+      "start": {
+        "name": "Bắt đầu dịch",
+        "text": "Nhấn vào đây để bắt đầu: nói, và bản dịch sẽ hiện ra."
+      },
+      "modes": {
+        "name": "Tôi / Đối phương / Cả hai",
+        "text": "“Tôi” dịch điều bạn nói, “Đối phương” dịch điều bạn nghe, “Cả hai” dịch cả hai."
+      },
+      "fix-word": {
+        "name": "Sửa từ bị nghe sai",
+        "text": "Có từ bị nghe sai? Chọn nó, nhấn cây bút bên cạnh và viết lại cho đúng: từ đó về sau sẽ nghe như vậy."
+      },
+      "reading-aids": {
+        "name": "Hỗ trợ đọc",
+        "text": "Không biết đọc thế nào? Ở đây có thể thêm kana, pinyin hoặc romaji phía trên chữ."
+      },
+      "vrchat": {
+        "name": "VRChat",
+        "text": "Đang chơi VRChat? Nhấn vào đây để gửi bản dịch vào khung chat của nó."
+      },
+      "subtitle-style": {
+        "name": "Giao diện phụ đề",
+        "text": "Cỡ chữ, màu và nền của phụ đề đều chỉnh trong bánh răng này."
+      }
     }
   }
 }

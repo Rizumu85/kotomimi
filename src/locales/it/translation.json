@@ -2204,6 +2204,33 @@
       "cuda": "Motore CUDA",
       "vulkan": "Motore Vulkan",
       "tooltip": "Funzione sperimentale. Scegli il motore per il riconoscimento vocale e la lettura ad alta voce. La selezione automatica usa CUDA su questa scheda grafica NVIDIA. Quando cambi motore, i motori si riavviano. Al primo cambio viene scaricato l'altro motore."
+    },
+    "lessons": {
+      "gotIt": "Ho capito",
+      "start": {
+        "name": "Avvia la traduzione",
+        "text": "Premi qui per iniziare: parla e comparirà la traduzione."
+      },
+      "modes": {
+        "name": "Io / Altro / Entrambi",
+        "text": "«Io» traduce ciò che dici, «Altro» ciò che senti, «Entrambi» entrambi."
+      },
+      "fix-word": {
+        "name": "Correggi una parola sentita male",
+        "text": "Una parola sentita male? Selezionala, premi la matita accanto e scrivila giusta: da allora sarà sentita così."
+      },
+      "reading-aids": {
+        "name": "Aiuti alla lettura",
+        "text": "Non sai come si legge? Qui puoi aggiungere kana, pinyin o romaji sopra il testo."
+      },
+      "vrchat": {
+        "name": "VRChat",
+        "text": "Giochi a VRChat? Premi qui per mandare le traduzioni nella sua chatbox."
+      },
+      "subtitle-style": {
+        "name": "Aspetto dei sottotitoli",
+        "text": "Dimensione, colori e sfondo dei sottotitoli si regolano tutti sotto questo ingranaggio."
+      }
     }
   }
 }

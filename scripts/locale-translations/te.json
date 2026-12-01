@@ -695,6 +695,58 @@
     "en": "Unpin",
     "text": "పిన్ తీసివేయి"
   },
+  "fork.lessons.fix-word.name": {
+    "en": "Fix a misheard word",
+    "text": "తప్పుగా విన్న పదాన్ని సరిచేయి"
+  },
+  "fork.lessons.fix-word.text": {
+    "en": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on.",
+    "text": "ఏదైనా పదం తప్పుగా వినిపించిందా? దాన్ని ఎంచుకుని, పక్కనే ఉన్న పెన్ను నొక్కి సరిగ్గా రాయండి: అప్పటినుండి అలాగే వినబడుతుంది."
+  },
+  "fork.lessons.gotIt": {
+    "en": "Got it",
+    "text": "సరే"
+  },
+  "fork.lessons.modes.name": {
+    "en": "Me / Other / Both",
+    "text": "నేను / ఇతరులు / రెండూ"
+  },
+  "fork.lessons.modes.text": {
+    "en": "“Me” translates what you say, “Other” what you hear, “Both” both.",
+    "text": "“నేను” మీరు చెప్పేదాన్ని, “ఇతరులు” మీరు వినేదాన్ని, “రెండూ” రెండింటినీ అనువదిస్తుంది."
+  },
+  "fork.lessons.reading-aids.name": {
+    "en": "Reading aids",
+    "text": "చదవడంలో సహాయం"
+  },
+  "fork.lessons.reading-aids.text": {
+    "en": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text.",
+    "text": "ఎలా చదవాలో తెలియదా? ఇక్కడ వచనం పైన కానా, పిన్యిన్ లేదా రోమాజీ జోడించవచ్చు."
+  },
+  "fork.lessons.start.name": {
+    "en": "Start translating",
+    "text": "అనువాదం మొదలుపెట్టు"
+  },
+  "fork.lessons.start.text": {
+    "en": "Press here to start: speak, and the translation shows.",
+    "text": "మొదలుపెట్టడానికి ఇక్కడ నొక్కండి: మాట్లాడితే అనువాదం కనిపిస్తుంది."
+  },
+  "fork.lessons.subtitle-style.name": {
+    "en": "Subtitle look",
+    "text": "ఉపశీర్షికల రూపం"
+  },
+  "fork.lessons.subtitle-style.text": {
+    "en": "The size, colours and background of the subtitles are all under this gear.",
+    "text": "ఉపశీర్షికల పరిమాణం, రంగులు, నేపథ్యం అన్నీ ఈ గేర్‌లో ఉంటాయి."
+  },
+  "fork.lessons.vrchat.name": {
+    "en": "VRChat",
+    "text": "VRChat"
+  },
+  "fork.lessons.vrchat.text": {
+    "en": "Playing VRChat? Press here to send your translations to its chatbox.",
+    "text": "VRChat ఆడుతున్నారా? అనువాదాలను దాని చాట్‌బాక్స్‌కు పంపడానికి ఇక్కడ నొక్కండి."
+  },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",
     "text": "చైనీస్ పైన పిన్‌యిన్"

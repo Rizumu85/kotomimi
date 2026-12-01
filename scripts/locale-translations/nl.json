@@ -699,6 +699,58 @@
     "en": "Unpin",
     "text": "Losmaken"
   },
+  "fork.lessons.fix-word.name": {
+    "en": "Fix a misheard word",
+    "text": "Verkeerd gehoord woord verbeteren"
+  },
+  "fork.lessons.fix-word.text": {
+    "en": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on.",
+    "text": "Een woord verkeerd gehoord? Selecteer het, druk op het potlood ernaast en schrijf het goed: vanaf dan wordt het zo gehoord."
+  },
+  "fork.lessons.gotIt": {
+    "en": "Got it",
+    "text": "Begrepen"
+  },
+  "fork.lessons.modes.name": {
+    "en": "Me / Other / Both",
+    "text": "Ik / Ander / Beide"
+  },
+  "fork.lessons.modes.text": {
+    "en": "“Me” translates what you say, “Other” what you hear, “Both” both.",
+    "text": "‘Ik’ vertaalt wat jij zegt, ‘Ander’ wat je hoort, ‘Beide’ allebei."
+  },
+  "fork.lessons.reading-aids.name": {
+    "en": "Reading aids",
+    "text": "Leeshulp"
+  },
+  "fork.lessons.reading-aids.text": {
+    "en": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text.",
+    "text": "Weet je niet hoe het wordt uitgesproken? Hier zet je kana, pinyin of romaji boven de tekst."
+  },
+  "fork.lessons.start.name": {
+    "en": "Start translating",
+    "text": "Vertalen starten"
+  },
+  "fork.lessons.start.text": {
+    "en": "Press here to start: speak, and the translation shows.",
+    "text": "Druk hier om te beginnen: spreek, en de vertaling verschijnt."
+  },
+  "fork.lessons.subtitle-style.name": {
+    "en": "Subtitle look",
+    "text": "Uiterlijk van de ondertiteling"
+  },
+  "fork.lessons.subtitle-style.text": {
+    "en": "The size, colours and background of the subtitles are all under this gear.",
+    "text": "Grootte, kleuren en achtergrond van de ondertiteling stel je allemaal in onder dit tandwiel."
+  },
+  "fork.lessons.vrchat.name": {
+    "en": "VRChat",
+    "text": "VRChat"
+  },
+  "fork.lessons.vrchat.text": {
+    "en": "Playing VRChat? Press here to send your translations to its chatbox.",
+    "text": "Speel je VRChat? Druk hier om je vertalingen naar de chatbox te sturen."
+  },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",
     "text": "Pinyin boven Chinese tekst"

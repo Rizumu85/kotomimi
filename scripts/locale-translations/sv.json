@@ -699,6 +699,58 @@
     "en": "Unpin",
     "text": "Lossa"
   },
+  "fork.lessons.fix-word.name": {
+    "en": "Fix a misheard word",
+    "text": "Rätta ett felhört ord"
+  },
+  "fork.lessons.fix-word.text": {
+    "en": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on.",
+    "text": "Hördes ett ord fel? Markera det, tryck på pennan bredvid och skriv det rätt: sedan hörs det så."
+  },
+  "fork.lessons.gotIt": {
+    "en": "Got it",
+    "text": "Uppfattat"
+  },
+  "fork.lessons.modes.name": {
+    "en": "Me / Other / Both",
+    "text": "Jag / Den andra / Båda"
+  },
+  "fork.lessons.modes.text": {
+    "en": "“Me” translates what you say, “Other” what you hear, “Both” both.",
+    "text": "”Jag” översätter det du säger, ”Den andra” det du hör och ”Båda” båda."
+  },
+  "fork.lessons.reading-aids.name": {
+    "en": "Reading aids",
+    "text": "Läshjälp"
+  },
+  "fork.lessons.reading-aids.text": {
+    "en": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text.",
+    "text": "Vet du inte hur det uttalas? Här kan du lägga kana, pinyin eller romaji över texten."
+  },
+  "fork.lessons.start.name": {
+    "en": "Start translating",
+    "text": "Börja översätta"
+  },
+  "fork.lessons.start.text": {
+    "en": "Press here to start: speak, and the translation shows.",
+    "text": "Tryck här för att börja: prata, så visas översättningen."
+  },
+  "fork.lessons.subtitle-style.name": {
+    "en": "Subtitle look",
+    "text": "Undertexternas utseende"
+  },
+  "fork.lessons.subtitle-style.text": {
+    "en": "The size, colours and background of the subtitles are all under this gear.",
+    "text": "Storlek, färger och bakgrund för undertexterna ställer du in under det här kugghjulet."
+  },
+  "fork.lessons.vrchat.name": {
+    "en": "VRChat",
+    "text": "VRChat"
+  },
+  "fork.lessons.vrchat.text": {
+    "en": "Playing VRChat? Press here to send your translations to its chatbox.",
+    "text": "Spelar du VRChat? Tryck här för att skicka översättningarna till dess chattruta."
+  },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",
     "text": "Visa pinyin ovanför kinesiskan"

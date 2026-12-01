@@ -2204,6 +2204,33 @@
       "cuda": "CUDA-Engine",
       "vulkan": "Vulkan-Engine",
       "tooltip": "Experimentelle Einstellung für Spracherkennung und Vorlesen. Die Automatik nutzt auf dieser NVIDIA-Grafikkarte CUDA. Beim ersten Wechsel wird die andere Engine heruntergeladen. Nach jedem Wechsel starten die Engines neu."
+    },
+    "lessons": {
+      "gotIt": "Verstanden",
+      "start": {
+        "name": "Übersetzen starten",
+        "text": "Hier drücken zum Starten: sprechen, und die Übersetzung erscheint."
+      },
+      "modes": {
+        "name": "Ich / Gegenüber / Beides",
+        "text": "„Ich“ übersetzt, was du sagst, „Gegenüber“, was du hörst, „Beides“ beides."
+      },
+      "fix-word": {
+        "name": "Falsch gehörtes Wort korrigieren",
+        "text": "Ein Wort falsch gehört? Markiere es, drück den Stift daneben und schreib es richtig: Ab dann wird es so gehört."
+      },
+      "reading-aids": {
+        "name": "Lesehilfen",
+        "text": "Weißt du nicht, wie man es liest? Hier kannst du Kana, Pinyin oder Romaji über den Text setzen."
+      },
+      "vrchat": {
+        "name": "VRChat",
+        "text": "Spielst du VRChat? Drück hier, um deine Übersetzungen in die Chatbox zu schicken."
+      },
+      "subtitle-style": {
+        "name": "Aussehen der Untertitel",
+        "text": "Größe, Farben und Hintergrund der Untertitel stellst du alle unter diesem Zahnrad ein."
+      }
     }
   }
 }

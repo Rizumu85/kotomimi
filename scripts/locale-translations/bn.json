@@ -695,6 +695,58 @@
     "en": "Unpin",
     "text": "ওপর থেকে সরান"
   },
+  "fork.lessons.fix-word.name": {
+    "en": "Fix a misheard word",
+    "text": "ভুল শোনা শব্দ ঠিক করুন"
+  },
+  "fork.lessons.fix-word.text": {
+    "en": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on.",
+    "text": "কোনো শব্দ ভুল শোনা গেছে? সেটি বেছে নিন, পাশের কলমে চেপে ঠিক করে লিখুন: এরপর থেকে সেভাবেই শোনা যাবে।"
+  },
+  "fork.lessons.gotIt": {
+    "en": "Got it",
+    "text": "ঠিক আছে"
+  },
+  "fork.lessons.modes.name": {
+    "en": "Me / Other / Both",
+    "text": "আমি / অন্য / উভয়"
+  },
+  "fork.lessons.modes.text": {
+    "en": "“Me” translates what you say, “Other” what you hear, “Both” both.",
+    "text": "“আমি” আপনি যা বলেন তা অনুবাদ করে, “অন্য” যা শোনেন তা, “উভয়” দুটোই।"
+  },
+  "fork.lessons.reading-aids.name": {
+    "en": "Reading aids",
+    "text": "পড়ার সহায়তা"
+  },
+  "fork.lessons.reading-aids.text": {
+    "en": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text.",
+    "text": "উচ্চারণ জানেন না? এখানে লেখার ওপর কানা, পিনইন বা রোমাজি যোগ করা যায়।"
+  },
+  "fork.lessons.start.name": {
+    "en": "Start translating",
+    "text": "অনুবাদ শুরু"
+  },
+  "fork.lessons.start.text": {
+    "en": "Press here to start: speak, and the translation shows.",
+    "text": "শুরু করতে এখানে চাপুন: কথা বললেই অনুবাদ দেখা যাবে।"
+  },
+  "fork.lessons.subtitle-style.name": {
+    "en": "Subtitle look",
+    "text": "সাবটাইটেলের চেহারা"
+  },
+  "fork.lessons.subtitle-style.text": {
+    "en": "The size, colours and background of the subtitles are all under this gear.",
+    "text": "সাবটাইটেলের আকার, রং আর পটভূমি সবই এই গিয়ারের মধ্যে।"
+  },
+  "fork.lessons.vrchat.name": {
+    "en": "VRChat",
+    "text": "VRChat"
+  },
+  "fork.lessons.vrchat.text": {
+    "en": "Playing VRChat? Press here to send your translations to its chatbox.",
+    "text": "VRChat খেলছেন? অনুবাদ তার চ্যাটবক্সে পাঠাতে এখানে চাপুন।"
+  },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",
     "text": "চীনা লেখার উপরে পিনইন"

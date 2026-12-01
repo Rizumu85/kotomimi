@@ -382,6 +382,7 @@ const SubtitleBar: React.FC<Props> = ({
             onClick={settingsChild.toggle}
             aria-haspopup="dialog"
             aria-expanded={settingsChild.open}
+            data-tour="subtitle-settings"
             title={t('subtitle.bar.settings', 'Subtitle settings')}
             aria-label={t('subtitle.bar.settings', 'Subtitle settings')}
           >
@@ -393,6 +394,7 @@ const SubtitleBar: React.FC<Props> = ({
             className="subtitle-bar__btn"
             ref={refs.setReference}
             {...getReferenceProps()}
+            data-tour="subtitle-settings"
             title={t('subtitle.bar.settings', 'Subtitle settings')}
             aria-label={t('subtitle.bar.settings', 'Subtitle settings')}
           >

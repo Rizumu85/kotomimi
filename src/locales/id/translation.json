@@ -2204,6 +2204,33 @@
       "cuda": "Mesin CUDA",
       "vulkan": "Mesin Vulkan",
       "tooltip": "Eksperimental: pilih mesin untuk pengenalan ucapan dan pembacaan teks. Mode otomatis memakai CUDA pada kartu grafis NVIDIA ini. Mesin dimulai ulang saat diganti. Saat pertama kali beralih, aplikasi akan mengunduh mesin lainnya."
+    },
+    "lessons": {
+      "gotIt": "Oke",
+      "start": {
+        "name": "Mulai menerjemahkan",
+        "text": "Tekan di sini untuk mulai: bicaralah, dan terjemahannya muncul."
+      },
+      "modes": {
+        "name": "Saya / Lawan bicara / Keduanya",
+        "text": "\"Saya\" menerjemahkan yang Anda ucapkan, \"Lawan bicara\" yang Anda dengar, \"Keduanya\" keduanya."
+      },
+      "fix-word": {
+        "name": "Perbaiki kata yang salah dengar",
+        "text": "Ada kata yang salah dengar? Pilih kata itu, tekan pena di sebelahnya, lalu tulis yang benar: setelah itu akan didengar begitu."
+      },
+      "reading-aids": {
+        "name": "Bantuan membaca",
+        "text": "Tidak tahu cara membacanya? Di sini Anda bisa menambahkan kana, pinyin, atau romaji di atas teks."
+      },
+      "vrchat": {
+        "name": "VRChat",
+        "text": "Main VRChat? Tekan di sini untuk mengirim terjemahan ke chatbox-nya."
+      },
+      "subtitle-style": {
+        "name": "Tampilan subtitel",
+        "text": "Ukuran, warna, dan latar subtitel semuanya ada di roda gigi ini."
+      }
     }
   }
 }

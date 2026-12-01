@@ -691,6 +691,58 @@
     "en": "Unpin",
     "text": "Poista kiinnitys"
   },
+  "fork.lessons.fix-word.name": {
+    "en": "Fix a misheard word",
+    "text": "Korjaa väärin kuultu sana"
+  },
+  "fork.lessons.fix-word.text": {
+    "en": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on.",
+    "text": "Kuultiinko sana väärin? Valitse se, paina viereistä kynää ja kirjoita se oikein: siitä lähtien se kuullaan niin."
+  },
+  "fork.lessons.gotIt": {
+    "en": "Got it",
+    "text": "Selvä"
+  },
+  "fork.lessons.modes.name": {
+    "en": "Me / Other / Both",
+    "text": "Minä / Toinen / Molemmat"
+  },
+  "fork.lessons.modes.text": {
+    "en": "“Me” translates what you say, “Other” what you hear, “Both” both.",
+    "text": "”Minä” kääntää sen, mitä sanot, ”Toinen” sen, mitä kuulet, ja ”Molemmat” molemmat."
+  },
+  "fork.lessons.reading-aids.name": {
+    "en": "Reading aids",
+    "text": "Lukuapu"
+  },
+  "fork.lessons.reading-aids.text": {
+    "en": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text.",
+    "text": "Etkö tiedä, miten se luetaan? Täällä voit lisätä tekstin päälle kanat, pinyinin tai romajin."
+  },
+  "fork.lessons.start.name": {
+    "en": "Start translating",
+    "text": "Aloita kääntäminen"
+  },
+  "fork.lessons.start.text": {
+    "en": "Press here to start: speak, and the translation shows.",
+    "text": "Aloita painamalla tästä: puhu, niin käännös tulee näkyviin."
+  },
+  "fork.lessons.subtitle-style.name": {
+    "en": "Subtitle look",
+    "text": "Tekstityksen ulkoasu"
+  },
+  "fork.lessons.subtitle-style.text": {
+    "en": "The size, colours and background of the subtitles are all under this gear.",
+    "text": "Tekstityksen koko, värit ja tausta löytyvät kaikki tämän rattaan alta."
+  },
+  "fork.lessons.vrchat.name": {
+    "en": "VRChat",
+    "text": "VRChat"
+  },
+  "fork.lessons.vrchat.text": {
+    "en": "Playing VRChat? Press here to send your translations to its chatbox.",
+    "text": "Pelaatko VRChatia? Paina tästä, niin käännökset menevät sen chat-ruutuun."
+  },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",
     "text": "Pinyin kiinankielisen tekstin yläpuolella"

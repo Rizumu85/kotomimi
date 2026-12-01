@@ -49,7 +49,7 @@ beforeEach(() => {
 });
 
 describe('the wizard, as Kotomimi shows it', () => {
-  it('asks neither what for, which service nor which device: three steps, and Finish sets Kotomimi up on this computer', async () => {
+  it('asks neither what for, which service nor which device: three steps, and Finish sets Kotomimi up on this computer, with no tour after', async () => {
     render(<SetupWizard variant="first-run" />);
     expect(screen.getByText('Step 1 of 3')).toBeTruthy();
     next();
@@ -77,8 +77,7 @@ describe('the wizard, as Kotomimi shows it', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Finish' }));
     await waitFor(() => expect(applied).toHaveLength(1));
     expect(applied[0]).toMatchObject({ scenario: 'two-way-text', providerPath: 'own-key', provider: 'localai', credentialChoice: { setting: 'asrVia', value: 'device' }, credentialsPending: false });
-    // The tour is told that this computer has models to download.
-    expect(startTour).toHaveBeenCalledTimes(1);
-    expect(startTour.mock.calls[0][0]).toMatchObject({ deviceStages: true });
+    // No long tour after it: the app teaches a little at a time (`lessons.ts`).
+    expect(startTour).not.toHaveBeenCalled();
   });
 });

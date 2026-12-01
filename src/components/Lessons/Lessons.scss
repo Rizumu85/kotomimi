@@ -1,0 +1,105 @@
+@use '../Settings/shared/variables' as vars;
+
+// Fork: the lesson of the moment (LessonHint.tsx). A small bubble, not a dialog: nothing under it is covered, and it
+// sits below the tour's and the overlays' layers.
+// The bubble's edge, its arrow's too: opaque, so that where the two meet no line shows twice.
+$lesson-edge: color-mix(in srgb, vars.$color-primary 45%, vars.$bg-popover);
+
+.lesson-hint {
+  position: fixed;
+  z-index: 1700;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-end;
+  gap: vars.$space-3;
+  max-width: min(300px, calc(100vw - 24px));
+  padding: 10px 12px;
+  color: vars.$text-primary;
+  background: vars.$bg-popover;
+  border: 1px solid $lesson-edge;
+  border-radius: vars.$radius-lg;
+  box-shadow: 0 8px 24px vars.$shadow-strong;
+  animation: lesson-in 0.24s vars.$ease-fold both;
+
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+// Floating UI draws the arrow's edge (its first path) and the fill over the bubble's own edge (its second).
+.lesson-hint__arrow {
+  fill: vars.$bg-popover;
+
+  path:first-of-type { stroke: $lesson-edge; }
+  path:last-of-type { stroke: vars.$bg-popover; }
+}
+
+.lesson-hint__text {
+  flex: 1;
+  margin: 0;
+  font-size: vars.$font-body;
+  font-weight: vars.$weight-normal;
+  line-height: 1.5;
+  // No one character left alone on the last line.
+  text-wrap: pretty;
+}
+
+.lesson-hint__ok {
+  flex-shrink: 0;
+  padding: 2px 4px;
+  font: inherit;
+  font-size: vars.$font-caption;
+  color: vars.$color-primary;
+  white-space: nowrap;
+  background: none;
+  border: none;
+  border-radius: vars.$radius-sm;
+  cursor: pointer;
+
+  &:hover { text-decoration: underline; }
+  &:focus-visible { @include vars.focus-ring; }
+}
+
+// The control the lesson is about: a ring that breathes, drawn outside it so nothing inside moves.
+.lesson-target {
+  animation: lesson-ring 2s ease-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    box-shadow: 0 0 0 2px color-mix(in srgb, vars.$color-primary 55%, transparent);
+  }
+}
+
+@keyframes lesson-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, vars.$color-primary 55%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 8px color-mix(in srgb, vars.$color-primary 0%, transparent); }
+}
+
+@keyframes lesson-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+// The lessons in Help (LessonList.tsx): small chips under the help links; a learned one carries a check.
+.lesson-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: vars.$space-2;
+}
+
+.lesson-list__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  font: inherit;
+  font-size: vars.$font-caption;
+  color: vars.$text-secondary;
+  background: transparent;
+  border: 1px solid vars.$border-default;
+  border-radius: 999px;
+  cursor: pointer;
+
+  &.is-done { color: vars.$text-muted; border-style: dashed; }
+  svg { color: vars.$color-primary; }
+  &:hover { color: vars.$text-primary; border-color: vars.$border-strong; }
+  &:focus-visible { @include vars.focus-ring; }
+}

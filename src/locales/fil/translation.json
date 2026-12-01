@@ -2204,6 +2204,33 @@
       "cuda": "Makinang CUDA",
       "vulkan": "Makinang Vulkan",
       "tooltip": "Eksperimental. Piliin ang makinang kikilala sa sinasabi at magbabasa nang malakas. Sa awtomatikong mode, gagamitin ang CUDA sa NVIDIA graphics card na ito. Magre-restart ang makina kapag nagpalit ka. Sa unang paglipat, ida-download ang kabilang makina."
+    },
+    "lessons": {
+      "gotIt": "Sige",
+      "start": {
+        "name": "Magsimulang magsalin",
+        "text": "Pindutin dito para magsimula: magsalita, at lalabas ang salin."
+      },
+      "modes": {
+        "name": "Ako / Kausap / Pareho",
+        "text": "Isinasalin ng \"Ako\" ang sinasabi mo, ng \"Kausap\" ang naririnig mo, at ng \"Pareho\" ang dalawa."
+      },
+      "fix-word": {
+        "name": "Itama ang maling narinig na salita",
+        "text": "May salitang mali ang pagkarinig? Piliin ito, pindutin ang panulat sa tabi at isulat nang tama: ganoon na ito maririnig mula noon."
+      },
+      "reading-aids": {
+        "name": "Tulong sa pagbasa",
+        "text": "Hindi alam kung paano basahin? Dito, puwedeng lagyan ng kana, pinyin o romaji ang teksto."
+      },
+      "vrchat": {
+        "name": "VRChat",
+        "text": "Naglalaro ng VRChat? Pindutin dito para ipadala ang mga salin sa chatbox nito."
+      },
+      "subtitle-style": {
+        "name": "Itsura ng subtitle",
+        "text": "Nasa gear na ito ang laki, kulay at background ng mga subtitle."
+      }
     }
   }
 }

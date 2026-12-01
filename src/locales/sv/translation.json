@@ -2204,6 +2204,33 @@
       "cuda": "CUDA-motor",
       "vulkan": "Vulkan-motor",
       "tooltip": "Experimentell funktion. Välj motor för taligenkänning och uppläsning. Automatiskt läge använder CUDA på det här NVIDIA-grafikkortet. Motorerna startas om när du byter. Första gången du byter laddas den andra motorn ner."
+    },
+    "lessons": {
+      "gotIt": "Uppfattat",
+      "start": {
+        "name": "Börja översätta",
+        "text": "Tryck här för att börja: prata, så visas översättningen."
+      },
+      "modes": {
+        "name": "Jag / Den andra / Båda",
+        "text": "”Jag” översätter det du säger, ”Den andra” det du hör och ”Båda” båda."
+      },
+      "fix-word": {
+        "name": "Rätta ett felhört ord",
+        "text": "Hördes ett ord fel? Markera det, tryck på pennan bredvid och skriv det rätt: sedan hörs det så."
+      },
+      "reading-aids": {
+        "name": "Läshjälp",
+        "text": "Vet du inte hur det uttalas? Här kan du lägga kana, pinyin eller romaji över texten."
+      },
+      "vrchat": {
+        "name": "VRChat",
+        "text": "Spelar du VRChat? Tryck här för att skicka översättningarna till dess chattruta."
+      },
+      "subtitle-style": {
+        "name": "Undertexternas utseende",
+        "text": "Storlek, färger och bakgrund för undertexterna ställer du in under det här kugghjulet."
+      }
     }
   }
 }

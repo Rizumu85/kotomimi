@@ -699,6 +699,58 @@
     "en": "Unpin",
     "text": "Odepnij"
   },
+  "fork.lessons.fix-word.name": {
+    "en": "Fix a misheard word",
+    "text": "Popraw źle usłyszane słowo"
+  },
+  "fork.lessons.fix-word.text": {
+    "en": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on.",
+    "text": "Słowo zostało źle usłyszane? Zaznacz je, naciśnij ołówek obok i wpisz poprawnie: od tej pory będzie tak słyszane."
+  },
+  "fork.lessons.gotIt": {
+    "en": "Got it",
+    "text": "Rozumiem"
+  },
+  "fork.lessons.modes.name": {
+    "en": "Me / Other / Both",
+    "text": "Ja / Rozmówca / Oba"
+  },
+  "fork.lessons.modes.text": {
+    "en": "“Me” translates what you say, “Other” what you hear, “Both” both.",
+    "text": "„Ja” tłumaczy to, co mówisz, „Rozmówca” to, co słyszysz, a „Oba” jedno i drugie."
+  },
+  "fork.lessons.reading-aids.name": {
+    "en": "Reading aids",
+    "text": "Pomoc w czytaniu"
+  },
+  "fork.lessons.reading-aids.text": {
+    "en": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text.",
+    "text": "Nie wiesz, jak to przeczytać? Tutaj dodasz nad tekstem kanę, pinyin lub romaji."
+  },
+  "fork.lessons.start.name": {
+    "en": "Start translating",
+    "text": "Zacznij tłumaczyć"
+  },
+  "fork.lessons.start.text": {
+    "en": "Press here to start: speak, and the translation shows.",
+    "text": "Naciśnij tutaj, aby zacząć: mów, a pojawi się tłumaczenie."
+  },
+  "fork.lessons.subtitle-style.name": {
+    "en": "Subtitle look",
+    "text": "Wygląd napisów"
+  },
+  "fork.lessons.subtitle-style.text": {
+    "en": "The size, colours and background of the subtitles are all under this gear.",
+    "text": "Rozmiar, kolory i tło napisów ustawisz pod tym kołem zębatym."
+  },
+  "fork.lessons.vrchat.name": {
+    "en": "VRChat",
+    "text": "VRChat"
+  },
+  "fork.lessons.vrchat.text": {
+    "en": "Playing VRChat? Press here to send your translations to its chatbox.",
+    "text": "Grasz w VRChat? Naciśnij tutaj, aby wysyłać tłumaczenia do jego czatu."
+  },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",
     "text": "Pinyin nad chińskim tekstem"

@@ -15,6 +15,7 @@ import { useReadable } from '../Conversation/useReadable';
 import type { NoticeAction } from '../Conversation/SystemRow';
 import { SubtitleView, type SubtitleControls } from './SubtitleView';
 import { TakeoverStatusLine } from './TakeoverStatusLine';
+import { LessonHint } from '../Lessons/LessonHint';
 
 /**
  * The desktop subtitle view shares the main app's session and runner.
@@ -69,10 +70,14 @@ export function SubtitleTakeover() {
     return { label: t(key, fallback), run };
   }, [t, notes, openSettings]);
   return (
-    <SubtitleView
-      surface="electron"
-      model={{ entries: viewState.entries, lit, session: sessionState, notes: panelNoteEntries(notes) }}
-      controls={controls} exporter={exporter} statusLine={<TakeoverStatusLine />} noticeAction={noticeAction}
-    />
+    <>
+      <SubtitleView
+        surface="electron"
+        model={{ entries: viewState.entries, lit, session: sessionState, notes: panelNoteEntries(notes) }}
+        controls={controls} exporter={exporter} statusLine={<TakeoverStatusLine />} noticeAction={noticeAction}
+      />
+      {/* Fork: the strip's own lessons, drawn in its window (`lessons.ts`). */}
+      <LessonHint surface="subtitle" />
+    </>
   );
 }

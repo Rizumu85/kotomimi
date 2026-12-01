@@ -695,6 +695,58 @@
     "en": "Unpin",
     "text": "إلغاء التثبيت"
   },
+  "fork.lessons.fix-word.name": {
+    "en": "Fix a misheard word",
+    "text": "تصحيح كلمة سُمعت خطأ"
+  },
+  "fork.lessons.fix-word.text": {
+    "en": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on.",
+    "text": "كلمة سُمعت خطأ؟ حدّدها، واضغط القلم بجانبها واكتبها صحيحة: ستُسمع هكذا من بعد."
+  },
+  "fork.lessons.gotIt": {
+    "en": "Got it",
+    "text": "حسنًا"
+  },
+  "fork.lessons.modes.name": {
+    "en": "Me / Other / Both",
+    "text": "أنا / الآخر / الكل"
+  },
+  "fork.lessons.modes.text": {
+    "en": "“Me” translates what you say, “Other” what you hear, “Both” both.",
+    "text": "«أنا» يترجم ما تقوله، و«الآخر» ما تسمعه، و«الكل» الاثنين."
+  },
+  "fork.lessons.reading-aids.name": {
+    "en": "Reading aids",
+    "text": "مساعدات القراءة"
+  },
+  "fork.lessons.reading-aids.text": {
+    "en": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text.",
+    "text": "لا تعرف كيف تُقرأ؟ يمكنك هنا إضافة الكانا أو البينيين أو الروماجي فوق النص."
+  },
+  "fork.lessons.start.name": {
+    "en": "Start translating",
+    "text": "ابدأ الترجمة"
+  },
+  "fork.lessons.start.text": {
+    "en": "Press here to start: speak, and the translation shows.",
+    "text": "اضغط هنا للبدء: تكلّم وستظهر الترجمة."
+  },
+  "fork.lessons.subtitle-style.name": {
+    "en": "Subtitle look",
+    "text": "شكل الترجمة المرئية"
+  },
+  "fork.lessons.subtitle-style.text": {
+    "en": "The size, colours and background of the subtitles are all under this gear.",
+    "text": "حجم الترجمة المرئية وألوانها وخلفيتها كلها تحت هذا الترس."
+  },
+  "fork.lessons.vrchat.name": {
+    "en": "VRChat",
+    "text": "VRChat"
+  },
+  "fork.lessons.vrchat.text": {
+    "en": "Playing VRChat? Press here to send your translations to its chatbox.",
+    "text": "تلعب VRChat؟ اضغط هنا لترسل ترجماتك إلى صندوق الدردشة فيه."
+  },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",
     "text": "بينيين فوق النص الصيني"

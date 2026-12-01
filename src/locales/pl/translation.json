@@ -2204,6 +2204,33 @@
       "cuda": "Silnik CUDA",
       "vulkan": "Silnik Vulkan",
       "tooltip": "Ustawienie eksperymentalne. Wybiera silnik do rozpoznawania mowy i odczytu na głos. Tryb automatyczny używa CUDA na tej karcie NVIDIA. Zmiana uruchamia silnik ponownie. Przy pierwszym przełączeniu aplikacja pobierze drugi silnik."
+    },
+    "lessons": {
+      "gotIt": "Rozumiem",
+      "start": {
+        "name": "Zacznij tłumaczyć",
+        "text": "Naciśnij tutaj, aby zacząć: mów, a pojawi się tłumaczenie."
+      },
+      "modes": {
+        "name": "Ja / Rozmówca / Oba",
+        "text": "„Ja” tłumaczy to, co mówisz, „Rozmówca” to, co słyszysz, a „Oba” jedno i drugie."
+      },
+      "fix-word": {
+        "name": "Popraw źle usłyszane słowo",
+        "text": "Słowo zostało źle usłyszane? Zaznacz je, naciśnij ołówek obok i wpisz poprawnie: od tej pory będzie tak słyszane."
+      },
+      "reading-aids": {
+        "name": "Pomoc w czytaniu",
+        "text": "Nie wiesz, jak to przeczytać? Tutaj dodasz nad tekstem kanę, pinyin lub romaji."
+      },
+      "vrchat": {
+        "name": "VRChat",
+        "text": "Grasz w VRChat? Naciśnij tutaj, aby wysyłać tłumaczenia do jego czatu."
+      },
+      "subtitle-style": {
+        "name": "Wygląd napisów",
+        "text": "Rozmiar, kolory i tło napisów ustawisz pod tym kołem zębatym."
+      }
     }
   }
 }

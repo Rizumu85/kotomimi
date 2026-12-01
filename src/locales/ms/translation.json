@@ -2204,6 +2204,33 @@
       "cuda": "Enjin CUDA",
       "vulkan": "Enjin Vulkan",
       "tooltip": "Ciri percubaan: Pilih enjin untuk pengecaman pertuturan dan bacaan. Mod automatik menggunakan CUDA pada kad grafik NVIDIA ini. Enjin akan dimulakan semula apabila anda menukar pilihan. Kali pertama anda bertukar, enjin satu lagi perlu dimuat turun."
+    },
+    "lessons": {
+      "gotIt": "Baik",
+      "start": {
+        "name": "Mula menterjemah",
+        "text": "Tekan di sini untuk mula: bercakap, dan terjemahan akan muncul."
+      },
+      "modes": {
+        "name": "Saya / Pihak lain / Kedua-duanya",
+        "text": "\"Saya\" menterjemah apa yang anda cakap, \"Pihak lain\" apa yang anda dengar, \"Kedua-duanya\" kedua-duanya."
+      },
+      "fix-word": {
+        "name": "Betulkan perkataan yang salah dengar",
+        "text": "Ada perkataan salah dengar? Pilih, tekan pen di sebelahnya dan tulis dengan betul: selepas itu ia didengar begitu."
+      },
+      "reading-aids": {
+        "name": "Bantuan bacaan",
+        "text": "Tidak tahu cara membacanya? Di sini anda boleh tambah kana, pinyin atau romaji di atas teks."
+      },
+      "vrchat": {
+        "name": "VRChat",
+        "text": "Main VRChat? Tekan di sini untuk menghantar terjemahan ke chatbox-nya."
+      },
+      "subtitle-style": {
+        "name": "Rupa sari kata",
+        "text": "Saiz, warna dan latar sari kata semuanya di bawah gear ini."
+      }
     }
   }
 }

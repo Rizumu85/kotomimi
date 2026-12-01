@@ -695,6 +695,58 @@
     "en": "Unpin",
     "text": "Sabitlemeyi kaldır"
   },
+  "fork.lessons.fix-word.name": {
+    "en": "Fix a misheard word",
+    "text": "Yanlış duyulan kelimeyi düzelt"
+  },
+  "fork.lessons.fix-word.text": {
+    "en": "A word misheard? Select it, press the pen beside it and write it right: it is heard that way from then on.",
+    "text": "Bir kelime yanlış mı duyuldu? Seç, yanındaki kaleme bas ve doğrusunu yaz: bundan sonra öyle duyulur."
+  },
+  "fork.lessons.gotIt": {
+    "en": "Got it",
+    "text": "Anladım"
+  },
+  "fork.lessons.modes.name": {
+    "en": "Me / Other / Both",
+    "text": "Ben / Karşı taraf / Her ikisi"
+  },
+  "fork.lessons.modes.text": {
+    "en": "“Me” translates what you say, “Other” what you hear, “Both” both.",
+    "text": "\"Ben\" söylediğini, \"Karşı taraf\" duyduğunu, \"Her ikisi\" ikisini de çevirir."
+  },
+  "fork.lessons.reading-aids.name": {
+    "en": "Reading aids",
+    "text": "Okuma yardımı"
+  },
+  "fork.lessons.reading-aids.text": {
+    "en": "Not sure how to read it? Here you can put kana, pinyin or romaji over the text.",
+    "text": "Nasıl okunduğunu bilmiyor musun? Burada metnin üstüne kana, pinyin ya da romaji ekleyebilirsin."
+  },
+  "fork.lessons.start.name": {
+    "en": "Start translating",
+    "text": "Çeviriye başla"
+  },
+  "fork.lessons.start.text": {
+    "en": "Press here to start: speak, and the translation shows.",
+    "text": "Başlamak için buraya bas: konuş, çeviri görünsün."
+  },
+  "fork.lessons.subtitle-style.name": {
+    "en": "Subtitle look",
+    "text": "Altyazı görünümü"
+  },
+  "fork.lessons.subtitle-style.text": {
+    "en": "The size, colours and background of the subtitles are all under this gear.",
+    "text": "Altyazının boyutu, renkleri ve arka planı bu dişlinin altında."
+  },
+  "fork.lessons.vrchat.name": {
+    "en": "VRChat",
+    "text": "VRChat"
+  },
+  "fork.lessons.vrchat.text": {
+    "en": "Playing VRChat? Press here to send your translations to its chatbox.",
+    "text": "VRChat mı oynuyorsun? Çevirileri sohbet kutusuna göndermek için buraya bas."
+  },
   "fork.pinyin": {
     "en": "Pinyin over Chinese",
     "text": "Çince metnin üzerinde pinyin"
