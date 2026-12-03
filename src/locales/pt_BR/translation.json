@@ -781,7 +781,8 @@
       "noteQwen3TtsBase": "Lê em voz alta com a sua voz. Para cloná-la, basta gravar um trecho de fala de cerca de dez segundos. No primeiro uso de cada voz, a leitura leva de alguns segundos a quase meio minuto para começar. Depois, começa na hora. Usa cerca de 3 GB de memória de vídeo e oferece suporte a 10 idiomas.",
       "noteQwen3TtsBaseSmall": "Lê em voz alta com a sua própria voz, assim como o 1.7B. É mais leve e rápido e, nos testes, reproduziu sua voz tão bem quanto o 1.7B. Usa cerca de 2 GB de memória de vídeo e oferece suporte a 10 idiomas.",
       "apiKeyOptional": "Deixe em branco se não precisar de chave.",
-      "noteQwen3TtsSmall": "As mesmas vozes do 1.7B, mais leve. Nos testes, chinês e inglês quase sempre corretos; em japonês, de vez em quando lê uma palavra errado. Usa cerca de 1.7 GB de memória de vídeo e oferece 10 idiomas."
+      "noteQwen3TtsSmall": "As mesmas vozes do 1.7B, mais leve. Nos testes, chinês e inglês quase sempre corretos; em japonês, de vez em quando lê uma palavra errado. Usa cerca de 1.7 GB de memória de vídeo e oferece 10 idiomas.",
+      "noteHyMt3": "Nos nossos testes, cometeu tão poucos erros graves quanto o Index-Translate, mas as traduções soaram um pouco menos naturais. Suporta 102 idiomas e usa cerca de 1.7 GB de memória de vídeo."
     }
   },
   "logsPanel": {

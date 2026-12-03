@@ -55,6 +55,11 @@ nonisolated struct TextModel: Identifiable, Sendable, Equatable {
     }
 
     static let all: [TextModel] = [
+        // Hunyuan MT 3: level with Index-Translate on the desktop's measurement (2026-12-02), in 102 languages; its
+        // memory is MT 2's scaled by the file.
+        TextModel(id: "hy-mt3-1.8b", name: "Hunyuan MT 3 1.8B", kind: .translate, file: "Hy-MT3-1.8B-Q4_K_M.gguf", bytes: 1_348_432_160,
+                  sha256: "bae6e591103654ff43ef0de7d1492f6e6df1f955505f6bb2cc52e86fc399a942",
+                  repository: "tencent/Hy-MT3-1.8B-GGUF", revision: "02969629feae5b30a9c084179517a5de188f8862", modelScope: "Tencent-Hunyuan/Hy-MT3-1.8B-GGUF", holdsMb: 1650),
         TextModel(id: "hy-mt2-1.8b", name: "Hunyuan MT 2 1.8B", kind: .translate, file: "Hy-MT2-1.8B-Q4_K_M.gguf", bytes: 1_133_080_448,
                   sha256: "dc5f44fcf1fa496ee7ad725982c0c8c553a4de00259b53af84c4b89fb0c06699",
                   repository: "tencent/Hy-MT2-1.8B-GGUF", revision: "a0c709d9fac510f2c807aa3af52872340dc37a4a", modelScope: "Tencent-Hunyuan/Hy-MT2-1.8B-GGUF", holdsMb: 1400),

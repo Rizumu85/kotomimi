@@ -781,7 +781,8 @@
       "noteQwen3TtsBase": "Leest voor met je eigen stem. Een opname van ongeveer tien seconden is genoeg om je stem te klonen. De eerste keer dat je een stem gebruikt, duurt het een paar seconden tot bijna een halve minuut voordat je iets hoort. Daarna begint het voorlezen meteen. Gebruikt ongeveer 3 GB videogeheugen en ondersteunt 10 talen.",
       "noteQwen3TtsBaseSmall": "Leest net als 1.7B voor met je eigen stem. Lichter en sneller, en klinkt in tests even goed als jouw stem. Gebruikt ongeveer 2 GB videogeheugen en ondersteunt 10 talen.",
       "apiKeyOptional": "Laat leeg als er geen sleutel nodig is",
-      "noteQwen3TtsSmall": "Dezelfde stemmen als de 1.7B, lichter. Getest: Chinees en Engels bijna altijd juist, in het Japans af en toe een woord verkeerd gelezen. Gebruikt ongeveer 1.7 GB videogeheugen en ondersteunt 10 talen."
+      "noteQwen3TtsSmall": "Dezelfde stemmen als de 1.7B, lichter. Getest: Chinees en Engels bijna altijd juist, in het Japans af en toe een woord verkeerd gelezen. Gebruikt ongeveer 1.7 GB videogeheugen en ondersteunt 10 talen.",
+      "noteHyMt3": "In onze test maakte dit model net zo weinig ernstige fouten als Index-Translate, maar de vertalingen lezen wat stroever. Ondersteunt 102 talen en gebruikt ongeveer 1.7 GB videogeheugen."
     }
   },
   "logsPanel": {

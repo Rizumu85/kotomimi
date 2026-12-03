@@ -781,7 +781,8 @@
       "noteQwen3TtsBase": "Nagbabasa gamit ang sarili mong boses. Mag-record lang ng mga sampung segundo ng pagsasalita para makopya ang boses mo. Sa unang gamit ng bawat boses, maghintay ng ilang segundo hanggang mahigit dalawampung segundo. Sa mga susunod, magsasalita ito agad. Gumagamit ng humigit-kumulang 3 GB ng memory ng video card at sumusuporta sa 10 wika.",
       "noteQwen3TtsBaseSmall": "Gaya ng 1.7B, nagbabasa ito gamit ang sarili mong boses. Mas magaan at mas mabilis ito, at sa pagsubok, kasinglapit din ng 1.7B ang tunog sa boses mo. Gumagamit ng humigit-kumulang 2 GB ng video memory at sumusuporta sa 10 wika.",
       "apiKeyOptional": "Iwang blangko kung hindi kailangan",
-      "noteQwen3TtsSmall": "Parehong mga boses ng 1.7B, mas magaan. Sa pagsubok, halos laging tama ang Chinese at English; sa Japanese, paminsan-minsang mali ang basa sa isang salita. Gumagamit ng humigit-kumulang 1.7 GB ng video memory at may suporta sa 10 wika."
+      "noteQwen3TtsSmall": "Parehong mga boses ng 1.7B, mas magaan. Sa pagsubok, halos laging tama ang Chinese at English; sa Japanese, paminsan-minsang mali ang basa sa isang salita. Gumagamit ng humigit-kumulang 1.7 GB ng video memory at may suporta sa 10 wika.",
+      "noteHyMt3": "Sa pagsubok namin, kasingkaunti ng sa Index-Translate ang malulubhang mali, pero medyo matigas basahin ang salin. Suportado ang 102 wika at gumagamit ito ng humigit-kumulang 1.7 GB na memorya ng GPU."
     }
   },
   "logsPanel": {

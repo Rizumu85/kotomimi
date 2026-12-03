@@ -781,7 +781,8 @@
       "noteQwen3TtsBase": "Lukee tekstin omalla äänelläsi. Äänen kloonaamiseen riittää noin kymmenen sekunnin äänite. Uuden äänen ensimmäisellä käyttökerralla puhe alkaa muutaman sekunnin tai runsaan 20 sekunnin kuluttua. Sen jälkeen puhe alkaa heti. Vaatii noin 3 GB näyttömuistia ja tukee 10 kieltä.",
       "noteQwen3TtsBaseSmall": "Lukee tekstin ääneen omalla äänelläsi, kuten 1.7B. Malli on kevyempi ja nopeampi, ja testeissä ääni kuulosti yhtä paljon omalta ääneltäsi. Käyttää noin 2 GB näyttömuistia ja tukee 10 kieltä.",
       "apiKeyOptional": "Jätä tyhjäksi, jos avainta ei tarvita",
-      "noteQwen3TtsSmall": "Samat äänet kuin 1.7B:ssä, kevyempänä. Testeissä kiina ja englanti lähes aina oikein, japanissa joskus yksi sana luettu väärin. Käyttää noin 1.7 GB näyttömuistia ja tukee 10 kieltä."
+      "noteQwen3TtsSmall": "Samat äänet kuin 1.7B:ssä, kevyempänä. Testeissä kiina ja englanti lähes aina oikein, japanissa joskus yksi sana luettu väärin. Käyttää noin 1.7 GB näyttömuistia ja tukee 10 kieltä.",
+      "noteHyMt3": "Testissämme vakavia virheitä oli yhtä vähän kuin Index-Translate-mallilla, mutta käännökset olivat hieman kankeampia. Tukee 102 kieltä ja vie noin 1.7 GB näyttömuistia."
     }
   },
   "logsPanel": {

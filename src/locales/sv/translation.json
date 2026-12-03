@@ -781,7 +781,8 @@
       "noteQwen3TtsBase": "Läser upp text med din egen röst. Spela in ungefär tio sekunder tal för att klona rösten. Första gången du använder en röst kan det ta allt från några sekunder till närmare en halv minut. Därefter börjar uppläsningen direkt. Använder cirka 3 GB grafikminne och stöder 10 språk.",
       "noteQwen3TtsBaseSmall": "Läser upp text med din egen röst, precis som 1.7B. Modellen är lättare och snabbare, och i tester låter den lika mycket som du. Använder cirka 2 GB grafikminne och stöder 10 språk.",
       "apiKeyOptional": "Lämna tomt om ingen nyckel behövs",
-      "noteQwen3TtsSmall": "Samma röster som 1.7B, men lättare. I tester nästan alltid rätt på kinesiska och engelska, på japanska ibland ett felläst ord. Använder cirka 1.7 GB grafikminne och stöder 10 språk."
+      "noteQwen3TtsSmall": "Samma röster som 1.7B, men lättare. I tester nästan alltid rätt på kinesiska och engelska, på japanska ibland ett felläst ord. Använder cirka 1.7 GB grafikminne och stöder 10 språk.",
+      "noteHyMt3": "I vårt test gjorde modellen lika få allvarliga fel som Index-Translate, men översättningarna kändes lite stelare. Stöder 102 språk och använder cirka 1.7 GB grafikminne."
     }
   },
   "logsPanel": {

@@ -93,7 +93,7 @@ export function vrSettingsPort(): VrSettingsPort {
       if (!s || !pair || s.translateAt !== 'device') return null;
       const status = useNativeTranslatorStore.getState().status;
       const options = NATIVE_TRANSLATORS
-        .filter((m) => !m.retired && nativeDownloaded(status, m.id) && nativeTranslates(m, pair.target, pair.source))
+        .filter((m) => nativeDownloaded(status, m.id) && nativeTranslates(m, pair.target, pair.source))
         .map((m) => ({ id: m.id, label: m.name }));
       if (options.length === 0) return null;
       return { value: s.translateNativeModel, options };

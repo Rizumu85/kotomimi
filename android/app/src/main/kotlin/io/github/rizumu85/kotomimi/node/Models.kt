@@ -302,6 +302,8 @@ val MODELS = listOf(
     ),
 )
 
+private const val HUNYUAN3 = "tencent/Hy-MT3-1.8B-GGUF"
+private const val HUNYUAN3_REVISION = "02969629feae5b30a9c084179517a5de188f8862"
 private const val HUNYUAN = "tencent/Hy-MT2-1.8B-GGUF"
 private const val HUNYUAN_REVISION = "a0c709d9fac510f2c807aa3af52872340dc37a4a"
 private const val STREAM_REVISE = "febilly/Hy-MT2-1.8B-StreamRevise-v4-GGUF"
@@ -354,6 +356,27 @@ val TEXT_MODELS = listOf(
                 name = "plamo-3-translate-0.8b-Q4_K_M.gguf",
                 bytes = 573_125_696,
                 sha256 = "ff10c4aed0c478af8be61fe4d22fb463c0f639acfc168012062efba35ccbdd48",
+            ),
+        ),
+    ),
+    // Hunyuan MT 3: the desktop's measurement (2026-12-02) put it level with Index-Translate on serious errors and
+    // before MT 2, in 102 languages. Its memory is MT 2's scaled by the file, not measured on a phone.
+    Model(
+        id = "hy-mt3-1.8b",
+        name = "Hunyuan MT 3 1.8B",
+        reader = Reader.LLAMA_CPP,
+        family = "hunyuan",
+        task = Task.TRANSLATE,
+        accuracy = 2,
+        holdsMb = 1440,
+        files = listOf(
+            ModelFile(
+                HUNYUAN3, HUNYUAN3_REVISION,
+                path = "Hy-MT3-1.8B-Q4_K_M.gguf",
+                name = "Hy-MT3-1.8B-Q4_K_M.gguf",
+                bytes = 1_348_432_160,
+                sha256 = "bae6e591103654ff43ef0de7d1492f6e6df1f955505f6bb2cc52e86fc399a942",
+                modelScope = "Tencent-Hunyuan/Hy-MT3-1.8B-GGUF",
             ),
         ),
     ),

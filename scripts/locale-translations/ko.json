@@ -2347,6 +2347,10 @@
     "en": "Japanese into Chinese, measured: serious mistakes in about 8 of 30 sentences; about 0.1 s a sentence.",
     "text": "일본어→중국어 번역 실측: 30문장 중 약 8문장에 심각한 오류가 있었어요. 문장당 약 0.1초가 걸려요."
   },
+  "providers.localai.noteHyMt3": {
+    "en": "In our test as few serious mistakes as Index-Translate, though a little less natural. 102 languages, about 1.7 GB of video memory.",
+    "text": "테스트에서 심각한 오류는 Index-Translate만큼 적었지만, 번역 문장이 조금 더 어색했어요. 102개 언어를 지원하며 그래픽 메모리를 약 1.7 GB 사용해요."
+  },
   "providers.localai.noteIndexTranslate": {
     "en": "Japanese into Chinese, measured: serious mistakes in about 3 of 30 sentences, the best measured; about 0.1 s a sentence. About 2 GB of video memory, over a hundred languages.",
     "text": "일본어→중국어 번역 실측: 30문장 중 약 3문장에 심각한 오류가 있었으며, 테스트한 모델 중 가장 좋았어요. 문장당 약 0.1초가 걸려요. 그래픽 메모리 약 2 GB를 사용하고 100개 이상의 언어를 지원해요."

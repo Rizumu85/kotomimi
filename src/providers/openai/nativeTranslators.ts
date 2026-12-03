@@ -18,7 +18,7 @@ export interface NativeTranslator {
   /** Estimated video memory while loaded, in MB; absent for unmeasured retired models. */
   vramMB?: number;
   /** Whose form of request it takes. */
-  prompt: 'index' | 'hunyuan' | 'plamo' | 'revise';
+  prompt: 'index' | 'hunyuan' | 'hunyuan3' | 'plamo' | 'revise';
   /** What it translates between, in the app's base codes; `'any'` for a model of well over a hundred languages. */
   languages: readonly string[] | 'any';
   /** No longer offered for download: shown only where it is already on the computer. */
@@ -27,6 +27,17 @@ export interface NativeTranslator {
 
 /** Hunyuan MT's languages, as its card lists them. */
 const HUNYUAN = ['zh', 'en', 'fr', 'pt', 'es', 'ja', 'tr', 'ru', 'ar', 'ko', 'th', 'it', 'de', 'vi', 'ms', 'id', 'fil', 'hi', 'pl', 'cs', 'nl', 'km', 'my', 'fa', 'gu', 'ur', 'te', 'mr', 'he', 'bn', 'ta', 'uk', 'bo', 'kk', 'mn', 'ug', 'yue'] as const;
+
+/**
+ * Hunyuan MT 3's 102 languages, as its card lists them, by the app's codes: its `tl` is `fil`, its `zh-TR` is `zh`,
+ * its Cyrillic Kazakh and Mongolian are `kk` and `mn`, and its two Norwegians are the app's `no` as well.
+ */
+const HUNYUAN3 = [
+  ...HUNYUAN,
+  'el', 'ro', 'hu', 'bg', 'sr', 'hr', 'sk', 'sl', 'sq', 'mk', 'be', 'lt', 'lv', 'et', 'fi', 'sv', 'da', 'no', 'nb', 'nn', 'is', 'ga', 'gd', 'cy',
+  'ca', 'gl', 'eu', 'af', 'lb', 'mt', 'eo', 'yi', 'hy', 'ka', 'az', 'uz', 'ky', 'tk', 'tg', 'tt', 'ba', 'ku', 'ckb', 'ps', 'ne', 'si', 'pa', 'sd',
+  'as', 'or', 'kn', 'ml', 'sa', 'lo', 'jv', 'su', 'ceb', 'war', 'sw', 'am', 'so', 'mg', 'ht',
+] as const;
 
 /**
  * PLaMo 3 Translate's languages, as its card lists them, by the app's codes (its `tl` is `fil`, its `zh-hans` and
@@ -47,6 +58,11 @@ const PLAMO = ['ja', 'en', 'zh', 'ko', 'ar', 'az', 'be', 'bg', 'bn', 'ca', 'ceb'
  * stands beside the default, not before it; the 0.8B holds a third of the video memory at twice the speed, with 11.
  * Both are free for non-commercial use only, and need llama.cpp b12182 or later.
  *
+ * Hunyuan MT 3 1.8B (2026-12-02, 64 casual lines between Chinese, Japanese, Korean and English, judged blind twice):
+ * serious errors in 12-13 against Index-Translate's 12-13 and Hunyuan MT 2's 16, best of four in 8-10 against
+ * Hunyuan MT 2's 5 (PLaMo 2B 27-31, Index-Translate 18-20), in 102 languages to MT 2's 37. So MT 2 is retired as
+ * MT 1.5 was; its StreamRevise tuning stays, nothing else revises.
+ *
  * The retired model's id (`hy-mt1.5-1.8b`) keeps its dot, where the sidecar's
  * catalog and the app's own catalog name the same weights `hy-mt15-1.8b`: each
  * runtime finds a downloaded model by its id, so renaming this one would orphan
@@ -56,9 +72,10 @@ const PLAMO = ['ja', 'en', 'zh', 'ko', 'ar', 'az', 'be', 'bg', 'bn', 'ca', 'ceb'
 export const NATIVE_TRANSLATORS: readonly NativeTranslator[] = [
   { id: 'index-translate-2b', vramMB: 1536, name: 'Index-Translate 2B', bytes: 1312164352, prompt: 'index', languages: 'any' },
   { id: 'plamo-3-translate-2b', vramMB: 1946, name: 'PLaMo 3 Translate 2B', bytes: 1807203040, prompt: 'plamo', languages: PLAMO },
-  { id: 'hy-mt2-1.8b', vramMB: 1434, name: 'Hunyuan MT 2 1.8B', bytes: 1133080448, prompt: 'hunyuan', languages: HUNYUAN },
+  { id: 'hy-mt3-1.8b', vramMB: 1650, name: 'Hunyuan MT 3 1.8B', bytes: 1348432160, prompt: 'hunyuan3', languages: HUNYUAN3 },
   { id: 'hy-mt2-streamrevise-v4', vramMB: 1390, name: 'Hunyuan MT 2 StreamRevise', bytes: 1069288640, prompt: 'revise', languages: ['zh', 'en', 'ja'] },
   { id: 'plamo-3-translate-0.8b', vramMB: 614, name: 'PLaMo 3 Translate 0.8B', bytes: 573126848, prompt: 'plamo', languages: PLAMO },
+  { id: 'hy-mt2-1.8b', vramMB: 1434, name: 'Hunyuan MT 2 1.8B', bytes: 1133080448, prompt: 'hunyuan', languages: HUNYUAN, retired: true },
   { id: 'hy-mt1.5-1.8b', name: 'Hunyuan MT 1.5 1.8B', bytes: 1133080512, prompt: 'hunyuan', languages: HUNYUAN, retired: true },
 ];
 
@@ -131,6 +148,10 @@ export function reviseLanguage(code: string | undefined): string | null {
  * sentence of a talk is often half of a thought (Japanese leaves its subject
  * out), and translated alone it is guessed at.
  *
+ * Hunyuan MT 3: the same two forms, its English one as its own card words it, and in Chinese its card's form for a
+ * translation with background — given the sentence before so, it translated none of those sentences in twelve
+ * (2026-12-02).
+ *
  * Index-Translate is asked alone, always: its card has no such form, and
  * given the sentence before in any of three ways it translated that sentence
  * instead of its own in one to three of twelve (measured 2026-10-06; Hunyuan
@@ -169,6 +190,26 @@ export function translatorRequest(model: NativeTranslator, source: string, targe
   }
   // Asked in English for Cantonese, it answered Japanese in English, Tamil or Gujarati: in Chinese, in Cantonese.
   const chinese = isSinitic(target) || (!isAuto(source) && isSinitic(source));
+  if (model.prompt === 'hunyuan3') {
+    const into = nameIn(target, chinese ? 'zh' : 'en');
+    return {
+      wrap: chinese
+        ? `将以下文本翻译为${into}，注意只需要输出翻译后的结果，不要额外解释：
+
+${TEXT_SLOT}`
+        : `Translate the following text into ${into}. Note that you should only output the translated result without any additional explanation:
+
+${TEXT_SLOT}`,
+      ...(chinese ? { wrapAfter: `【背景信息】
+${BEFORE_SLOT}
+
+请结合背景信息将以下文本翻译为${into}。
+
+【待翻译文本】
+${TEXT_SLOT}` } : {}),
+      extra: { temperature: 0.7, top_p: 0.6, top_k: 20, repeat_penalty: 1.05, max_tokens: 512 },
+    };
+  }
   return {
     wrap: chinese
       ? `将以下文本翻译为${nameIn(target, 'zh')}，注意只需要输出翻译后的结果，不要额外解释：\n\n${TEXT_SLOT}`

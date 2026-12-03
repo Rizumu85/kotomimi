@@ -2371,6 +2371,10 @@
     "en": "Japanese into Chinese, measured: serious mistakes in about 8 of 30 sentences; about 0.1 s a sentence.",
     "text": "Test tłumaczenia z japońskiego na chiński: poważne błędy w około 8 z 30 zdań. Około 0.1 s na zdanie."
   },
+  "providers.localai.noteHyMt3": {
+    "en": "In our test as few serious mistakes as Index-Translate, though a little less natural. 102 languages, about 1.7 GB of video memory.",
+    "text": "W naszym teście popełniał równie mało poważnych błędów co Index-Translate, choć tłumaczenia brzmiały nieco mniej naturalnie. Obsługuje 102 języki i zajmuje około 1.7 GB pamięci karty graficznej."
+  },
   "providers.localai.noteIndexTranslate": {
     "en": "Japanese into Chinese, measured: serious mistakes in about 3 of 30 sentences, the best measured; about 0.1 s a sentence. About 2 GB of video memory, over a hundred languages.",
     "text": "Test tłumaczenia z japońskiego na chiński: poważne błędy w około 3 z 30 zdań, najlepszy wynik wśród testowanych modeli. Około 0.1 s na zdanie. Zajmuje około 2 GB pamięci karty graficznej, obsługuje ponad 100 języków."

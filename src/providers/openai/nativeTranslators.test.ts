@@ -67,18 +67,34 @@ describe('the words each translation model is asked with', () => {
     expect(nativeTranslates(nativeTranslator('hy-mt2-1.8b'), 'ja', 'yue')).toBe(true);
   });
 
+  it('asks Hunyuan MT 3 in its own card\'s words, with the sentence before as background in Chinese', () => {
+    const model = nativeTranslator('hy-mt3-1.8b');
+    const toChinese = translatorRequest(model, 'ja', 'zh-CN');
+    expect(toChinese.wrap).toBe(`将以下文本翻译为中文，注意只需要输出翻译后的结果，不要额外解释：\n\n${TEXT_SLOT}`);
+    expect(toChinese.wrapAfter).toBe(`【背景信息】\n${BEFORE_SLOT}\n\n请结合背景信息将以下文本翻译为中文。\n\n【待翻译文本】\n${TEXT_SLOT}`);
+    expect(toChinese.extra).toEqual({ temperature: 0.7, top_p: 0.6, top_k: 20, repeat_penalty: 1.05, max_tokens: 512 });
+    const toEnglish = translatorRequest(model, 'ja', 'en');
+    expect(toEnglish.wrap).toBe(`Translate the following text into English. Note that you should only output the translated result without any additional explanation:\n\n${TEXT_SLOT}`);
+    expect(toEnglish.wrapAfter).toBeUndefined();
+    // Its 102 languages: what MT 2 had, and Greek, Swahili and Norwegian besides.
+    expect(nativeTranslates(model, 'ja', 'el')).toBe(true);
+    expect(nativeTranslates(model, 'sw', 'no')).toBe(true);
+    expect(nativeTranslates(model, 'ja', 'yue')).toBe(true);
+    expect(nativeTranslates(model, 'ja', 'la')).toBe(false);
+  });
+
   it('knows which pairs a model translates: any for Index-Translate, its card\'s list for Hunyuan MT', () => {
     expect(nativeTranslates(nativeTranslator('index-translate-2b'), 'sw', 'is')).toBe(true);
     expect(nativeTranslates(nativeTranslator('hy-mt2-1.8b'), 'ja', 'zh-CN')).toBe(true);
     expect(nativeTranslates(nativeTranslator('hy-mt2-1.8b'), 'auto', 'zh-CN')).toBe(true);
     expect(nativeTranslates(nativeTranslator('hy-mt2-1.8b'), 'ja', 'sw')).toBe(false);
     expect(nativeTranslator('gone').id).toBe(NATIVE_DEFAULT_TRANSLATOR);
-    expect(NATIVE_TRANSLATORS.map((m) => m.id)).toEqual(['index-translate-2b', 'plamo-3-translate-2b', 'hy-mt2-1.8b', 'hy-mt2-streamrevise-v4', 'plamo-3-translate-0.8b', 'hy-mt1.5-1.8b']);
+    expect(NATIVE_TRANSLATORS.map((m) => m.id)).toEqual(['index-translate-2b', 'plamo-3-translate-2b', 'hy-mt3-1.8b', 'hy-mt2-streamrevise-v4', 'plamo-3-translate-0.8b', 'hy-mt2-1.8b', 'hy-mt1.5-1.8b']);
     // PLaMo 3 Translate: its card's list, without Cantonese.
     expect(nativeTranslates(nativeTranslator('plamo-3-translate-2b'), 'ja', 'zh-TW')).toBe(true);
     expect(nativeTranslates(nativeTranslator('plamo-3-translate-2b'), 'ja', 'yue')).toBe(false);
-    // The older Hunyuan model is no longer offered: its successor does all it does. It stays for a computer that has it.
-    expect(NATIVE_TRANSLATORS.filter((m) => m.retired).map((m) => m.id)).toEqual(['hy-mt1.5-1.8b']);
+    // The older Hunyuan models are no longer offered: their successor does all they do. They stay for a computer that has them.
+    expect(NATIVE_TRANSLATORS.filter((m) => m.retired).map((m) => m.id)).toEqual(['hy-mt2-1.8b', 'hy-mt1.5-1.8b']);
   });
 
   it('asks the model that revises as its card does: plainly the first time, then with its last text and answer (fork)', () => {

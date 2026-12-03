@@ -781,7 +781,8 @@
       "noteQwen3TtsBase": "Membacakan teks dengan suaramu sendiri. Cukup rekam sekitar sepuluh detik untuk mengkloning suaramu. Saat pertama kali memakai tiap suara, tunggu beberapa detik hingga dua puluh sekian detik. Setelah itu, suara langsung terdengar. Perlu sekitar 3 GB memori grafis dan mendukung 10 bahasa.",
       "noteQwen3TtsBaseSmall": "Membacakan teks dengan suara Anda seperti 1.7B. Lebih ringan dan cepat, dengan hasil yang sama miripnya dengan suara Anda dalam pengujian. Memakai sekitar 2 GB memori GPU dan mendukung 10 bahasa.",
       "apiKeyOptional": "Biarkan kosong jika tidak diperlukan",
-      "noteQwen3TtsSmall": "Suara yang sama dengan 1.7B, lebih ringan. Diuji: Mandarin dan Inggris hampir selalu benar, bahasa Jepang sesekali salah baca satu kata. Memakai sekitar 1.7 GB memori grafis, mendukung 10 bahasa."
+      "noteQwen3TtsSmall": "Suara yang sama dengan 1.7B, lebih ringan. Diuji: Mandarin dan Inggris hampir selalu benar, bahasa Jepang sesekali salah baca satu kata. Memakai sekitar 1.7 GB memori grafis, mendukung 10 bahasa.",
+      "noteHyMt3": "Dalam pengujian kami, kesalahan seriusnya sama jarangnya dengan Index-Translate, meski terjemahannya terasa agak kaku. Mendukung 102 bahasa dan memakai sekitar 1.7 GB memori grafis."
     }
   },
   "logsPanel": {

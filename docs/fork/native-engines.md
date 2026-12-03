@@ -114,10 +114,10 @@ Apple Speech runs a recognizer for each language of a leg, three at once on a Ma
 
 ## Native translation
 
-`llama-server` speaks the OpenAI chat wire. `NATIVE_TRANSLATORS` (`nativeTranslators.ts`) is the order: Index-Translate 2B (any language, fewest serious errors), PLaMo 3 Translate 2B (most natural; 52 languages, no Cantonese; non-commercial), Hunyuan MT 2 1.8B (36), its StreamRevise tuning (zh/en/ja; also translates a sentence while it is said, `draft` in `pipeline.ts`), PLaMo 0.8B (lightest). PLaMo is asked by its chat template's own options and needs llama.cpp b12182 or later.
+`llama-server` speaks the OpenAI chat wire. `NATIVE_TRANSLATORS` (`nativeTranslators.ts`) is the order: Index-Translate 2B (any language, fewest serious errors), PLaMo 3 Translate 2B (most natural; 52 languages, no Cantonese; non-commercial), Hunyuan MT 3 1.8B (102), MT 2's StreamRevise tuning (zh/en/ja; also translates a sentence while it is said, `draft` in `pipeline.ts`), PLaMo 0.8B (lightest). PLaMo is asked by its chat template's own options and needs llama.cpp b12182 or later.
 
 - These are not chat models. A request is one user message in the model card's form, no system prompt (`translatorRequest`).
-- Hunyuan MT 1.5 is `retired`: nothing over MT 2, and it adds words.
+- Hunyuan MT 1.5 and 2 are `retired`: MT 3 errs less.
 - Index-Translate 9B is not used: no fewer serious errors, slower and heavier.
 
 ## Native feedback

@@ -781,7 +781,8 @@
       "noteQwen3TtsBase": "Baca teks dengan suara sendiri. Rakaman kira-kira 10 saat sudah cukup untuk mengklon suara anda. Kali pertama menggunakan setiap suara, anda perlu tunggu beberapa saat hingga hampir 30 saat. Selepas itu, bacaan bermula serta-merta. Menggunakan kira-kira 3 GB memori grafik dan menyokong 10 bahasa.",
       "noteQwen3TtsBaseSmall": "Membaca teks dengan suara anda sendiri seperti model 1.7B. Lebih ringan dan pantas, dan ujian menunjukkan suaranya sama mirip dengan suara anda. Menggunakan kira-kira 2 GB memori grafik dan menyokong 10 bahasa.",
       "apiKeyOptional": "Biarkan kosong jika tidak diperlukan",
-      "noteQwen3TtsSmall": "Suara yang sama seperti 1.7B, lebih ringan. Diuji: bahasa Cina dan Inggeris hampir sentiasa betul, bahasa Jepun sesekali tersalah baca satu perkataan. Menggunakan kira-kira 1.7 GB memori video, menyokong 10 bahasa."
+      "noteQwen3TtsSmall": "Suara yang sama seperti 1.7B, lebih ringan. Diuji: bahasa Cina dan Inggeris hampir sentiasa betul, bahasa Jepun sesekali tersalah baca satu perkataan. Menggunakan kira-kira 1.7 GB memori video, menyokong 10 bahasa.",
+      "noteHyMt3": "Dalam ujian kami, kesilapan serius sama jarangnya dengan Index-Translate, cuma terjemahannya agak kaku. Menyokong 102 bahasa dan menggunakan kira-kira 1.7 GB memori grafik."
     }
   },
   "logsPanel": {

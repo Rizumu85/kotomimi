@@ -676,15 +676,15 @@ describe('one menu for a stage of this computer, whoever runs it', () => {
 
   it('selects a stage download after its library has been closed', () => {
     const previous = useNativeTranslatorStore.getState().download;
-    useNativeTranslatorStore.setState({ status: engineOf({ 'index-translate-2b': 'downloaded', 'hy-mt2-1.8b': 'absent' }), download: vi.fn(async () => {}) });
+    useNativeTranslatorStore.setState({ status: engineOf({ 'index-translate-2b': 'downloaded', 'hy-mt3-1.8b': 'absent' }), download: vi.fn(async () => {}) });
     const { card, update, unmount } = draw({ settings: { translateAt: 'device', translateNativeModel: 'index-translate-2b' } });
     try {
       fireEvent.click(card(TRANSLATE).getByRole('button', { name: 'providers.localai.browse' }));
-      fireEvent.click(within(screen.getByTestId('model-card-native:hy-mt2-1.8b')).getByRole('button', { name: 'models.download' }));
-      act(() => useNativeTranslatorStore.setState({ status: engineOf({ 'index-translate-2b': 'downloaded', 'hy-mt2-1.8b': 'downloading' }) }));
+      fireEvent.click(within(screen.getByTestId('model-card-native:hy-mt3-1.8b')).getByRole('button', { name: 'models.download' }));
+      act(() => useNativeTranslatorStore.setState({ status: engineOf({ 'index-translate-2b': 'downloaded', 'hy-mt3-1.8b': 'downloading' }) }));
       fireEvent.click(card(TRANSLATE).getByRole('button', { name: 'providers.localai.browse' }));
-      act(() => useNativeTranslatorStore.setState({ status: engineOf({ 'index-translate-2b': 'downloaded', 'hy-mt2-1.8b': 'downloaded' }) }));
-      expect(update).toHaveBeenCalledWith(expect.objectContaining({ translateNativeModel: 'hy-mt2-1.8b' }));
+      act(() => useNativeTranslatorStore.setState({ status: engineOf({ 'index-translate-2b': 'downloaded', 'hy-mt3-1.8b': 'downloaded' }) }));
+      expect(update).toHaveBeenCalledWith(expect.objectContaining({ translateNativeModel: 'hy-mt3-1.8b' }));
     } finally {
       unmount();
       useNativeTranslatorStore.setState({ download: previous });

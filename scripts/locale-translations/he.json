@@ -2355,6 +2355,10 @@
     "en": "Japanese into Chinese, measured: serious mistakes in about 8 of 30 sentences; about 0.1 s a sentence.",
     "text": "בבדיקת תרגום מיפנית לסינית: טעויות משמעותיות בכ-8 מתוך 30 משפטים. כ-0.1 שנייה למשפט."
   },
+  "providers.localai.noteHyMt3": {
+    "en": "In our test as few serious mistakes as Index-Translate, though a little less natural. 102 languages, about 1.7 GB of video memory.",
+    "text": "בבדיקה שלנו היו מעט טעויות חמורות, כמו ב־Index-Translate, והניסוח היה קצת פחות טבעי. תומך ב־102 שפות ומשתמש בכ־1.7 GB מזיכרון הכרטיס הגרפי."
+  },
   "providers.localai.noteIndexTranslate": {
     "en": "Japanese into Chinese, measured: serious mistakes in about 3 of 30 sentences, the best measured; about 0.1 s a sentence. About 2 GB of video memory, over a hundred languages.",
     "text": "בבדיקת תרגום מיפנית לסינית: טעויות משמעותיות בכ-3 מתוך 30 משפטים, התוצאה הטובה ביותר מבין המודלים שנבדקו. כ-0.1 שנייה למשפט. צורך כ-2 GB מזיכרון כרטיס המסך ותומך ביותר ממאה שפות."

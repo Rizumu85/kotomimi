@@ -2351,6 +2351,10 @@
     "en": "Japanese into Chinese, measured: serious mistakes in about 8 of 30 sentences; about 0.1 s a sentence.",
     "text": "У тестах перекладу з японської на китайську серйозні помилки були приблизно у 8 із 30 речень. Близько 0.1 с на речення."
   },
+  "providers.localai.noteHyMt3": {
+    "en": "In our test as few serious mistakes as Index-Translate, though a little less natural. 102 languages, about 1.7 GB of video memory.",
+    "text": "У нашому тесті серйозних помилок було так само мало, як у Index-Translate, але переклад читався трохи менш природно. Підтримує 102 мови й займає близько 1.7 ГБ відеопам’яті."
+  },
   "providers.localai.noteIndexTranslate": {
     "en": "Japanese into Chinese, measured: serious mistakes in about 3 of 30 sentences, the best measured; about 0.1 s a sentence. About 2 GB of video memory, over a hundred languages.",
     "text": "У тестах перекладу з японської на китайську серйозні помилки були приблизно в 3 із 30 речень. Це найкращий результат серед перевірених моделей. Близько 0.1 с на речення. Займає близько 2 ГБ відеопам’яті, підтримує понад 100 мов."

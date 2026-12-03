@@ -49,6 +49,7 @@ const NOTES: Readonly<Record<string, string>> = {
   'sensevoice-small-cpu': 'noteNativeSenseVoiceCpu',
   'apple-speech': 'noteAppleSpeech',
   'index-translate-2b': 'noteIndexTranslate',
+  'hy-mt3-1.8b': 'noteHyMt3',
   'hy-mt2-1.8b': 'noteHyMt2',
   'hy-mt2-streamrevise-v4': 'noteStreamRevise',
   'plamo-3-translate-2b': 'notePlamo3',

@@ -249,6 +249,17 @@ const HUNYUAN_LANGUAGES = [
   'pl', 'cs', 'nl', 'km', 'my', 'fa', 'gu', 'ur', 'te', 'mr', 'he', 'bn', 'ta', 'uk', 'bo', 'kk', 'mn', 'ug', 'yue',
 ];
 
+/**
+ * Hunyuan MT 3's languages, as its card lists them, by the app's codes (its `tl` is `fil`, its `zh-TR` is `zh`, its
+ * Cyrillic Kazakh and Mongolian `kk` and `mn`, its Norwegians also `no`): the page's `HUNYUAN3` names the same ones.
+ */
+const HUNYUAN3_LANGUAGES = [
+  ...HUNYUAN_LANGUAGES,
+  'el', 'ro', 'hu', 'bg', 'sr', 'hr', 'sk', 'sl', 'sq', 'mk', 'be', 'lt', 'lv', 'et', 'fi', 'sv', 'da', 'no', 'nb', 'nn', 'is', 'ga', 'gd', 'cy',
+  'ca', 'gl', 'eu', 'af', 'lb', 'mt', 'eo', 'yi', 'hy', 'ka', 'az', 'uz', 'ky', 'tk', 'tg', 'tt', 'ba', 'ku', 'ckb', 'ps', 'ne', 'si', 'pa', 'sd',
+  'as', 'or', 'kn', 'ml', 'sa', 'lo', 'jv', 'su', 'ceb', 'war', 'sw', 'am', 'so', 'mg', 'ht',
+];
+
 /** The translation models, by the id the page asks with: each a Q4_K_M file from its makers' own repository, at a fixed revision. */
 const TRANSLATORS = {
   'index-translate-2b': {
@@ -267,6 +278,14 @@ const TRANSLATORS = {
     bytes: 1133080448,
     sha256: 'dc5f44fcf1fa496ee7ad725982c0c8c553a4de00259b53af84c4b89fb0c06699',
     languages: HUNYUAN_LANGUAGES,
+  },
+  'hy-mt3-1.8b': {
+    file: 'Hy-MT3-1.8B-Q4_K_M.gguf',
+    url: 'https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/02969629feae5b30a9c084179517a5de188f8862/Hy-MT3-1.8B-Q4_K_M.gguf',
+    mirror: 'https://modelscope.cn/models/Tencent-Hunyuan/Hy-MT3-1.8B-GGUF/resolve/master/Hy-MT3-1.8B-Q4_K_M.gguf',
+    bytes: 1348432160,
+    sha256: 'bae6e591103654ff43ef0de7d1492f6e6df1f955505f6bb2cc52e86fc399a942',
+    languages: HUNYUAN3_LANGUAGES,
   },
   // Hunyuan MT 2 1.8B tuned to translate a sentence while it is still being said (febilly, Apache 2.0): told its own
   // last answer, it keeps what still stands and writes on. Chinese, English and Japanese only. The page asks it both

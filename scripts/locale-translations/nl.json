@@ -2395,6 +2395,10 @@
     "en": "Japanese into Chinese, measured: serious mistakes in about 8 of 30 sentences; about 0.1 s a sentence.",
     "text": "Getest van Japans naar Chinees: ernstige fouten in ongeveer 8 van de 30 zinnen. Ongeveer 0.1 s per zin."
   },
+  "providers.localai.noteHyMt3": {
+    "en": "In our test as few serious mistakes as Index-Translate, though a little less natural. 102 languages, about 1.7 GB of video memory.",
+    "text": "In onze test maakte dit model net zo weinig ernstige fouten als Index-Translate, maar de vertalingen lezen wat stroever. Ondersteunt 102 talen en gebruikt ongeveer 1.7 GB videogeheugen."
+  },
   "providers.localai.noteIndexTranslate": {
     "en": "Japanese into Chinese, measured: serious mistakes in about 3 of 30 sentences, the best measured; about 0.1 s a sentence. About 2 GB of video memory, over a hundred languages.",
     "text": "Getest van Japans naar Chinees: ernstige fouten in ongeveer 3 van de 30 zinnen, het beste resultaat van alle geteste modellen. Ongeveer 0.1 s per zin. Gebruikt ongeveer 2 GB videogeheugen en ondersteunt meer dan 100 talen."
