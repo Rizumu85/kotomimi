@@ -603,7 +603,7 @@ function loopPost(port, pathname, json, timeoutMs = 60_000, key = null) {
  * page) is never spelled out — and warmed by one second of faint noise.
  */
 const AUDIO_RUNTIME = {
-  launch({ id, model, port, build, modelsDir, files }) {
+  launch({ id, model, port, build, modelsDir, files, threads }) {
     files.writeFileSync(path.join(modelsDir, 'server.json'), JSON.stringify({
       host: LOOPBACK,
       port,
@@ -612,7 +612,7 @@ const AUDIO_RUNTIME = {
       lazy_load: false,
       models: [{ id, family: model.family, path: model.file, task: 'asr', mode: model.mode, session_options: model.options ?? {}, ...(model.requestOptions ? { default_request_options: model.requestOptions } : {}) }],
     }, null, 1));
-    return ['--config', 'server.json', '--no-ui'];
+    return ['--config', 'server.json', '--no-ui', ...(threads ? ['--threads', String(threads)] : [])];
   },
   warm({ port, id, model, live, window, timeoutMs }) {
     return new Promise((resolve) => {
@@ -644,8 +644,10 @@ const LLAMA_RUNTIME = {
    * 127.0.0.1 besides.
    */
   keyed: true,
-  launch({ model, port, key }) {
-    return ['-m', model.file, '--host', LOOPBACK, '--port', String(port), '-ngl', '99', '-c', String(model.context ?? 4096), '--no-webui', '--no-slots', ...(key ? ['--api-key', key] : [])];
+  launch({ model, port, key, threads }) {
+    // On the processor alone (`threads`): no layer on the card and no card to lend a layer to for a long prompt.
+    const where = threads ? ['-ngl', '0', '--device', 'none', '-t', String(threads)] : ['-ngl', '99'];
+    return ['-m', model.file, '--host', LOOPBACK, '--port', String(port), ...where, '-c', String(model.context ?? 4096), '--no-webui', '--no-slots', ...(key ? ['--api-key', key] : [])];
   },
   async warm({ port, post, timeoutMs, key }) {
     const answer = await post(port, '/v1/chat/completions', { messages: [{ role: 'user', content: 'Hello' }], max_tokens: 4, temperature: 0, chat_template_kwargs: { enable_thinking: false } }, timeoutMs, key);
@@ -794,6 +796,13 @@ function speaksFromWords(reference, language) {
   return Boolean(reference.text) && code !== null && languageCode(reference.language) === code;
 }
 
+/**
+ * Threads for work on the processor beside a game: half the available processors, up to four. On a Ryzen 5 5600X,
+ * Index-Translate 2B answered a sentence in 0.8-1.0 s at 4 threads and no faster at 6, and Qwen3-ASR 0.6B read a
+ * stretch in 0.25-0.31 of its length at 4 (2026-12-03).
+ */
+const gameThreads = () => Math.max(1, Math.min(4, Math.floor(os.availableParallelism() / 2)));
+
 /** How long a sentence of a cloning model may take: its recording is read before the first one in it. */
 const CLONE_TIMEOUT_MS = 180_000;
 
@@ -830,8 +839,7 @@ const VOICE_RUNTIME = {
     // a 10 s recording with words took 25.3/15.2/8.8/7.5/7.3 s at 1/2/4/6/8 threads (qwen3_tts.voice_prompt_ms).
     // Sound alone took 5.3/2.7/2.2 s at 1/4/6 threads. Sentence speed and likeness stayed the same.
     // Half the available processors, up to four, leaves CPU time for a game during warm-up.
-    const threads = Math.max(1, Math.min(4, Math.floor(os.availableParallelism() / 2)));
-    return ['--config', 'server.json', '--no-ui', '--threads', String(threads)];
+    return ['--config', 'server.json', '--no-ui', '--threads', String(gameThreads())];
   },
   async warm({ port, id, model, say = speakLive, timeoutMs }) {
     // A cloning model has no voice to warm up in until it is handed a recording: the run's own are read as it
@@ -1529,6 +1537,11 @@ function createNativeEngine(deps = {}) {
     stopPatienceMs = STOP_PATIENCE_MS,
     env = process.env,
     disableCoopmat = async () => false,
+    /**
+     * Fork: run on the processor alone, the card left to a game (Help's experimental switch). For a card whose driver
+     * resets when a game and a model use it at once: an RX 9060 XT beside VRChat (2026-12-03).
+     */
+    processorOnly = async () => false,
     engineInfo = {},
     sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     now = () => Date.now(),
@@ -1990,7 +2003,10 @@ function createNativeEngine(deps = {}) {
     }
     if (!engineReady() || !modelHere(id)) return setRun({ state: 'failed', model: id, tail: 'The model is not downloaded.' });
     tail = '';
-    const cuda = build.backend === 'cuda';
+    const onProcessor = await processorOnly().catch(() => false);
+    if (myTurn !== turn) return status();
+    // On the processor the build makes no difference, and the card is not asked whether it runs CUDA.
+    const cuda = build.backend === 'cuda' && !onProcessor;
     const fallBack = () => {
       note('The CUDA runtime could not start. Using Vulkan.\n');
       audio.useVulkan();
@@ -2019,15 +2035,19 @@ function createNativeEngine(deps = {}) {
     const model = MODELS_[id];
     let args;
     try {
-      args = runtime.launch({ id, model, port, key, build, modelsDir, files });
+      args = runtime.launch({ id, model, port, key, build: onProcessor ? { ...build, backend: 'cpu' } : build, modelsDir, files, threads: onProcessor ? gameThreads() : null });
     } catch (error) {
       return setRun({ state: 'failed', tail: String(error?.message ?? error) });
     }
+    // On the processor the card is hidden from the runtime as well (no device index is valid), so its driver is
+    // never asked to open the card; both builds then run on the processor alone (measured 2026-12-03).
+    const env = onProcessor ? { ...childEnv, GGML_VK_VISIBLE_DEVICES: '-1', CUDA_VISIBLE_DEVICES: '-1' }
+      : coopmatOff && build.backend !== 'cpu' ? { ...childEnv, GGML_VK_DISABLE_COOPMAT: '1' } : childEnv;
     let mine;
     try {
       // A runtime of several programs says which one runs this model (`program`): else the build's own.
       mine = spawn(runtime.program?.({ id, model, build, engineDir }) ?? exe, args, {
-        cwd: modelsDir, env: coopmatOff && build.backend !== 'cpu' ? { ...childEnv, GGML_VK_DISABLE_COOPMAT: '1' } : childEnv, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
+        cwd: modelsDir, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
       });
     } catch (error) {
       if (cuda) return fallBack();
@@ -2038,7 +2058,7 @@ function createNativeEngine(deps = {}) {
     if (mine.pid) { try { files.writeFileSync(runFile, JSON.stringify({ pid: mine.pid })); } catch { /* a note, not a condition */ } }
     const startedAt = now();
     const { role, runtime: runtimeName, appVersion } = engineInfo;
-    log?.line?.(`Engine started: app=${appVersion} engine=${role} runtime=${runtimeName} ${ENGINE_.version} ${build.backend} model=${id} file=${model.file} card=${card?.name ?? 'unknown'} driver=${card?.driverVersion ?? 'unknown'} AMD switch=${coopmatOff ? 'on' : 'off'}`);
+    log?.line?.(`Engine started: app=${appVersion} engine=${role} runtime=${runtimeName} ${ENGINE_.version} ${onProcessor ? 'cpu' : build.backend} model=${id} file=${model.file} card=${card?.name ?? 'unknown'} driver=${card?.driverVersion ?? 'unknown'} AMD switch=${coopmatOff ? 'on' : 'off'}`);
     let deviceLost = false;
     let exited = false;
     let healthy = false;

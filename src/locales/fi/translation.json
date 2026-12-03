@@ -2246,6 +2246,10 @@
       "label": "AMD-yhteensopivuustila",
       "tooltip": "Kokeellinen toiminto AMD-näytönohjaimille. Ota tämä käyttöön, jos sovellus tai peli kaatuu käytön aikana. Tällöin moottorit ohittavat ajurin osan, joka voi aiheuttaa kaatumisia uudemmilla AMD-näytönohjaimilla. Moottorit käynnistyvät uudelleen, kun muutat asetusta."
     },
+    "processorOnly": {
+      "label": "Aja mallit vain CPU:lla",
+      "tooltip": "Kokeellinen asetus. Puheentunnistus, käännös ja palaute käyttävät CPU:ta, jolloin näytönohjain jää pelien käyttöön. Kokeile tätä, jos näytönohjaimen ajuri kaatuu pelatessa. Toiminnot hidastuvat hieman, ja ääneenluku omalla laitteella käyttää edelleen näytönohjainta. Asetuksen muuttaminen käynnistää moottorit uudelleen."
+    },
     "logs": {
       "open": "Avaa lokikansio"
     }

@@ -128,6 +128,8 @@ export const INVOKE_CHANNELS = [
   'model-memory:get',
   'amd-vulkan:get',
   'amd-vulkan:set',
+  'processor-only:get',
+  'processor-only:set',
   'audio-engine:get',
   'audio-engine:set',
   'gpu-memory:get',

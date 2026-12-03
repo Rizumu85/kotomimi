@@ -2246,6 +2246,10 @@
       "label": "AMD compatibility mode",
       "tooltip": "Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines."
     },
+    "processorOnly": {
+      "label": "Run models on the CPU",
+      "tooltip": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines."
+    },
     "logs": {
       "open": "Open logs folder"
     }

@@ -2246,6 +2246,10 @@
       "label": "Modo de compatibilidad con AMD",
       "tooltip": "Opción experimental para tarjetas gráficas AMD. Actívala si la app o algún juego se cierra inesperadamente mientras usas la app. Así, los motores evitan la parte del controlador que puede causar fallos en las tarjetas AMD más recientes. Los motores se reinician al activar o desactivar esta opción."
     },
+    "processorOnly": {
+      "label": "Ejecutar los modelos solo en la CPU",
+      "tooltip": "Función experimental. El reconocimiento de voz, la traducción y los comentarios usan la CPU para dejar la tarjeta gráfica libre para los juegos. Activa esta opción si el controlador de la tarjeta gráfica falla mientras juegas. El procesamiento será algo más lento y la lectura en voz alta local seguirá usando la tarjeta gráfica. Al cambiar esta opción, se reinician los motores."
+    },
     "logs": {
       "open": "Abrir carpeta de registros"
     }

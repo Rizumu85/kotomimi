@@ -839,6 +839,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "למחשב הזה יש מעט זיכרון בכרטיס הגרפי. התצורה הזו תופסת הכי מעט."
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "הרצת מודלים ב־CPU בלבד"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "תכונה ניסיונית. זיהוי הדיבור, התרגום והמשוב עוברים ל־CPU כדי לפנות את כרטיס המסך למשחקים. כדאי לנסות אם מנהל ההתקן של כרטיס המסך קורס בזמן משחק. העיבוד יהיה קצת איטי יותר, וההקראה המקומית עדיין תשתמש בכרטיס המסך. שינוי ההגדרה יפעיל מחדש את המנועים."
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "סימון בעיה במשפט הזה"

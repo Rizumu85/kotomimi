@@ -835,6 +835,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "На цьому комп’ютері мало відеопам’яті. Цей варіант займає найменше."
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "Запускати моделі лише на CPU"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "Експериментальна функція. Розпізнавання, переклад і зворотний зв’язок працюватимуть на CPU, звільняючи відеокарту для ігор. Спробуйте ввімкнути цю функцію, якщо під час гри стається збій драйвера відеокарти. Обробка буде трохи повільнішою. Озвучення на пристрої й далі використовуватиме відеокарту. Після зміни цього налаштування рушії перезапустяться."
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "Позначити проблему в цій репліці"

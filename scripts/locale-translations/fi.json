@@ -835,6 +835,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "Tässä tietokoneessa on vähän näyttömuistia. Tämä vaihtoehto vie sitä vähiten."
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "Aja mallit vain CPU:lla"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "Kokeellinen asetus. Puheentunnistus, käännös ja palaute käyttävät CPU:ta, jolloin näytönohjain jää pelien käyttöön. Kokeile tätä, jos näytönohjaimen ajuri kaatuu pelatessa. Toiminnot hidastuvat hieman, ja ääneenluku omalla laitteella käyttää edelleen näytönohjainta. Asetuksen muuttaminen käynnistää moottorit uudelleen."
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "Merkitse lauseessa oleva ongelma"

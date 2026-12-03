@@ -839,6 +839,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "حافظهٔ گرافیکی این رایانه کم است؛ این پیکربندی کمترین فضا را می‌گیرد."
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "اجرای مدل‌ها فقط با CPU"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "در این حالت آزمایشی، تشخیص گفتار، ترجمه و بازخورد با CPU انجام می‌شوند تا کارت گرافیک در اختیار بازی بماند. اگر درایور کارت گرافیک هنگام بازی از کار می‌افتد، این گزینه را امتحان کنید. پردازش کمی کندتر می‌شود و خواندن متن با صدای دستگاه همچنان از کارت گرافیک استفاده می‌کند. با تغییر این گزینه، موتورهای پردازش دوباره راه‌اندازی می‌شوند."
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "علامت زدن این جمله به‌عنوان مشکل‌دار"

@@ -2246,6 +2246,10 @@
       "label": "Modalità compatibilità AMD",
       "tooltip": "Funzione sperimentale per schede grafiche AMD. Attivala se l’app o un gioco si chiude all’improvviso durante l’uso. I motori eviteranno la parte del driver che può causare il problema sulle schede AMD più recenti. I motori si riavviano ogni volta che cambi questa impostazione."
     },
+    "processorOnly": {
+      "label": "Esegui i modelli solo sulla CPU",
+      "tooltip": "Funzione sperimentale. Riconoscimento vocale, traduzione e feedback usano la CPU, lasciando la scheda video libera per i giochi. Prova ad attivarla se il driver della scheda video si blocca mentre giochi. L’elaborazione sarà un po’ più lenta e la lettura ad alta voce sul dispositivo continuerà a usare la scheda video. Quando cambi questa impostazione, i motori si riavviano."
+    },
     "logs": {
       "open": "Apri la cartella dei log"
     }

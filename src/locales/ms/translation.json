@@ -2246,6 +2246,10 @@
       "label": "Mod keserasian AMD",
       "tooltip": "Ciri percubaan untuk kad grafik AMD. Aktifkan mod ini jika aplikasi atau permainan tiba-tiba tertutup semasa Kotomimi berjalan. Enjin akan mengelakkan bahagian pemacu kad grafik AMD yang lebih baharu yang boleh menyebabkan masalah ini. Enjin akan dimulakan semula setiap kali mod ini dihidupkan atau dimatikan."
     },
+    "processorOnly": {
+      "label": "Jalankan model dengan CPU sahaja",
+      "tooltip": "Ciri percubaan ini menggunakan CPU untuk pengecaman pertuturan, terjemahan dan maklum balas supaya kad grafik boleh digunakan untuk permainan. Cuba hidupkan pilihan ini jika pemacu kad grafik ranap semasa bermain. Pemprosesan akan jadi sedikit lebih perlahan. Bacaan teks pada peranti masih menggunakan kad grafik. Enjin akan dimulakan semula apabila pilihan ini ditukar."
+    },
     "logs": {
       "open": "Buka folder log"
     }

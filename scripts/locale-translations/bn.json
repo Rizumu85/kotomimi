@@ -839,6 +839,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "এই কম্পিউটারে ভিডিও মেমরি কম। এই পরিকল্পনায় সবচেয়ে কম মেমরি লাগে।"
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "শুধু CPU-তে মডেল চালান"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "পরীক্ষামূলক সুবিধা। কথা শনাক্তকরণ, অনুবাদ ও প্রতিক্রিয়ার কাজ CPU-তে হবে, যাতে গ্রাফিক্স কার্ড গেমের জন্য খালি থাকে। গেম চলার সময় গ্রাফিক্স ড্রাইভার ক্র্যাশ করলে এটি চালু করে দেখুন। কাজ কিছুটা ধীর হবে। ডিভাইসে লেখা পড়ে শোনাতে এখনও গ্রাফিক্স কার্ড ব্যবহার হবে। এই সেটিং বদলালে ইঞ্জিনগুলো আবার চালু হবে।"
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "এই কথায় সমস্যা চিহ্নিত করুন"

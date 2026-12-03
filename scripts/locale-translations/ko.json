@@ -839,6 +839,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "이 컴퓨터는 그래픽 메모리가 적어서 가장 가벼운 조합이 좋아요."
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "CPU로만 모델 실행"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "실험 기능입니다. 음성 인식, 번역, 피드백은 CPU로 처리해 게임이 그래픽 카드를 쓸 수 있게 합니다. 게임 중 그래픽 드라이버가 다운되면 이 옵션을 켜 보세요. 처리 속도가 다소 느려지며, 기기에서 텍스트를 읽어 주는 기능은 계속 그래픽 카드를 사용합니다. 설정을 바꾸면 엔진이 다시 시작됩니다."
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "문제가 있는 문장으로 표시"

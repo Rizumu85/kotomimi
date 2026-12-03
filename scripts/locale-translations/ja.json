@@ -839,6 +839,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "このパソコンはビデオメモリが少ないため、使用量が最も少ない構成です。"
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "CPU のみでモデルを実行"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "実験的な機能です。音声認識・翻訳・フィードバックに CPU を使い、グラフィックカードをゲームに回します。ゲーム中にグラフィックスドライバーがクラッシュする場合にお試しください。処理は少し遅くなり、端末での読み上げには引き続きグラフィックカードを使います。設定を切り替えるとエンジンが再起動します。"
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "この文の問題をマーク"

@@ -835,6 +835,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "На этом компьютере мало видеопамяти. Этот профиль занимает меньше всего."
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "Запускать модели только на CPU"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "Экспериментальный режим. Распознавание речи, перевод и обратная связь используют CPU, освобождая видеокарту для игр. Попробуйте этот режим, если во время игры сбоит драйвер видеокарты. Обработка будет чуть медленнее, а озвучивание на устройстве по-прежнему будет использовать видеокарту. При переключении режима движки перезапустятся."
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "Отметить проблему в этой фразе"

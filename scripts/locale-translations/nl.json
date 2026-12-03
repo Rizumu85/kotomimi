@@ -843,6 +843,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "Deze computer heeft weinig videogeheugen. Dit profiel gebruikt het minst."
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "Modellen alleen op de CPU draaien"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "Met deze experimentele functie gebruikt Kotomimi de CPU voor spraakherkenning, vertaling en feedback. Zo blijft de videokaart beschikbaar voor games. Probeer dit als het stuurprogramma van je videokaart tijdens het gamen crasht. De verwerking duurt wat langer. Voor lokaal voorlezen blijft Kotomimi de videokaart gebruiken. Als je deze instelling wijzigt, worden de engines opnieuw gestart."
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "Probleem met deze zin markeren"

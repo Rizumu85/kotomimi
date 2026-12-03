@@ -2246,6 +2246,10 @@
       "label": "Modo de compatibilidade AMD",
       "tooltip": "Recurso experimental para placas de vídeo AMD. Ative este modo se o app ou um jogo fechar sozinho durante o uso. Assim, os motores evitam uma parte do driver que pode causar falhas nas placas AMD mais recentes. Os motores reiniciam ao ativar ou desativar o modo."
     },
+    "processorOnly": {
+      "label": "Rodar modelos só na CPU",
+      "tooltip": "Neste modo experimental, o reconhecimento de fala, a tradução e o feedback usam a CPU, deixando a placa de vídeo livre para os jogos. Experimente se o driver de vídeo travar enquanto você joga. O processamento fica mais lento, e a leitura em voz alta no dispositivo continua usando a placa de vídeo. Os motores reiniciam ao mudar esta opção."
+    },
     "logs": {
       "open": "Abrir pasta de registros"
     }

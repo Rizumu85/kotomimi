@@ -839,6 +839,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "इस कंप्यूटर में वीडियो मेमोरी कम है। यह विकल्प सबसे कम मेमोरी लेता है।"
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "मॉडल सिर्फ़ CPU पर चलाएँ"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "यह एक प्रयोगात्मक सुविधा है। बोली की पहचान, अनुवाद और फ़ीडबैक के लिए CPU का इस्तेमाल होगा, ताकि ग्राफ़िक्स कार्ड गेम के लिए खाली रहे। अगर गेम खेलते समय ग्राफ़िक्स ड्राइवर क्रैश हो जाए, तो इसे चालू करके देखें। काम थोड़ा धीमा होगा। इस डिवाइस पर टेक्स्ट को बोलकर सुनाने के लिए अब भी ग्राफ़िक्स कार्ड का इस्तेमाल होगा। यह सेटिंग बदलने पर इंजन फिर से शुरू होंगे।"
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "इस वाक्य में समस्या चिह्नित करें"

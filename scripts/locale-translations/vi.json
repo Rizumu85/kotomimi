@@ -843,6 +843,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "Máy này có ít bộ nhớ đồ họa. Cấu hình này dùng ít nhất."
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "Chỉ dùng CPU để chạy mô hình"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "Tính năng thử nghiệm. Nhận dạng giọng nói, dịch và phản hồi sẽ chạy trên CPU để dành card đồ họa cho game. Hãy thử bật nếu trình điều khiển card đồ họa gặp lỗi khi chơi game. Xử lý sẽ chậm hơn và tính năng đọc thành tiếng trên máy vẫn dùng card đồ họa. Các bộ xử lý của ứng dụng sẽ khởi động lại khi bạn bật hoặc tắt tùy chọn này."
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "Đánh dấu câu này có vấn đề"

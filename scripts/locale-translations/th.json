@@ -839,6 +839,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "คอมเครื่องนี้มีหน่วยความจำการ์ดจอน้อย รูปแบบนี้ใช้หน่วยความจำน้อยที่สุด"
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "ใช้เฉพาะ CPU รันโมเดล"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "ฟีเจอร์ทดลองนี้ใช้ CPU สำหรับการรู้จำเสียง การแปล และการให้ข้อเสนอแนะ เพื่อให้เกมใช้การ์ดจอได้เต็มที่ ลองเปิดใช้ถ้าไดรเวอร์การ์ดจอขัดข้องระหว่างเล่นเกม การทำงานจะช้าลงเล็กน้อย ส่วนการอ่านออกเสียงบนเครื่องยังใช้การ์ดจอ เมื่อเปลี่ยนการตั้งค่านี้ เอนจินจะเริ่มทำงานใหม่"
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "ทำเครื่องหมายว่าประโยคนี้มีปัญหา"

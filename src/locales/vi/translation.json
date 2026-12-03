@@ -2246,6 +2246,10 @@
       "label": "Chế độ tương thích AMD",
       "tooltip": "Tính năng thử nghiệm dành cho card đồ họa AMD. Hãy bật chế độ này nếu ứng dụng hoặc trò chơi bị sập khi đang chạy. Các bộ xử lý sẽ tránh dùng phần dễ gây lỗi trong trình điều khiển của các card AMD đời mới. Các bộ xử lý sẽ khởi động lại khi bạn bật hoặc tắt chế độ này."
     },
+    "processorOnly": {
+      "label": "Chỉ dùng CPU để chạy mô hình",
+      "tooltip": "Tính năng thử nghiệm. Nhận dạng giọng nói, dịch và phản hồi sẽ chạy trên CPU để dành card đồ họa cho game. Hãy thử bật nếu trình điều khiển card đồ họa gặp lỗi khi chơi game. Xử lý sẽ chậm hơn và tính năng đọc thành tiếng trên máy vẫn dùng card đồ họa. Các bộ xử lý của ứng dụng sẽ khởi động lại khi bạn bật hoặc tắt tùy chọn này."
+    },
     "logs": {
       "open": "Mở thư mục nhật ký"
     }

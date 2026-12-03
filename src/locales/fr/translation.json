@@ -2246,6 +2246,10 @@
       "label": "Mode de compatibilité AMD",
       "tooltip": "Option expérimentale pour les cartes graphiques AMD. Si l’application ou un jeu plante, activez cette option pour que les moteurs évitent une partie du pilote qui peut provoquer des plantages sur les cartes AMD récentes. Les moteurs redémarrent à chaque changement de cette option."
     },
+    "processorOnly": {
+      "label": "Exécuter les modèles uniquement sur le CPU",
+      "tooltip": "Cette option expérimentale fait tourner la reconnaissance vocale, la traduction et les retours sur le CPU pour libérer la carte graphique pour les jeux. Essayez-la si le pilote graphique plante pendant que vous jouez. Le traitement est plus lent et la lecture à voix haute sur votre appareil utilise toujours la carte graphique. Les moteurs redémarrent quand vous modifiez ce réglage."
+    },
     "logs": {
       "open": "Ouvrir le dossier des journaux"
     }

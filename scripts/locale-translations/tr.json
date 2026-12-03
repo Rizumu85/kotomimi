@@ -839,6 +839,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "Bu bilgisayarın ekran kartı belleği az. Bu seçenek en az belleği kullanır."
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "Modelleri yalnızca CPU'da çalıştır"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "Bu deneysel özellik, konuşma tanıma, çeviri ve geri bildirim için CPU'yu kullanır, böylece ekran kartı oyunlara kalır. Oyun oynarken ekran kartı sürücüsü çökerse bu ayarı açmayı deneyin. İşlemler biraz yavaşlar. Cihazda sesli okuma ekran kartını kullanmaya devam eder. Ayarı değiştirdiğinizde motorlar yeniden başlar."
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "Bu cümleyi sorunlu olarak işaretle"

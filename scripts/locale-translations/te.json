@@ -839,6 +839,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "ఈ కంప్యూటర్‌లో వీడియో మెమరీ తక్కువగా ఉంది. ఈ ఎంపిక అతి తక్కువ మెమరీ వాడుతుంది."
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "మోడళ్లను CPUతో మాత్రమే నడపండి"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "ఇది ప్రయోగాత్మక సదుపాయం. మాటల గుర్తింపు, అనువాదం, అభిప్రాయం కోసం CPUని వాడుతుంది. గ్రాఫిక్స్ కార్డ్ ఆటలకు అందుబాటులో ఉంటుంది. ఆడుతున్నప్పుడు గ్రాఫిక్స్ డ్రైవర్ క్రాష్ అయితే, దీన్ని ఆన్ చేసి చూడండి. ఇది కాస్త నెమ్మదిగా పనిచేస్తుంది. మీ పరికరంలో పాఠాన్ని గొంతుతో చదవడానికి గ్రాఫిక్స్ కార్డ్‌నే వాడుతుంది. ఈ సెట్టింగ్‌ను మార్చితే ఇంజిన్లు మళ్లీ మొదలవుతాయి."
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "ఈ వాక్యంలో సమస్య ఉందని గుర్తు పెట్టు"

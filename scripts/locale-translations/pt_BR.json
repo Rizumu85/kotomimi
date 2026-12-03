@@ -839,6 +839,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "Este computador tem pouca memória de vídeo. Esta configuração usa menos."
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "Rodar modelos só na CPU"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "Neste modo experimental, o reconhecimento de fala, a tradução e o feedback usam a CPU, deixando a placa de vídeo livre para os jogos. Experimente se o driver de vídeo travar enquanto você joga. O processamento fica mais lento, e a leitura em voz alta no dispositivo continua usando a placa de vídeo. Os motores reiniciam ao mudar esta opção."
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "Marcar problema nesta frase"

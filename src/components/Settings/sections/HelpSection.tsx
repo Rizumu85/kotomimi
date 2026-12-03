@@ -11,7 +11,7 @@ import { useSetSetupWizardOpen } from '../../../stores/layoutStore';
 import { useUpdateStatus, useCheckForUpdates, useOpenUpdateDialog } from '../../../stores/updateStore';
 import { useSetUILanguage, useDiagnosticLogs, useSetDiagnosticLogs, useThemeSetting, useSetThemeSetting, useRecordSessions, useSetRecordSessions } from '../../../stores/settingsStore';
 import { openSessionRecordings } from '../../../app/sessionRecording';
-import { AmdVulkanSwitch, AudioEnginePickers } from './AudioEnginePickers';
+import { AmdVulkanSwitch, AudioEnginePickers, ProcessorOnlySwitch } from './AudioEnginePickers';
 import { useAnalytics } from '../../../lib/analytics';
 import { changeLanguageWithLoad } from '../../../locales';
 import { INTERFACE_LANGUAGES } from './interfaceLanguages';
@@ -341,6 +341,7 @@ const HelpSection: React.FC<HelpSectionProps> = ({ toggleSettings, isSessionActi
         {/* Fork: experimental choices for comparing on a computer where something runs slowly. */}
         {isElectron() && <AudioEnginePickers disabled={isSessionActive} />}
         {isElectron() && <AmdVulkanSwitch disabled={isSessionActive} />}
+        {isElectron() && <ProcessorOnlySwitch disabled={isSessionActive} />}
         {/*
           Fork: upstream's support address and discussion board are Sokuji's own, and answer for Sokuji.
           This build is not theirs to support: its one link goes to the fork's own issues.

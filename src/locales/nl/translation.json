@@ -2246,6 +2246,10 @@
       "label": "AMD-compatibiliteitsmodus",
       "tooltip": "Experimentele optie voor AMD-videokaarten. Zet deze optie aan als de app of een game tijdens gebruik crasht. De engines omzeilen dan een onderdeel van het stuurprogramma dat op nieuwere AMD-kaarten crashes kan veroorzaken. Als je deze optie aan- of uitzet, starten de engines opnieuw."
     },
+    "processorOnly": {
+      "label": "Modellen alleen op de CPU draaien",
+      "tooltip": "Met deze experimentele functie gebruikt Kotomimi de CPU voor spraakherkenning, vertaling en feedback. Zo blijft de videokaart beschikbaar voor games. Probeer dit als het stuurprogramma van je videokaart tijdens het gamen crasht. De verwerking duurt wat langer. Voor lokaal voorlezen blijft Kotomimi de videokaart gebruiken. Als je deze instelling wijzigt, worden de engines opnieuw gestart."
+    },
     "logs": {
       "open": "Map met logbestanden openen"
     }

@@ -839,6 +839,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "ذاكرة الرسوميات في هذا الكمبيوتر محدودة، وهذا الخيار يستهلك أقل قدر منها."
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "تشغيل النماذج على CPU فقط"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "ميزة تجريبية تستخدم CPU للتعرّف على الكلام والترجمة والملاحظات، وتترك بطاقة الرسوميات للألعاب. جرّبها إذا تعطّل برنامج تشغيل بطاقة الرسوميات أثناء اللعب. قد يصبح الأداء أبطأ قليلًا، وتظل القراءة الصوتية على الجهاز تستخدم بطاقة الرسوميات. يؤدي تغيير هذا الخيار إلى إعادة تشغيل المحرّكات."
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "وضع علامة على مشكلة في هذه الجملة"

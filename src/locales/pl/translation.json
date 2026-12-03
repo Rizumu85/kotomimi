@@ -2246,6 +2246,10 @@
       "label": "Tryb zgodności z kartami AMD",
       "tooltip": "Funkcja eksperymentalna dla kart graficznych AMD. Włącz ją, jeśli podczas pracy aplikacji ona lub gra się zawiesza albo niespodziewanie zamyka. W tym trybie silniki omijają część sterownika, która może powodować awarie na nowszych kartach AMD. Zmiana ustawienia uruchomi silniki ponownie."
     },
+    "processorOnly": {
+      "label": "Uruchamiaj modele tylko na CPU",
+      "tooltip": "Po włączeniu tej eksperymentalnej funkcji rozpoznawanie mowy, tłumaczenie i generowanie informacji zwrotnych korzystają z CPU, co odciąża kartę graficzną podczas gry. Wypróbuj tę opcję, jeśli sterownik karty graficznej przestaje działać w trakcie gry. Przetwarzanie będzie nieco wolniejsze. Odczyt na głos na tym urządzeniu nadal korzysta z karty graficznej. Zmiana tego ustawienia uruchomi ponownie silniki."
+    },
     "logs": {
       "open": "Otwórz folder z logami"
     }

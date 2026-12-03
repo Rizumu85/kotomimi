@@ -2246,6 +2246,10 @@
       "label": "Mode kompatibilitas AMD",
       "tooltip": "Fitur eksperimental untuk kartu grafis AMD. Aktifkan jika aplikasi atau game tiba-tiba tertutup saat fitur terjemahan berjalan. Mesin akan menghindari bagian driver yang bisa memicu masalah ini pada kartu AMD yang lebih baru. Mesin akan dimulai ulang setiap kali pengaturan ini diubah."
     },
+    "processorOnly": {
+      "label": "Jalankan model hanya di CPU",
+      "tooltip": "Fitur eksperimental ini memakai CPU untuk pengenalan suara, penerjemahan, dan umpan balik agar kartu grafis bisa dipakai untuk game. Coba aktifkan jika driver kartu grafis berhenti berfungsi saat bermain. Pemrosesan jadi sedikit lebih lambat, dan pembacaan teks di perangkat tetap memakai kartu grafis. Mesin pemrosesan akan dimulai ulang saat pengaturan ini diubah."
+    },
     "logs": {
       "open": "Buka folder log"
     }

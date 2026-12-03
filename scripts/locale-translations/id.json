@@ -839,6 +839,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "Memori grafis komputer ini terbatas. Konfigurasi ini paling hemat."
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "Jalankan model hanya di CPU"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "Fitur eksperimental ini memakai CPU untuk pengenalan suara, penerjemahan, dan umpan balik agar kartu grafis bisa dipakai untuk game. Coba aktifkan jika driver kartu grafis berhenti berfungsi saat bermain. Pemrosesan jadi sedikit lebih lambat, dan pembacaan teks di perangkat tetap memakai kartu grafis. Mesin pemrosesan akan dimulai ulang saat pengaturan ini diubah."
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "Tandai kalimat ini bermasalah"

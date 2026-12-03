@@ -835,6 +835,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "Memori video komputer ini terhad. Pilihan ini menggunakan paling sedikit memori."
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "Jalankan model dengan CPU sahaja"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "Ciri percubaan ini menggunakan CPU untuk pengecaman pertuturan, terjemahan dan maklum balas supaya kad grafik boleh digunakan untuk permainan. Cuba hidupkan pilihan ini jika pemacu kad grafik ranap semasa bermain. Pemprosesan akan jadi sedikit lebih perlahan. Bacaan teks pada peranti masih menggunakan kad grafik. Enjin akan dimulakan semula apabila pilihan ini ditukar."
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "Tandakan ayat ini bermasalah"

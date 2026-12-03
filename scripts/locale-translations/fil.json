@@ -891,6 +891,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "Kaunti ang memorya ng video ng computer na ito. Ito ang pinakamatipid dito."
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "Patakbuhin ang mga modelo sa CPU lang"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "Eksperimental na opsyon ito. Sa CPU na gagawin ang pagkilala sa sinasabi, pagsasalin, at pagbibigay ng puna para magamit ng laro ang graphics card. Subukan ito kung nagka-crash ang driver ng graphics card habang naglalaro ka. Medyo babagal ang pagproseso. Gagamit pa rin ng graphics card ang pagbasa nang malakas sa device. Magre-restart ang mga engine kapag binago mo ang setting na ito."
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "Markahang may mali ang linyang ito"

@@ -803,6 +803,27 @@ describe('a run', () => {
     ]);
   });
 
+  it('runs on the processor alone when told to, with the AMD switch left out', async () => {
+    const lines = [];
+    const log = Object.assign(() => {}, { line: (line) => lines.push(line) });
+    const { engine, world } = computer({ log, disableCoopmat: () => true, processorOnly: async () => true,
+      engineInfo: { role: 'recognition', runtime: 'audio.cpp', appVersion: '2.1', card: { name: 'RX 9060 XT', driverVersion: '32.1' } } });
+    await engine.download('m1');
+    await engine.start('m1');
+    const config = JSON.parse(fs.readFileSync(path.join(dir, 'models', 'server.json'), 'utf8'));
+    expect(config.backend).toBe('cpu');
+    const { args, options } = world.started[0];
+    expect(args.slice(-2)).toEqual(['--threads', expect.stringMatching(/^[1-4]$/)]);
+    expect(options.env).toMatchObject({ GGML_VK_VISIBLE_DEVICES: '-1', CUDA_VISIBLE_DEVICES: '-1' });
+    expect(options.env.GGML_VK_DISABLE_COOPMAT).toBeUndefined();
+    expect(lines[0]).toContain('audio.cpp 1.0.0 cpu model=m1');
+  });
+
+  it('asks llama.cpp for no layer on the card when it runs on the processor', () => {
+    expect(LLAMA_RUNTIME.launch({ model: { file: 'm.gguf' }, port: 1, key: null, threads: 4 }))
+      .toEqual(['-m', 'm.gguf', '--host', '127.0.0.1', '--port', '1', '-ngl', '0', '--device', 'none', '-t', '4', '-c', '4096', '--no-webui', '--no-slots']);
+  });
+
   it('refuses a model that is not downloaded, in words', async () => {
     const { world, engine } = computer();
     expect((await engine.start('m1')).run).toMatchObject({ state: 'failed', model: 'm1', tail: 'The model is not downloaded.' });

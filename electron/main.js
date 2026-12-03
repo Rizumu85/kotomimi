@@ -1558,7 +1558,7 @@ void adapter.then((card) => {
  * Fork: the user's own choice of audio.cpp build and of the voice's speed mode (Help's experimental pickers), kept
  * beside the settings so the main process has it before any page asks.
  */
-const AUDIO_PREFS = { build: ['auto', 'cuda', 'vulkan'], disableCoopmat: [true, false] };
+const AUDIO_PREFS = { build: ['auto', 'cuda', 'vulkan'], disableCoopmat: [true, false], processorOnly: [true, false] };
 const audioPrefsFile = () => path.join(app.getPath('userData'), 'audio-engine.json');
 const audioPrefs = () => {
   try {
@@ -1577,9 +1577,16 @@ const amdVulkanState = async () => {
   const amd = (await adapter)?.amd === true;
   return { amd, on: amd && prefs.disableCoopmat === true };
 };
+/**
+ * Fork: recognition, translation and feedback on the processor alone, the card left to a game (Help's experimental
+ * switch, Windows). The voice keeps the card: on a Ryzen 5 5600X the 0.6B took four times a sentence's length to speak
+ * it on the processor, at 4 threads or 10 (2026-12-03).
+ */
+const processorOnlyState = () => (process.platform === 'win32' ? { on: prefs.processorOnly === true } : null);
 const engineOptions = (role, runtime) => ({
   engineInfo: { role, runtime, appVersion: app.getVersion(), card: adapter },
   disableCoopmat: async () => (await amdVulkanState()).on,
+  ...(role === 'voice' ? {} : { processorOnly: async () => processorOnlyState()?.on === true }),
 });
 ipcMain.handle('model-memory:get', async () => (await adapter)?.memoryMB ?? null);
 /** What the pickers show: offered only on Windows, the CUDA build only where the card and its driver take it. */
@@ -1607,6 +1614,19 @@ ipcMain.handle('amd-vulkan:set', (_, args) => {
     saveEnginePrefs();
     await Promise.all([nativeEngine, nativeVoice, nativeTranslator, nativeCoach].map((engine) => engine?.stop()));
     return amdVulkanState();
+  });
+  audioSwitch = done.catch(() => undefined);
+  return done;
+});
+ipcMain.handle('processor-only:get', processorOnlyState);
+ipcMain.handle('processor-only:set', (_, args) => {
+  const done = audioSwitch.then(async () => {
+    const state = processorOnlyState();
+    if (!state || typeof args?.on !== 'boolean' || args.on === state.on) return state;
+    prefs.processorOnly = args.on;
+    saveEnginePrefs();
+    await Promise.all([nativeEngine, nativeTranslator, nativeCoach].map((engine) => engine?.stop()));
+    return processorOnlyState();
   });
   audioSwitch = done.catch(() => undefined);
   return done;

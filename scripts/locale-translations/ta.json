@@ -839,6 +839,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "இந்தக் கணினியில் வரைகலை நினைவகம் குறைவு. இந்தத் திட்டமே மிகக் குறைவாகப் பயன்படுத்தும்."
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "CPU-வில் மட்டும் மாதிரிகளை இயக்கவும்"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "இது ஒரு சோதனை அம்சம். பேச்சை அடையாளம் காணுதல், மொழிபெயர்ப்பு, பின்னூட்டம் ஆகியவை CPU-வில் இயங்கும். இதனால் கிராபிக்ஸ் கார்டை விளையாட்டுகள் பயன்படுத்தலாம். விளையாடும்போது கிராபிக்ஸ் டிரைவர் செயலிழந்தால், இதை இயக்கிப் பாருங்கள். செயலாக்கம் சற்றே மெதுவாக இருக்கும். உங்கள் சாதனத்தில் உரையைச் சத்தமாக வாசிக்கும் அம்சம் தொடர்ந்து கிராபிக்ஸ் கார்டைப் பயன்படுத்தும். இந்த அமைப்பை மாற்றினால், செயலாக்க இயந்திரங்கள் மீண்டும் தொடங்கும்."
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "இந்த வரியில் பிழை உள்ளதாகக் குறி"

@@ -2246,6 +2246,10 @@
       "label": "Kompatibilitetsläge för AMD",
       "tooltip": "Experimentellt läge för AMD-grafikkort. Slå på det om appen eller ett spel kraschar när översättningen körs. Motorerna undviker då den del av drivrutinen som kan orsaka krascher på nyare AMD-kort. Motorerna startas om när du ändrar inställningen."
     },
+    "processorOnly": {
+      "label": "Kör modellerna enbart på CPU",
+      "tooltip": "Med den här experimentella funktionen körs taligenkänning, översättning och återkoppling på CPU så att grafikkortet avlastas för spel. Prova att slå på den om grafikdrivrutinen kraschar medan du spelar. Det går lite långsammare och lokal uppläsning använder fortfarande grafikkortet. Motorerna startas om när du ändrar inställningen."
+    },
     "logs": {
       "open": "Öppna loggmappen"
     }

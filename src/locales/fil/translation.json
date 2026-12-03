@@ -2246,6 +2246,10 @@
       "label": "Mode para sa AMD",
       "tooltip": "Eksperimental na opsyon para sa mga AMD graphics card. I-on ito kung biglang nagsasara ang app o laro habang ginagamit ang Kotomimi. Iiwasan ng mga engine ang bahagi ng driver na puwedeng magdulot ng ganitong problema sa mga mas bagong AMD card. Muling magsisimula ang mga engine kapag binago ang setting na ito."
     },
+    "processorOnly": {
+      "label": "Patakbuhin ang mga modelo sa CPU lang",
+      "tooltip": "Eksperimental na opsyon ito. Sa CPU na gagawin ang pagkilala sa sinasabi, pagsasalin, at pagbibigay ng puna para magamit ng laro ang graphics card. Subukan ito kung nagka-crash ang driver ng graphics card habang naglalaro ka. Medyo babagal ang pagproseso. Gagamit pa rin ng graphics card ang pagbasa nang malakas sa device. Magre-restart ang mga engine kapag binago mo ang setting na ito."
+    },
     "logs": {
       "open": "Buksan ang folder ng mga log"
     }

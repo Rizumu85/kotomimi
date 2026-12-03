@@ -14,7 +14,38 @@ interface AudioEngineState { cudaCapable: boolean; build: Build; using: 'cuda' |
 
 const electron = () => (window as unknown as { electron?: { invoke(channel: string, data?: unknown): Promise<unknown> } }).electron;
 
-interface AmdVulkanState { amd: boolean; on: boolean }
+interface SwitchState { on: boolean }
+
+/** A switch the main process keeps (`<channel>:get`, `<channel>:set`), which answers its state; null where it has none. */
+function useMainSwitch<T extends SwitchState>(channel: string) {
+  const [state, setState] = useState<T | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let gone = false;
+    void electron()?.invoke(`${channel}:get`).then((got) => { if (!gone) setState((got as T | null) ?? null); }).catch(() => undefined);
+    return () => { gone = true; };
+  }, [channel]);
+  const flip = () => {
+    if (!state) return;
+    setBusy(true);
+    void electron()?.invoke(`${channel}:set`, { on: !state.on })
+      .then((got) => { if (got) setState(got as T); })
+      .catch(() => undefined)
+      .finally(() => setBusy(false));
+  };
+  return { state, busy, flip };
+}
+
+function EngineSwitch({ on, disabled, onFlip, label, tooltip }: { on: boolean; disabled: boolean; onFlip: () => void; label: string; tooltip: string }) {
+  return (
+    <Tooltip content={tooltip} position="top">
+      <button type="button" role="switch" aria-checked={on} className={`help-link help-link--toggle${on ? ' is-on' : ''}`} onClick={onFlip} disabled={disabled}>
+        <span className="help-link__switch" aria-hidden="true" />
+        <span>{label}</span>
+      </button>
+    </Tooltip>
+  );
+}
 
 /**
  * Fork: an experimental switch on a computer with an AMD graphics card (Windows): the engines leave out the Vulkan path
@@ -23,28 +54,32 @@ interface AmdVulkanState { amd: boolean; on: boolean }
  */
 export function AmdVulkanSwitch({ disabled }: { disabled: boolean }) {
   const { t } = useTranslation();
-  const [state, setState] = useState<AmdVulkanState | null>(null);
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    let gone = false;
-    void electron()?.invoke('amd-vulkan:get').then((got) => { if (!gone) setState((got as AmdVulkanState | null) ?? null); }).catch(() => undefined);
-    return () => { gone = true; };
-  }, []);
+  const { state, busy, flip } = useMainSwitch<SwitchState & { amd: boolean }>('amd-vulkan');
   if (!state?.amd) return null;
-  const flip = () => {
-    setBusy(true);
-    void electron()?.invoke('amd-vulkan:set', { on: !state.on })
-      .then((got) => { if (got) setState(got as AmdVulkanState); })
-      .catch(() => undefined)
-      .finally(() => setBusy(false));
-  };
   return (
-    <Tooltip content={t('fork.amdVulkan.tooltip', 'Experimental, for AMD graphics cards: if the app or games crash while it runs, turn this on. The engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.')} position="top">
-      <button type="button" role="switch" aria-checked={state.on} className={`help-link help-link--toggle${state.on ? ' is-on' : ''}`} onClick={flip} disabled={disabled || busy}>
-        <span className="help-link__switch" aria-hidden="true" />
-        <span>{t('fork.amdVulkan.label', 'AMD compatibility mode')}</span>
-      </button>
-    </Tooltip>
+    <EngineSwitch
+      on={state.on} disabled={disabled || busy} onFlip={flip}
+      label={t('fork.amdVulkan.label', 'AMD compatibility mode')}
+      tooltip={t('fork.amdVulkan.tooltip', 'Experimental, for AMD graphics cards. If the app or a game crashes while it runs, turn this on: the engines avoid a part of the driver that can crash on newer AMD cards. A change restarts the engines.')}
+    />
+  );
+}
+
+/**
+ * Fork: an experimental switch (Windows): recognition, translation and feedback on the processor alone, the card left
+ * to a game, for a card whose driver resets when both use it (electron/main.js). The voice keeps the card. Not while a
+ * session runs: a change starts the engines again.
+ */
+export function ProcessorOnlySwitch({ disabled }: { disabled: boolean }) {
+  const { t } = useTranslation();
+  const { state, busy, flip } = useMainSwitch<SwitchState>('processor-only');
+  if (!state) return null;
+  return (
+    <EngineSwitch
+      on={state.on} disabled={disabled || busy} onFlip={flip}
+      label={t('fork.processorOnly.label', 'Run models on the CPU')}
+      tooltip={t('fork.processorOnly.tooltip', 'Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.')}
+    />
   );
 }
 

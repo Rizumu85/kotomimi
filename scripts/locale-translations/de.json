@@ -843,6 +843,14 @@
     "en": "This computer has little video memory: the plan that takes least.",
     "text": "Dieser Computer hat wenig Grafikspeicher. Dieses Profil braucht am wenigsten."
   },
+  "fork.processorOnly.label": {
+    "en": "Run models on the CPU",
+    "text": "Modelle nur auf der CPU ausführen"
+  },
+  "fork.processorOnly.tooltip": {
+    "en": "Experimental: recognition, translation and feedback run on the CPU, leaving the graphics card to games. Try it if the graphics driver crashes while a game runs. Slower; the on-device voice still uses the graphics card. A change restarts the engines.",
+    "text": "Diese experimentelle Funktion nutzt für Spracherkennung, Übersetzung und Feedback die CPU. So bleibt die Grafikkarte für Spiele frei. Aktiviere die Option, wenn der Grafiktreiber beim Spielen abstürzt. Die Verarbeitung läuft dann etwas langsamer. Die lokale Sprachausgabe nutzt weiterhin die Grafikkarte. Beim Umschalten werden die Engines neu gestartet."
+  },
   "fork.recording.mark": {
     "en": "Mark this line as wrong",
     "text": "Diesen Satz als fehlerhaft markieren"

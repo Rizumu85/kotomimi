@@ -2246,6 +2246,10 @@
       "label": "AMD uyumluluk modu",
       "tooltip": "AMD ekran kartları için deneysel bir özellik. Çalışma sırasında uygulama veya oyun çökerse bu modu açın. Böylece motorlar, yeni AMD ekran kartlarının sürücüsünde çökmeye yol açabilen bölümü kullanmaz. Bu ayarı değiştirdiğinizde motorlar yeniden başlar."
     },
+    "processorOnly": {
+      "label": "Modelleri yalnızca CPU'da çalıştır",
+      "tooltip": "Bu deneysel özellik, konuşma tanıma, çeviri ve geri bildirim için CPU'yu kullanır, böylece ekran kartı oyunlara kalır. Oyun oynarken ekran kartı sürücüsü çökerse bu ayarı açmayı deneyin. İşlemler biraz yavaşlar. Cihazda sesli okuma ekran kartını kullanmaya devam eder. Ayarı değiştirdiğinizde motorlar yeniden başlar."
+    },
     "logs": {
       "open": "Günlük klasörünü aç"
     }

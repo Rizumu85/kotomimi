@@ -2246,6 +2246,10 @@
       "label": "AMD-Kompatibilitätsmodus",
       "tooltip": "Experimentell, für AMD-Grafikkarten. Aktiviere den Modus, wenn die App oder ein Spiel während der Nutzung abstürzt. Die Engines umgehen dann einen Teil des Treibers, der bei neueren AMD-Grafikkarten Abstürze verursachen kann. Beim Umschalten starten die Engines neu."
     },
+    "processorOnly": {
+      "label": "Modelle nur auf der CPU ausführen",
+      "tooltip": "Diese experimentelle Funktion nutzt für Spracherkennung, Übersetzung und Feedback die CPU. So bleibt die Grafikkarte für Spiele frei. Aktiviere die Option, wenn der Grafiktreiber beim Spielen abstürzt. Die Verarbeitung läuft dann etwas langsamer. Die lokale Sprachausgabe nutzt weiterhin die Grafikkarte. Beim Umschalten werden die Engines neu gestartet."
+    },
     "logs": {
       "open": "Protokollordner öffnen"
     }
