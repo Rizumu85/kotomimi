@@ -104,6 +104,20 @@ describe("Qwen LiveTranslate's segments (spec §6)", () => {
     expect(all[all.length - 1]).toEqual(['audio', { ref: 1, samples: 100 }]);
   });
 
+  it('forgets old completed items while retaining the recent turn window', () => {
+    const { s, log } = segments();
+    for (let i = 0; i < 5; i += 1) {
+      const id = `t${i}`;
+      s.text(id, 'translation', `turn ${i}`);
+      s.done(id, 'translation', `turn ${i}`);
+    }
+    const before = log.length;
+    s.audio('t0', pcm(10));
+    expect(log).toHaveLength(before);
+    s.audio('t4', pcm(10));
+    expect(log[log.length - 1]).toEqual({ kind: 'audio', payload: expect.objectContaining({ ref: 5 }) });
+  });
+
   describe('karaoke: a phrase is the words before its audio (the recorded runs, 2026-10-14)', () => {
     it("fills a phrase once the next phrase's words come: its text tiled over the audio that followed it, by samples", () => {
       const { s, log } = segments();

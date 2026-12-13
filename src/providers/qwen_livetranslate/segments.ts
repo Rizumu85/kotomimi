@@ -50,9 +50,13 @@ interface Item {
   spoken: boolean;
 }
 
+/** Keep enough completed items for the current turn and the immediately preceding one. */
+const MAX_COMPLETED_ITEMS = 4;
+
 export class QwenSegments {
   private nextRef = 1;
   private readonly items = new Map<string, Item>();
+  private readonly retired = new Set<string>();
   private stopped = false;
 
   constructor(private readonly o: QwenSegmentsOptions) {}
@@ -135,12 +139,33 @@ export class QwenSegments {
   /** The item by id, made at its first mention; null after stop, or for an id named for the other side (a malformed event). */
   private item(itemId: string, side: Side): Item | null {
     if (this.stopped) return null;
+    if (this.retired.has(itemId)) return null;
     let it = this.items.get(itemId);
     if (!it) {
       it = { side, text: '', shown: '', stated: false, closed: false, samples: [], phraseText: 0, phraseAudio: 0, ranges: new Map(), spoken: false };
       this.items.set(itemId, it);
     }
     return it.side === side ? it : null;
+  }
+
+  /** Completed items can receive a late final/audio event, so retain a small recent window. */
+  private prune(): void {
+    let completed = 0;
+    for (const it of this.items.values()) if (it.closed) completed += 1;
+    while (completed > MAX_COMPLETED_ITEMS) {
+      let itemId: string | undefined;
+      for (const [candidate, it] of this.items) {
+        if (it.closed) {
+          itemId = candidate;
+          break;
+        }
+      }
+      if (itemId === undefined) return;
+      this.items.delete(itemId);
+      this.retired.add(itemId);
+      if (this.retired.size > MAX_COMPLETED_ITEMS) this.retired.delete(this.retired.values().next().value as string);
+      completed -= 1;
+    }
   }
 
   /** The snapshot, when it changed: a segment opens with its first words, so blank text opens nothing. */
@@ -163,9 +188,13 @@ export class QwenSegments {
 
   private close(it: Item): void {
     it.closed = true;
-    if (it.ref === undefined) return;
+    if (it.ref === undefined) {
+      this.prune();
+      return;
+    }
     // A translation that opened before its heard item was named states its origin now.
     this.o.sink.segmentClosed(!it.stated && it.source !== undefined ? { ref: it.ref, origin: it.source } : { ref: it.ref });
+    this.prune();
   }
 
   /** The current phrase's text, tiled over its audio by samples; the next phrase begins after both. A phrase with no words or no audio states nothing. */

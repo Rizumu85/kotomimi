@@ -10,6 +10,7 @@ export interface ReleaseFailure {
 interface Entry {
   name: string;
   release: () => Promise<void> | void;
+  active: boolean;
 }
 
 /**
@@ -38,16 +39,23 @@ export class ResourceStack {
    * instead: a resource that finished opening after a cancel is closed, never
    * kept.
    */
-  defer(name: string, release: () => Promise<void> | void): void {
+  defer(name: string, release: () => Promise<void> | void): () => void {
+    const entry: Entry = { name, release, active: true };
     if (this.abandoned) {
-      this.fireNow({ name, release });
-      return;
+      this.fireNow(entry);
+      return () => {};
     }
     if (this.unwinding) {
-      void this.release({ name, release });
-      return;
+      void this.release(entry);
+      return () => {};
     }
-    this.entries.push({ name, release });
+    this.entries.push(entry);
+    return () => {
+      if (!entry.active) return;
+      entry.active = false;
+      const index = this.entries.indexOf(entry);
+      if (index >= 0) this.entries.splice(index, 1);
+    };
   }
 
   /** Releases everything, last pushed first. Every call returns the same promise. */
@@ -64,7 +72,9 @@ export class ResourceStack {
   abandon(): void {
     this.abandoned = true;
     this.unwinding ??= Promise.resolve();
-    for (let entry = this.entries.pop(); entry; entry = this.entries.pop()) this.fireNow(entry);
+    for (let entry = this.entries.pop(); entry; entry = this.entries.pop()) {
+      if (entry.active) this.fireNow(entry);
+    }
   }
 
   /** Starts `entry`'s release now, on this stack; a throw or a rejection is reported, never awaited. */
@@ -79,6 +89,7 @@ export class ResourceStack {
 
   private async run(): Promise<void> {
     for (let entry = this.entries.pop(); entry; entry = this.entries.pop()) {
+      if (!entry.active) continue;
       await this.release(entry);
     }
   }

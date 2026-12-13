@@ -57,6 +57,8 @@ export const UPLOAD_TIMEOUT_MS = 60_000;
 /** A service too busy to answer (too many requests, overloaded, timed out at its end) is asked once more, after this. */
 export const BUSY_WAIT_MS = 1000;
 const BUSY = new Set([429, 503, 504]);
+/** Once this many stretches are waiting, the backlog is folded into one upload. */
+export const MAX_PENDING_UPLOADS = 4;
 
 export const appVad = (): VadWorker => new Worker(new URL('../../lib/local-inference/workers/native-vad.worker.ts', import.meta.url), { type: 'module' }) as unknown as VadWorker;
 
@@ -103,6 +105,18 @@ const joined = (chunks: readonly Int16Array[]): Int16Array => {
   return out;
 };
 
+/** Waiting stretches stay distinct by a short pause when a slow recognizer makes them one upload. */
+const joinedWithSilence = (chunks: readonly Int16Array[], sampleRate: number): Int16Array => {
+  if (chunks.length < 2) return chunks[0] ?? new Int16Array();
+  const silence = new Int16Array(Math.round(0.3 * sampleRate));
+  const parts: Int16Array[] = [];
+  chunks.forEach((chunk, index) => {
+    if (index > 0) parts.push(silence);
+    parts.push(chunk);
+  });
+  return joined(parts);
+};
+
 /** Fork: at the quick pace (`AdapterSession.pace`), a stretch is sent once it is this long, the speaker still talking. */
 export const QUICK_STRETCH_SECONDS = 6;
 
@@ -124,7 +138,8 @@ export function createApiAsr(options: ApiAsrOptions): AsrLike {
   /** Fork: at the quick pace, how long the stretch being spoken may grow before it is sent, in samples; 0, as long as the detector lets it. */
   let quickAt = 0;
   /** One request at a time, in the order spoken. */
-  let queue: Promise<void> = Promise.resolve();
+  const pending: Array<{ samples: Int16Array; sampleRate: number }> = [];
+  let processing = false;
 
   const asr: AsrLike = {
     onPartialResult: null,
@@ -212,6 +227,7 @@ export function createApiAsr(options: ApiAsrOptions): AsrLike {
 
     dispose() {
       stop.abort();
+      pending.length = 0;
       worker?.postMessage({ type: 'dispose' });
       worker?.terminate();
       worker = null;
@@ -223,84 +239,104 @@ export function createApiAsr(options: ApiAsrOptions): AsrLike {
   /** One stretch of speech, up to the API and back as its text. */
   function send(said: Int16Array, endsInPause = true) {
     const trimmed = endsInPause ? said.subarray(0, Math.max(Math.ceil(0.2 * rate), said.length - Math.round(tailTrimSeconds * rate))) : said;
-    const sampleRate = rate;
-    queue = queue.then(async () => {
-      if (stop.signal.aborted) return;
-      const started = now();
-      const wav = wavOf(trimmed, sampleRate).buffer as ArrayBuffer;
-      const among = options.among ?? [];
-      // Stopped with the recognizer, or given up on once the time is up: the body's reading included.
-      const attempt = new AbortController();
-      const onStop = () => attempt.abort();
-      stop.signal.addEventListener('abort', onStop, { once: true });
-      let late = false;
-      const cancelTimer = clock.setTimeout(() => { late = true; attempt.abort(); }, UPLOAD_TIMEOUT_MS);
-      try {
-        const upload = (told: string | undefined) => {
-          const form = new FormData();
-          form.append('file', new Blob([wav], { type: 'audio/wav' }), 'speech.wav');
-          if (!bare) {
-            form.append('model', options.model);
-            form.append('response_format', 'json');
-            if (told) form.append('language', told);
-          }
-          return options.fetch(transcriptionsUrl(options.baseUrl), {
-            method: 'POST',
-            // With no key, a phone's where its owner set one (`phoneKeys.ts`), else the placeholder: a LocalAI refuses a
-            // page's upload that carries no Authorization header (`NO_KEY`).
-            headers: { Authorization: `Bearer ${options.key || phoneKey(options.baseUrl) || NO_KEY}` },
-            body: form,
-            signal: attempt.signal,
-          });
-        };
-        let response = await upload(language);
-        if (BUSY.has(response.status)) {
-          // Its answer is let go of unread: nothing of it is used, and the connection is not held for it.
-          void response.body?.cancel().catch(() => undefined);
-          // The wait ends with the attempt: a recognizer stopped meanwhile leaves no timer behind.
-          await new Promise<void>((resolve) => {
-            const cancel = clock.setTimeout(resolve, BUSY_WAIT_MS);
-            attempt.signal.addEventListener('abort', () => { cancel(); resolve(); }, { once: true });
-          });
-          response = await upload(language);
-        }
-        if (!response.ok) {
-          const said = (await response.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200);
-          asr.onError?.(`The speech recognition API answered HTTP ${response.status}${said ? `: ${said}` : ''}`);
-          return;
-        }
-        const body = (await response.json()) as { text?: unknown; language?: unknown } | null;
-        let text = String(body?.text ?? '').trim();
-        // A language supplied in the request may only be echoed back, as with the native engine's readWhole.
-        let heard = !language && typeof body?.language === 'string' && parseCode(body.language)?.kind === 'tag' ? body.language : undefined;
-        // Fork: named outside the speaker's languages: sent again, told their others in turn; where no reading comes
-        // out in a script of theirs, the first is handed over as a mishearing (`namedAmong`, `hearingPlan.ts`).
-        let first: { text: string; language?: string } | null = null;
-        if (text && among.length > 1 && (namedOutside(heard, among) || writtenOutside(text, among))) {
-          first = { text, ...(heard ? { language: heard } : {}) };
-          text = '';
-          heard = undefined;
-          // A recognizer that is told no language would only say the same again.
-          for (const told of bare ? [] : readAgainIn(among)) {
-            const second = await upload(told);
-            if (!second.ok) break;
-            const read = String(((await second.json()) as { text?: unknown } | null)?.text ?? '').trim();
-            if (read && !writtenOutside(read, among)) { text = read; first = null; break; }
-          }
-        }
-        const timed = { durationMs: Math.round((trimmed.length / sampleRate) * 1000), recognitionTimeMs: now() - started };
-        if (first) asr.onResult?.({ text: first.text, ...timed, ...(first.language ? { language: first.language } : {}), misheard: true });
-        else if (text) asr.onResult?.({ text, ...timed, ...(heard ? { language: heard } : {}) });
-      } catch (error) {
-        if (stop.signal.aborted) return;
-        asr.onError?.(late
-          ? `The speech recognition API did not answer within ${UPLOAD_TIMEOUT_MS / 1000} s.`
-          : `The speech recognition API could not be reached: ${error instanceof Error ? error.message : String(error)}`);
-      } finally {
-        cancelTimer();
-        stop.signal.removeEventListener('abort', onStop);
+    pending.push({ samples: trimmed.slice(), sampleRate: rate });
+    if (pending.length > MAX_PENDING_UPLOADS) {
+      const sampleRate = pending[0].sampleRate;
+      const merged = joinedWithSilence(pending.map((item) => item.samples), sampleRate);
+      pending.splice(0, pending.length, { samples: merged, sampleRate });
+    }
+    void pump();
+  }
+
+  async function pump(): Promise<void> {
+    if (processing) return;
+    processing = true;
+    try {
+      while (pending.length > 0 && !stop.signal.aborted) {
+        const next = pending.shift()!;
+        await recognize(next.samples, next.sampleRate);
       }
-    });
+    } finally {
+      processing = false;
+    }
+  }
+
+  async function recognize(trimmed: Int16Array, sampleRate: number): Promise<void> {
+    if (stop.signal.aborted) return;
+    const started = now();
+    const wav = wavOf(trimmed, sampleRate).buffer as ArrayBuffer;
+    const among = options.among ?? [];
+    // Stopped with the recognizer, or given up on once the time is up: the body's reading included.
+    const attempt = new AbortController();
+    const onStop = () => attempt.abort();
+    stop.signal.addEventListener('abort', onStop, { once: true });
+    let late = false;
+    const cancelTimer = clock.setTimeout(() => { late = true; attempt.abort(); }, UPLOAD_TIMEOUT_MS);
+    try {
+      const upload = (told: string | undefined) => {
+        const form = new FormData();
+        form.append('file', new Blob([wav], { type: 'audio/wav' }), 'speech.wav');
+        if (!bare) {
+          form.append('model', options.model);
+          form.append('response_format', 'json');
+          if (told) form.append('language', told);
+        }
+        return options.fetch(transcriptionsUrl(options.baseUrl), {
+          method: 'POST',
+          // With no key, a phone's where its owner set one (`phoneKeys.ts`), else the placeholder: a LocalAI refuses a
+          // page's upload that carries no Authorization header (`NO_KEY`).
+          headers: { Authorization: `Bearer ${options.key || phoneKey(options.baseUrl) || NO_KEY}` },
+          body: form,
+          signal: attempt.signal,
+        });
+      };
+      let response = await upload(language);
+      if (BUSY.has(response.status)) {
+        // Its answer is let go of unread: nothing of it is used, and the connection is not held for it.
+        void response.body?.cancel().catch(() => undefined);
+        // The wait ends with the attempt: a recognizer stopped meanwhile leaves no timer behind.
+        await new Promise<void>((resolve) => {
+          const cancel = clock.setTimeout(resolve, BUSY_WAIT_MS);
+          attempt.signal.addEventListener('abort', () => { cancel(); resolve(); }, { once: true });
+        });
+        response = await upload(language);
+      }
+      if (!response.ok) {
+        const said = (await response.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200);
+        asr.onError?.(`The speech recognition API answered HTTP ${response.status}${said ? `: ${said}` : ''}`);
+        return;
+      }
+      const body = (await response.json()) as { text?: unknown; language?: unknown } | null;
+      let text = String(body?.text ?? '').trim();
+      // A language supplied in the request may only be echoed back, as with the native engine's readWhole.
+      let heard = !language && typeof body?.language === 'string' && parseCode(body.language)?.kind === 'tag' ? body.language : undefined;
+      // Fork: named outside the speaker's languages: sent again, told their others in turn; where no reading comes
+      // out in a script of theirs, the first is handed over as a mishearing (`namedAmong`, `hearingPlan.ts`).
+      let first: { text: string; language?: string } | null = null;
+      if (text && among.length > 1 && (namedOutside(heard, among) || writtenOutside(text, among))) {
+        first = { text, ...(heard ? { language: heard } : {}) };
+        text = '';
+        heard = undefined;
+        // A recognizer that is told no language would only say the same again.
+        for (const told of bare ? [] : readAgainIn(among)) {
+          const second = await upload(told);
+          if (!second.ok) break;
+          const read = String(((await second.json()) as { text?: unknown } | null)?.text ?? '').trim();
+          if (read && !writtenOutside(read, among)) { text = read; first = null; break; }
+        }
+      }
+      const timed = { durationMs: Math.round((trimmed.length / sampleRate) * 1000), recognitionTimeMs: now() - started };
+      if (first) asr.onResult?.({ text: first.text, ...timed, ...(first.language ? { language: first.language } : {}), misheard: true });
+      else if (text) asr.onResult?.({ text, ...timed, ...(heard ? { language: heard } : {}) });
+    } catch (error) {
+      if (stop.signal.aborted) return;
+      asr.onError?.(late
+        ? `The speech recognition API did not answer within ${UPLOAD_TIMEOUT_MS / 1000} s.`
+        : `The speech recognition API could not be reached: ${error instanceof Error ? error.message : String(error)}`);
+    } finally {
+      cancelTimer();
+      stop.signal.removeEventListener('abort', onStop);
+    }
   }
 
   return asr;

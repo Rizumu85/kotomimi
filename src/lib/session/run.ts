@@ -151,6 +151,8 @@ export class Run {
   private readonly followers = new Set<{ leg: LegName; follow(request: StartRequest<unknown, unknown>): void }>();
   /** Fork: each session's one stop: a session a retarget replaced is stopped then, and not again as the run unwinds. */
   private readonly stops = new WeakMap<AdapterSession, Promise<void>>();
+  /** Removes a retired session's stack entry once its replacement has stopped it. */
+  private readonly sessionReleases = new WeakMap<AdapterSession, () => void>();
   /** The promise of `open()`'s own body; `close()` waits for it (bounded) before it unwinds (F3). */
   private opening: Promise<void> | null = null;
   /** Every leg's open still in flight — a source, an adapter's start: `close()` waits for all of them, not just the first to fail. */
@@ -158,8 +160,13 @@ export class Run {
 
   /** Keeps `task` among the opens `close()` waits for. */
   private opened<T>(task: Promise<T>): Promise<T> {
-    this.legOpens.push(task);
-    return task;
+    const tracked = task.finally(() => {
+      const index = this.legOpens.indexOf(tracked);
+      if (index >= 0) this.legOpens.splice(index, 1);
+    });
+    tracked.catch(() => {});
+    this.legOpens.push(tracked);
+    return tracked;
   }
 
   /** `host` is a factory because the runner's host closes over the run it serves. */
@@ -514,7 +521,7 @@ export class Run {
       stage = 'adapter';
       this.setLegState(leg, 'opening');
       const session = await this.shape.provider.start(request, this.eventsFor(leg));
-      this.stack.defer(`${leg} session`, () => this.stopOnce(session));
+      this.sessionReleases.set(session, this.stack.defer(`${leg} session`, () => this.stopOnce(session)));
       this.throwIfAborted();
       this.connect(leg, source, session);
     } catch (error) {
@@ -833,7 +840,7 @@ export class Run {
     this.opened(start);
     void start.then((session) => {
       if (this.signal.aborted) void this.stopOnce(session).catch(() => undefined);
-      else this.stack.defer(`${leg} session`, () => this.stopOnce(session));
+      else this.sessionReleases.set(session, this.stack.defer(`${leg} session`, () => this.stopOnce(session)));
     }, () => undefined);
     return this.untilAborted(start);
   }
@@ -951,7 +958,14 @@ export class Run {
     for (const ref of was?.open ?? []) conversation?.apply({ kind: 'segmentClosed', payload: { ref } });
     was?.open.clear();
     if (before) {
-      void this.stopOnce(before).catch((error) => reportWarning('SessionRunner', `Stopping the ${leg} session the new languages replaced failed: ${describeCause(error)}`, { cause: error, dedupeKey: `retarget:${leg}:stop` }));
+      const stopping = this.stopOnce(before);
+      void stopping.then(
+        () => this.sessionReleases.get(before)?.(),
+        (error) => {
+          this.sessionReleases.get(before)?.();
+          reportWarning('SessionRunner', `Stopping the ${leg} session the new languages replaced failed: ${describeCause(error)}`, { cause: error, dedupeKey: `retarget:${leg}:stop` });
+        },
+      );
     }
     if (this.legStates.get(leg) !== 'live') this.setLegState(leg, 'live');
     // What it said while it started, now that it is the leg's.

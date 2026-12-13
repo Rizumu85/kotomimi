@@ -608,6 +608,8 @@ function createWindow() {
   mainWindow.on('show', () => autostart.wake());
   captionShare.attachWindow(mainWindow);
   closeHandshake.attachWindow(mainWindow);
+  const lanContents = mainWindow.webContents;
+  mainWindow.on('closed', () => { void stopLanServer(lanContents); });
   mainWindow.on('close', (event) => closeHandshake.onWindowClose(event));
 
   // Set custom User Agent for the window
@@ -1405,6 +1407,8 @@ ipcMain.handle('ws-headers-clear', (event, args) => {
 // Fork: sharing this computer's models on the local network (electron/lan-server.js). This process
 // holds the listening socket; the page, where the models run, answers everything that comes in.
 let lanServer = null;
+let lanOwner = null;
+let lanGeneration = 0;
 // Fork: the recordings devices hand over for this computer's cloning voice model to speak from (lent-voices.js):
 // kept only while sharing is on, never among this computer's own voices.
 let lentVoices = null;
@@ -1412,51 +1416,77 @@ const getLentVoices = () => {
   lentVoices ??= createLentVoices({ dir: path.join(app.getPath('temp'), 'kotomimi-lent-voices') });
   return lentVoices;
 };
-app.on('will-quit', () => { lentVoices?.clear(); });
+app.on('will-quit', () => { void stopLanServer(); });
 const toPage = (channel, payload) => {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload);
 };
-const stopLanServer = async () => {
+const toLanPage = (owner, generation, channel, payload) => {
+  if (lanOwner !== owner || lanGeneration !== generation || owner.isDestroyed?.()) return;
+  owner.send(channel, payload);
+};
+const closeLanServer = async () => {
   const running = lanServer;
   lanServer = null;
   if (running) await running.close();
-  lentVoices?.clear();
+};
+const stopLanServer = async (owner = null) => {
+  if (owner && owner !== lanOwner) return;
+  const generation = ++lanGeneration;
+  lanOwner = null;
+  await closeLanServer();
+  if (lanGeneration === generation) lentVoices?.clear();
 };
 
-ipcMain.handle('lan:start', async (event, args) => {
-  await stopLanServer();
-  // What an earlier run left behind when it did not end by itself.
-  getLentVoices().clear();
-  const port = Number(args?.port);
-  try {
-    lanServer = await startLanServer({ port: Number.isInteger(port) && port >= 1024 && port < 65536 ? port : 8790, key: String(args?.key ?? '') }, {
-      request: (request) => toPage('lan:request', request),
-      socketOpen: (socket) => toPage('lan:socket-open', socket),
-      socketMessage: (message) => toPage('lan:socket-message', message),
-      socketClose: (socket) => toPage('lan:socket-close', socket),
-      // A device that hung up on a sentence being spoken for it: the voice engine stops making it.
-      requestClosed: ({ id }) => { void nativeVoice?.stopSpeaking(`lan:${id}`); },
-      voiceReference: (body) => {
-        const kept = getLentVoices().keep({ wav: body?.wav, text: body?.text, language: body?.language });
-        return kept.ok ? { status: 200, body: { id: kept.id } } : { status: kept.code === 'server_error' ? 500 : 400, body: { error: { message: kept.error, type: 'invalid_request_error', code: kept.code } } };
-      },
-    });
-    console.log(`[Kotomimi] [Main] Sharing models on port ${lanServer.port}`);
-    return { ok: true, port: lanServer.port, addresses: lanServer.addresses, name: lanServer.name };
-  } catch (error) {
-    console.warn('[Kotomimi] [Main] Could not start sharing:', error.message);
-    return { ok: false, code: error.code ?? null, message: error.message };
-  }
+ipcMain.handle('lan:start', (event, args) => {
+  const owner = event.sender;
+  if (owner !== mainWindow?.webContents) return { ok: false, code: 'stopped', message: 'The page is no longer the sharing owner.' };
+  const generation = ++lanGeneration;
+  // Claim ownership before awaiting close or bind. A late teardown from the old page then cannot
+  // cancel this replacement, while generation invalidates every older start still binding.
+  lanOwner = owner;
+  const run = (async () => {
+    await closeLanServer();
+    if (lanOwner !== owner || lanGeneration !== generation || owner.isDestroyed?.()) return { ok: false, code: 'stopped', message: 'The page closed while sharing started.' };
+    getLentVoices().clear();
+    const port = Number(args?.port);
+    try {
+      const server = await startLanServer({ port: Number.isInteger(port) && port >= 1024 && port < 65536 ? port : 8790, key: String(args?.key ?? '') }, {
+        request: (request) => toLanPage(owner, generation, 'lan:request', request),
+        socketOpen: (socket) => toLanPage(owner, generation, 'lan:socket-open', socket),
+        socketMessage: (message) => toLanPage(owner, generation, 'lan:socket-message', message),
+        socketClose: (socket) => toLanPage(owner, generation, 'lan:socket-close', socket),
+        // A device that hung up on a sentence being spoken for it: the voice engine stops making it.
+        requestClosed: ({ id }) => { if (lanOwner === owner && lanGeneration === generation) void nativeVoice?.stopSpeaking(`lan:${id}`); },
+        voiceReference: (body) => {
+          if (lanOwner !== owner || lanGeneration !== generation || owner.isDestroyed?.()) return { status: 503, body: { error: { message: 'Kotomimi stopped sharing.', type: 'server_error', code: 'stopped' } } };
+          const kept = getLentVoices().keep({ wav: body?.wav, text: body?.text, language: body?.language });
+          return kept.ok ? { status: 200, body: { id: kept.id } } : { status: kept.code === 'server_error' ? 500 : 400, body: { error: { message: kept.error, type: 'invalid_request_error', code: kept.code } } };
+        },
+      });
+      if (lanOwner !== owner || lanGeneration !== generation || owner.isDestroyed?.()) {
+        await server.close();
+        return { ok: false, code: 'stopped', message: 'The page closed while sharing started.' };
+      }
+      lanServer = server;
+      console.log(`[Kotomimi] [Main] Sharing models on port ${server.port}`);
+      return { ok: true, port: server.port, addresses: server.addresses, name: server.name };
+    } catch (error) {
+      if (lanOwner === owner && lanGeneration === generation) lanOwner = null;
+      console.warn('[Kotomimi] [Main] Could not start sharing:', error.message);
+      return { ok: false, code: error.code ?? null, message: error.message };
+    }
+  })();
+  return run;
 });
 
-ipcMain.handle('lan:stop', async () => {
-  await stopLanServer();
+ipcMain.handle('lan:stop', async (event) => {
+  await stopLanServer(event.sender);
   return { ok: true };
 });
 
-ipcMain.handle('lan:reply', (event, args) => lanServer?.reply(args?.id, args ?? {}) ?? false);
-ipcMain.handle('lan:send', (event, args) => lanServer?.send(args?.id, args?.data ?? '') ?? false);
-ipcMain.handle('lan:close-socket', (event, args) => { lanServer?.closeSocket(args?.id, args?.code, args?.reason); return true; });
+ipcMain.handle('lan:reply', (event, args) => event.sender === lanOwner ? lanServer?.reply(args?.id, args ?? {}) ?? false : false);
+ipcMain.handle('lan:send', (event, args) => event.sender === lanOwner ? lanServer?.send(args?.id, args?.data ?? '') ?? false : false);
+ipcMain.handle('lan:close-socket', (event, args) => { if (event.sender === lanOwner) lanServer?.closeSocket(args?.id, args?.code, args?.reason); return event.sender === lanOwner; });
 /**
  * Fork: a device's `POST /v1/audio/speech`, answered by this computer's voice engine: the sentence's sound goes to
  * the device as it is made, raw 16-bit mono at the rate the answer's type names, without passing through the page.
@@ -1464,6 +1494,7 @@ ipcMain.handle('lan:close-socket', (event, args) => { lanServer?.closeSocket(arg
  * it is over: `{ ok }`, or `{ error, sent }` — `sent` false: nothing went out, and the page answers with the error.
  */
 ipcMain.handle('lan:reply-voice', async (event, args) => {
+  if (event.sender !== lanOwner) return { error: 'The sharing page is no longer active.', sent: true };
   const id = String(args?.id ?? '');
   // The device hung up while the engine was coming up: nothing is made for it, and there is no one to answer.
   if (!lanServer?.waits(id)) return { error: 'The device is not waiting any more.', sent: true };
@@ -1717,12 +1748,18 @@ const getNativeEngine = async () => {
   return nativeEngine;
 };
 ipcMain.handle('native-engine:get', async () => (await getNativeEngine()).status());
-ipcMain.handle('native-engine:download', async (_, args) => (await getNativeEngine()).download(String(args?.id ?? '')));
+ipcMain.handle('native-engine:download', async (_, args) => {
+  const engine = await getNativeEngine();
+  if (storageMove) return { error: 'busy' };
+  return engine.download(String(args?.id ?? ''));
+});
 ipcMain.handle('native-engine:cancel', async (_, args) => (await getNativeEngine()).cancel(String(args?.id ?? '')));
 ipcMain.handle('native-engine:remove', async (_, args) => (await getNativeEngine()).remove(String(args?.id ?? '')));
 ipcMain.handle('native-engine:start', async (event, args) => {
   await autostart.quiet;
-  return (await getNativeEngine()).start(String(args?.id ?? ''));
+  const engine = await getNativeEngine();
+  if (storageMove) return { error: 'busy' };
+  return engine.start(String(args?.id ?? ''));
 });
 ipcMain.handle('native-engine:stop', async () => (await getNativeEngine()).stop());
 ipcMain.handle('native-engine:stream-open', async (event, args) => (await getNativeEngine()).openStream({
@@ -1766,12 +1803,13 @@ const getNativeTranslator = () => {
   return nativeTranslator;
 };
 ipcMain.handle('native-translator:get', () => getNativeTranslator().status());
-ipcMain.handle('native-translator:download', (event, args) => getNativeTranslator().download(String(args?.id ?? '')));
+ipcMain.handle('native-translator:download', (event, args) => storageMove ? { error: 'busy' } : getNativeTranslator().download(String(args?.id ?? '')));
 ipcMain.handle('native-translator:cancel', (event, args) => getNativeTranslator().cancel(String(args?.id ?? '')));
 ipcMain.handle('native-translator:remove', (event, args) => getNativeTranslator().remove(String(args?.id ?? '')));
 ipcMain.handle('native-translator:start', async (event, args) => {
   await autostart.quiet;
   await audioSwitch;
+  if (storageMove) return { error: 'busy' };
   return getNativeTranslator().start(String(args?.id ?? ''));
 });
 ipcMain.handle('native-translator:stop', () => getNativeTranslator().stop());
@@ -1797,12 +1835,13 @@ const getNativeCoach = () => {
   return nativeCoach;
 };
 ipcMain.handle('native-coach:get', () => getNativeCoach().status());
-ipcMain.handle('native-coach:download', (event, args) => getNativeCoach().download(String(args?.id ?? '')));
+ipcMain.handle('native-coach:download', (event, args) => storageMove ? { error: 'busy' } : getNativeCoach().download(String(args?.id ?? '')));
 ipcMain.handle('native-coach:cancel', (event, args) => getNativeCoach().cancel(String(args?.id ?? '')));
 ipcMain.handle('native-coach:remove', (event, args) => getNativeCoach().remove(String(args?.id ?? '')));
 ipcMain.handle('native-coach:start', async (event, args) => {
   await autostart.quiet;
   await audioSwitch;
+  if (storageMove) return { error: 'busy' };
   return getNativeCoach().start(String(args?.id ?? ''));
 });
 ipcMain.handle('native-coach:stop', () => getNativeCoach().stop());
@@ -1833,12 +1872,18 @@ const getNativeVoice = async () => {
   return nativeVoice;
 };
 ipcMain.handle('native-voice:get', async () => (await getNativeVoice()).status());
-ipcMain.handle('native-voice:download', async (_, args) => (await getNativeVoice()).download(String(args?.id ?? '')));
+ipcMain.handle('native-voice:download', async (_, args) => {
+  const engine = await getNativeVoice();
+  if (storageMove) return { error: 'busy' };
+  return engine.download(String(args?.id ?? ''));
+});
 ipcMain.handle('native-voice:cancel', async (_, args) => (await getNativeVoice()).cancel(String(args?.id ?? '')));
 ipcMain.handle('native-voice:remove', async (_, args) => (await getNativeVoice()).remove(String(args?.id ?? '')));
 ipcMain.handle('native-voice:start', async (event, args) => {
   await autostart.quiet;
-  return (await getNativeVoice()).start(String(args?.id ?? ''));
+  const engine = await getNativeVoice();
+  if (storageMove) return { error: 'busy' };
+  return engine.start(String(args?.id ?? ''));
 });
 ipcMain.handle('native-voice:stop', async () => (await getNativeVoice()).stop());
 // Fork: the user's own voices (voice-library.js): recordings a cloning voice model speaks from. In the profile, not
@@ -1975,9 +2020,10 @@ ipcMain.handle('model-storage:move', async (event, args) => {
   } catch (error) {
     return { error: MOVE_ERRORS.has(error?.code) ? error.code : 'move_failed', message: `${error?.code ? `${error.code}: ` : ''}${String(error?.message ?? error)}`.slice(0, 300) };
   } finally {
-    storageMove = null;
-    // The page is told the engines' states afresh; a failure there is no failure of the move.
-    await remakeEngines().catch(() => undefined);
+    // Keep the gate closed while the replacement engines read the moved folders.
+    // The page is told their states afresh; a failure there is no failure of the move.
+    try { await remakeEngines().catch(() => undefined); }
+    finally { storageMove = null; }
   }
   return { status: storageStatus() };
 });
@@ -2017,11 +2063,15 @@ process.on('exit', stopNativeEngines);
 // and every recognition it had open: the page that comes next starts what it needs.
 app.on('web-contents-created', (created, contents) => {
   const mine = () => Boolean(mainWindow) && !mainWindow.isDestroyed() && contents === mainWindow.webContents;
-  contents.on('render-process-gone', () => { if (mine()) stopNativeEngines(); });
+  const endLan = () => { if (mine()) void stopLanServer(contents); };
+  contents.on('render-process-gone', () => { endLan(); if (mine()) stopNativeEngines(); });
   contents.on('did-start-navigation', (details, url, isInPlace, isMainFrame) => {
     const sameDocument = details?.isSameDocument ?? isInPlace;
     const mainFrame = details?.isMainFrame ?? isMainFrame;
-    if (mine() && mainFrame && !sameDocument) stopNativeEngines();
+    if (mainFrame && !sameDocument) {
+      endLan();
+      if (mine()) stopNativeEngines();
+    }
   });
 });
 

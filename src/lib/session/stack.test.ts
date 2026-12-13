@@ -72,6 +72,16 @@ describe('ResourceStack', () => {
     expect(released).toBe(true);
   });
 
+  it('can discard a retired release without affecting the remaining unwind order', async () => {
+    const { stack } = setup();
+    const released: string[] = [];
+    const discard = stack.defer('retired', () => { released.push('retired'); });
+    stack.defer('live', () => { released.push('live'); });
+    discard();
+    await stack.unwind();
+    expect(released).toEqual(['live']);
+  });
+
   it('abandon fires every release now, last first, without waiting for any', () => {
     const stack = new ResourceStack(createVirtualClock(0), 1000, () => {});
     const calls: string[] = [];
