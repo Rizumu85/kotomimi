@@ -111,6 +111,8 @@ export const NOTICE_ALIASES: Readonly<Record<string, string>> = {
   segment_ended: 'mainPanel.sonioxSegmentEnded',
   // Fork: the other device ended a session nobody had spoken in for a long while, to let its models go.
   session_idle: 'fork.lan.sessionIdle',
+  // Fork: this computer's models are moving to another folder; its engines start once they are there.
+  models_moving: 'fork.storage.errors.busy',
   // Fork: a stage of the Kotomimi provider has no model to run — told by the card it is chosen in, not as a key to validate.
   asr_unnamed: 'providers.localai.asrUnnamed',
   translate_unnamed: 'providers.localai.translateUnnamed',

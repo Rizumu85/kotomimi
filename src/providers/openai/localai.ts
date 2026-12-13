@@ -66,7 +66,7 @@ import { recognizerAsked, serverBilingual } from './serverRecognizers';
 import { phoneBase, plainAddress } from '../../lib/lan/discover';
 import { alsoFirst, alsoInto, theirsInto, alsoListed, alsoLit, alsoSpoken, backInto, crossings, myRow, theirRow, theirLitLanguages, theyLitOf, deviceLanguage, canDetectOther, hearingOf, type HearingChoice, shownAsSaid, speaksBoth, coachIs, coachesAtOwnDevice, coachesNatively, cutsSentencesHere, hearingPlace, hearsAtOwnDevice, translatesAtOwnDevice, translatePlace, detectsOther, heardBy, hearsNatively, needsServer, serverDetects, PLACE_FIELDS, PLACES, translatesNatively, type AsrHere, type Place } from './localaiDevice';
 import { NATIVE_MODELS, isApple, nativeHearingModels, preferNative, type NativeModel, type NativePick } from './localaiNative';
-import { NATIVE_DEFAULT_MODEL, appleExtraGap, downloadedAppleLanguages, coachBaseUrl, coachGap, coachIdle, coachUp, hearingPick, hearsByDownloaded, holdNativeForRun, nativeEither, nativeGap, nativeUp, restNative, translatorUp, nativeIdle, nativePicked, translatorBaseUrl, translatorGap, translatorIdle, watchNativeEngine } from './localaiNative';
+import { NATIVE_DEFAULT_MODEL, appleExtraGap, downloadedAppleLanguages, coachBaseUrl, coachGap, coachIdle, coachUp, hearingPick, hearsByDownloaded, holdNativeForRun, nativeEither, nativeGap, nativeUp, restNative, translatorUp, nativeIdle, nativePicked, translatorBaseUrl, translatorGap, translatorIdle, watchNativeEngine, modelsMoving } from './localaiNative';
 import { NATIVE_COACH_EXTRA, NATIVE_COACHES, NATIVE_DEFAULT_COACH, nativeCoach } from './nativeCoaches';
 import { VOICE_DEFAULTS, clonedVoices, serverLendsVoice, speaksAlong, speaksAtServer, speaksByKeyedApi, speaksNatively, voiceChoice, voiceOnPhone, voiceSpeaks, voiceStageOf, type VoiceChoice } from './localaiVoice';
 import { NATIVE_VOICES, nativeVoice } from './nativeVoices';
@@ -1361,6 +1361,10 @@ export async function checkLocalAIWithNative(k: LocalAICredentials, s: LocalAISe
   // Wherever the cloning model runs: on another Kotomimi it is handed the same recordings.
   const cloned = usesVoice && (speaksNatively(s.speak) || speaksAtServer(s.speak)) ? clonedVoices(s.speak, theirsInto(s, ctx.pair), models) : null;
   const unrecorded = cloned ? (native.voiceUnrecorded ?? voiceUnrecorded)(cloned) : null;
+  // Fork: an engine of this computer is needed while its models move: the start would be refused.
+  if ((hears || translates || coaches || speaks) && modelsMoving()) {
+    return { ok: false, reason: 'The models are being moved.', code: 'models_moving', ...(servers.models?.length ? { models: servers.models } : {}) };
+  }
   const refused = (hears ? await hears : null) ?? (translates ? await translates : null) ?? (coaches ? await coaches : null) ?? (speaks ? await speaks : null) ?? unrecorded;
   return refused ? { ...refused, ...(servers.models?.length ? { models: servers.models } : {}) } : servers;
 }

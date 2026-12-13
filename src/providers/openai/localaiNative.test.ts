@@ -7,6 +7,7 @@ import { useModelStore } from '../../stores/modelStore';
 import { detectsOther, heardBy } from './localaiDevice';
 import { AdapterStartError } from '../../lib/contract/adapter';
 import { useNativeCoachStore, useNativeEngineStore, useNativeTranslatorStore } from '../../stores/nativeEngineStore';
+import { useModelStorageStore } from '../../lib/native/modelStorage';
 import { buildLocalAI, checkLocalAIWithNative, describeLocalAI, localaiProvider, prepareLocalAI, primeNativeOnce, type NativeUps, LOCALAI_DEFAULTS, migrateLocalAISettings, type LocalAICredentials, type LocalAISettings } from './localai';
 import { cutsSentencesHere, hearsNatively } from './localaiDevice';
 import type { LocalAIModel } from './localaiModels';
@@ -823,6 +824,19 @@ describe('the provider\'s check, with the engine', () => {
     expect(await checkLocalAIWithNative(NONE, settings({ asrVia: 'api' }), CTX, check, { gap, idle })).toBe(OK);
     expect(idle).toHaveBeenCalledTimes(1);
     expect(gap).not.toHaveBeenCalled();
+  });
+
+  it('refuses while the models move, and only where an engine of this computer is needed', async () => {
+    const gap = vi.fn(async () => null);
+    const check = vi.fn(async () => OK);
+    useModelStorageStore.setState({ progress: { copied: 0, total: 1, startedAt: 0 } });
+    try {
+      expect(await checkLocalAIWithNative(NONE, settings(NATIVE), CTX, check, { gap, idle: vi.fn() })).toMatchObject({ ok: false, code: 'models_moving' });
+      expect(await checkLocalAIWithNative(NONE, settings({ asrVia: 'api' }), CTX, check, { gap, idle: vi.fn() })).toBe(OK);
+    } finally {
+      useModelStorageStore.setState({ progress: null });
+    }
+    expect(await checkLocalAIWithNative(NONE, settings(NATIVE), CTX, check, { gap, idle: vi.fn() })).toBe(OK);
   });
 
   it('asks the engine for the language each leg hears, and passes when both it and the servers do', async () => {

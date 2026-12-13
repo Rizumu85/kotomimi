@@ -15,6 +15,7 @@ import type { NativeEngineStatus } from '../../lib/native/nativeEngine';
 import type { NativeLimits } from './nativeAsr';
 import { useNativeCoachStore, useNativeEngineStore, useNativeTranslatorStore, useNativeVoiceStore } from '../../stores/nativeEngineStore';
 import { useVoiceLibraryStore } from '../../stores/voiceLibraryStore';
+import { useModelStorageStore } from '../../lib/native/modelStorage';
 import { nativeVoice } from './nativeVoices';
 import { nativeCoach } from './nativeCoaches';
 import { nativeTranslates, nativeTranslator } from './nativeTranslators';
@@ -718,7 +719,13 @@ export const translatorKey = (): string => useNativeTranslatorStore.getState().s
 const stamp = (state: { status: NativeEngineStatus }): string => `${state.status.engine}|${state.status.run.state}|${state.status.run.model ?? ''}|${Object.entries(state.status.models).map(([id, m]) => `${id}:${m.state}`).join(',')}`;
 
 /** Calls back when an engine's readiness may have changed: it came up, a download ended, a model was deleted. */
+/** Fork: this computer's models are being moved to another folder: no engine starts until they are there. */
+export const modelsMoving = (): boolean => useModelStorageStore.getState().progress !== null;
+
 export function watchNativeEngine(onChange: () => void): () => void {
-  const stops = [useNativeEngineStore.subscribe(stamp, () => onChange()), useNativeTranslatorStore.subscribe(stamp, () => onChange()), useNativeCoachStore.subscribe(stamp, () => onChange()), useNativeVoiceStore.subscribe(stamp, () => onChange())];
+  let moving = modelsMoving();
+  const stops = [useNativeEngineStore.subscribe(stamp, () => onChange()), useNativeTranslatorStore.subscribe(stamp, () => onChange()), useNativeCoachStore.subscribe(stamp, () => onChange()), useNativeVoiceStore.subscribe(stamp, () => onChange()),
+    // Fork: a move of the models' folder begun or ended (`modelStorage.ts`): the engines refuse to start meanwhile.
+    useModelStorageStore.subscribe(() => { if (modelsMoving() !== moving) { moving = !moving; onChange(); } })];
   return () => { for (const stop of stops) stop(); };
 }
