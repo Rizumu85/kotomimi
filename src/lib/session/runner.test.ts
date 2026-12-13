@@ -804,6 +804,39 @@ describe('runner — stopping', () => {
     expect(order).toEqual(['saved', 'settled']);
   });
 
+  it('settles Start on cancel even if a microphone permission prompt stays unanswered', async () => {
+    let grant!: (source: Source) => void;
+    const { runner, clock } = setup({ openSource: () => new Promise((resolve) => { grant = resolve; }) });
+    const finished = vi.fn();
+    const starting = runner.start().then(finished);
+    await flush();
+    const stopping = runner.stop();
+    clock.advance(1000);
+    await stopping;
+    expect(finished).toHaveBeenCalledOnce();
+    const late = createFakeSource(clock);
+    grant(late);
+    await starting;
+    await flush();
+    expect(late.stopped).toBe(true);
+  });
+
+  it('does not buy a lease if the source already ended when the runner subscribed', async () => {
+    const acquire = vi.fn(async () => ({ credentials: () => ({}), release: async () => {} }));
+    const provider = { ...fakeProvider, session: { acquire } } as unknown as AnyProvider;
+    const { runner } = setup({
+      shape: { provider },
+      openSource: async () => ({
+        ...createFakeSource(createVirtualClock()),
+        onEnded: (fn) => { fn('device removed'); return () => {}; },
+      }),
+    });
+    await runner.start();
+    await runner.settled();
+    expect(acquire).not.toHaveBeenCalled();
+    expect(runner.state.getState()).toMatchObject({ phase: 'idle', lastEnd: { reason: 'source-ended' } });
+  });
+
   it('a stop during checking ends at once, without waiting for the check', async () => {
     const { runner } = setup({ ensureReady: () => new Promise(() => {}) });
     void runner.start();

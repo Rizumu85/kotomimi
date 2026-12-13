@@ -206,6 +206,32 @@ describe('two native recognizers as one', () => {
 });
 
 describe('stopping, with recognitions open', () => {
+  it('cancels a start still waiting for the first model inventory', async () => {
+    const { engine, world, apple } = mac();
+    let release;
+    const status = apple.engine.status;
+    apple.engine.status = () => new Promise((resolve) => { release = () => resolve(status()); });
+    const starting = engine.start('qwen3-asr-1.7b-q8');
+    await engine.stop();
+    release();
+    expect((await starting).run.state).toBe('stopped');
+    expect(world.log).not.toContain('runtime.start(qwen3-asr-1.7b-q8)');
+  });
+
+  it('keeps a new recognition when another engine finishes stopping late', async () => {
+    const { engine, apple } = mac();
+    await engine.status();
+    let release;
+    const stop = apple.engine.stop;
+    apple.engine.stop = () => new Promise((resolve) => { release = () => resolve(stop()); });
+    const stopping = engine.stop();
+    await engine.start('qwen3-asr-1.7b-q8');
+    const id = engine.openStream({ sampleRate: 16000 });
+    release();
+    await stopping;
+    expect(engine.writeStream(id, 'more')).toBe(true);
+  });
+
   it('passes on what an engine tells its open recognitions when it is stopped, under the page’s ids', async () => {
     const { world, engine, apple } = mac();
     await engine.start('apple-speech:ja');

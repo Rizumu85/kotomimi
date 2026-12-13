@@ -89,6 +89,76 @@ describe('a move, asked first', () => {
 });
 
 describe('a move', () => {
+  it('refuses another path to the same directory or to one of the folders being moved', () => {
+    model(userData, 'native-engine', 'asr.gguf', 12);
+    const alias = path.join(scratch, 'alias');
+    fs.symlinkSync(userData, alias, 'junction');
+    const storage = createModelStorage({ userData });
+    expect(storage.plan(alias).error).toBe('same');
+    expect(storage.plan(path.join(alias, 'native-engine', 'models')).error).toBe('inside');
+  });
+
+  it('rolls back a rename if saving the new location fails', async () => {
+    model(userData, 'native-engine', 'asr.gguf', 12);
+    const target = path.join(scratch, 'new');
+    const files = { ...fs, writeFileSync(file, ...args) {
+      if (path.dirname(file) === userData) throw new Error('disk full');
+      writeFileSync(file, ...args);
+    } };
+    const storage = createModelStorage({ userData, files });
+    await expect(storage.move(target)).rejects.toThrow('disk full');
+    expect(storage.status().usedBytes).toBe(12);
+  });
+
+  it('never deletes a folder it could not list when merging into an existing location', async () => {
+    model(userData, 'native-engine', 'asr.gguf', 12);
+    model(userData, 'native-coach', 'coach.gguf', 8);
+    const target = path.join(scratch, 'new');
+    mkdirSync(path.join(target, 'native-engine'), { recursive: true });
+    const files = { ...fs, readdirSync(dir, ...args) {
+      if (dir === path.join(userData, 'native-engine', 'models')) throw new Error('access denied');
+      return fs.readdirSync(dir, ...args);
+    } };
+    await expect(createModelStorage({ userData, files }).move(target)).rejects.toThrow('access denied');
+    expect(createModelStorage({ userData }).status().usedBytes).toBe(20);
+  });
+
+  it('reuses a whole model and copies only the incomplete file when merging', async () => {
+    const target = path.join(scratch, 'new');
+    for (const root of [userData, target]) model(root, 'native-engine', 'asr.gguf', 12);
+    model(userData, 'native-engine', 'other.gguf', 10);
+    model(target, 'native-engine', 'other.gguf', 4);
+    const reads = [];
+    const files = { ...fs, createReadStream(file, options) {
+      reads.push(path.basename(file));
+      return fs.createReadStream(file, options);
+    } };
+    const progress = [];
+    const after = await createModelStorage({ userData, files }).move(target, { onProgress: (p) => progress.push(p) });
+    expect(reads).toEqual(['other.gguf']);
+    expect(after.usedBytes).toBe(22);
+    expect(progress.at(-1)).toEqual({ copied: 22, total: 22 });
+  });
+
+  it.skipIf(process.platform === 'win32')('keeps the runtime executable when copying between drives', async () => {
+    const target = path.join(scratch, 'D', 'Kotomimi');
+    model(userData, 'native-engine', 'runtime', 12);
+    const relative = path.join('native-engine', 'models', 'runtime');
+    fs.chmodSync(path.join(userData, relative), 0o755);
+    await createModelStorage({ userData, statfs: disk(10 ** 10), files: { ...fs, statSync: diffDrive(target) } }).move(target);
+    expect(statSync(path.join(target, relative)).mode & 0o100).toBeTruthy();
+  });
+
+  it('honours a stop during the last file before committing the move', async () => {
+    model(userData, 'native-engine', 'asr.gguf', 12);
+    const target = path.join(scratch, 'D', 'Kotomimi');
+    const storage = createModelStorage({ userData, statfs: disk(10 ** 10), files: { ...fs, statSync: diffDrive(target) } });
+    const stop = new AbortController();
+    await expect(storage.move(target, { signal: stop.signal, onProgress: ({ copied }) => { if (copied) stop.abort(); } })).rejects.toMatchObject({ code: 'stopped' });
+    expect(storage.root()).toBe(userData);
+    expect(storage.status().usedBytes).toBe(12);
+  });
+
   it('copies every model to another drive, then lets the old folders go, and is the place from then on', async () => {
     model(userData, 'native-engine', 'asr.gguf', 3000);
     model(userData, 'native-translator', 'mt.gguf', 1500);

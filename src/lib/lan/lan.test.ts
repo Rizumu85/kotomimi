@@ -111,6 +111,20 @@ describe('what the main process says of the firewall', () => {
 });
 
 describe('a Realtime socket of a sharing Kotomimi', () => {
+  it('rejects a null message and still accepts a valid configuration', () => {
+    const s = socket();
+    s.t.receive('null');
+    expect(s.sent[0]).toMatchObject({ type: 'error' });
+    s.update('ja');
+    expect(s.types()).toEqual(['error', 'session.updated']);
+  });
+
+  it('uses the default pause for malformed semantic eagerness', () => {
+    for (const eagerness of ['constructor', { toString: false }]) {
+      expect(vadFrom({ type: 'semantic_vad', eagerness }).minSilenceDuration).toBe(1.4);
+    }
+  });
+
   it('negotiates two languages and returns the actual language with each final transcript', async () => {
     const resolve = vi.fn((language: string, _wanted: string, also?: string) => ({ modelId: `apple-speech:${language}`, streaming: true, also }));
     const s = socket(LAN_PIPELINE, resolve);
@@ -300,6 +314,35 @@ describe('a Realtime socket of a sharing Kotomimi', () => {
     // The speech first, then the silence that ends it, then the flush.
     expect(s.engine().fed).toEqual([4800, 2400, 2400, 2400, 2400, 2400, 2400, 2400]);
     expect(s.engine().flushes).toBe(1);
+  });
+
+  it('keeps each commit in order while loading and clears only the uncommitted audio', async () => {
+    const s = socket();
+    s.update('ja');
+    const append = (n: number) => s.say({ type: 'input_audio_buffer.append', audio: pcmToBase64(new Int16Array(n)) });
+    append(480);
+    s.say({ type: 'input_audio_buffer.commit' });
+    append(960);
+    s.say({ type: 'input_audio_buffer.clear' });
+    append(1440);
+    s.say({ type: 'input_audio_buffer.commit' });
+    append(1920);
+    await s.engine().loaded();
+    const silence = Array(7).fill(2400);
+    expect(s.engine().fed).toEqual([480, ...silence, 1440, ...silence, 1920]);
+    expect(s.engine().flushes).toBe(2);
+    s.engine().onResult?.({ text: 'first', durationMs: 20, recognitionTimeMs: 5 });
+    expect(s.sent[s.sent.length - 1]).toMatchObject({ transcript: 'first' });
+  });
+
+  it('never replays cleared audio when loading takes longer than the clear window', async () => {
+    const s = socket();
+    s.update('ja');
+    s.say({ type: 'input_audio_buffer.append', audio: pcmToBase64(new Int16Array(480)) });
+    s.say({ type: 'input_audio_buffer.clear' });
+    s.clock.advance(3000);
+    await s.engine().loaded();
+    expect(s.engine().fed).toEqual([]);
   });
 
   it('answers a request for a response by saying where translations are asked for', () => {

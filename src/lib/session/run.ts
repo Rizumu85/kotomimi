@@ -185,7 +185,9 @@ export class Run {
   open(): Promise<void> {
     const opening = this.runOpen();
     this.opening = opening;
-    return opening;
+    // A permission prompt can stay open indefinitely. Close still waits on the actual open
+    // up to its bound, and the stack releases any late result.
+    return this.untilAborted(opening);
   }
 
   private async runOpen(): Promise<void> {
@@ -292,6 +294,7 @@ export class Run {
     // both sources at once, so it opens them first too.
     const sources = p.session?.acquire || together ? await this.openSources() : null;
 
+    this.throwIfAborted();
     let credentialsFor = (_leg: LegName): unknown => credentials;
     if (p.session?.acquire) {
       const resources = await p.session.acquire(shape, settings, {
@@ -507,6 +510,7 @@ export class Run {
     let stage: LegOpenError['stage'] = 'source';
     try {
       const source = opened ?? await this.openSource(leg);
+      this.throwIfAborted();
       stage = 'adapter';
       this.setLegState(leg, 'opening');
       const session = await this.shape.provider.start(request, this.eventsFor(leg));
@@ -612,10 +616,14 @@ export class Run {
         if (closed) return;
         const m = ++this.sides;
         const fresh: Side = { origin: side.origin, refs: SIDE_REFS * m, open: new Set(), done: false };
-        const starting = this.shape.provider.start({ ...next, signal: controller.signal }, eventsFrom((event) => this.onSideEvent(leg, fresh, event, ended)));
+        // A later language change can finish first. Only the active lane or its latest replacement may speak or end it.
+        const stale = () => closed || this.ending || this.requests[leg] !== next;
+        const starting = this.shape.provider.start({ ...next, signal: controller.signal }, eventsFrom((event) => {
+          if (side === fresh || !stale()) this.onSideEvent(leg, fresh, event, ended);
+        }));
         this.opened(starting);
         void starting.then((started) => {
-          if (closed || this.ending) {
+          if (stale()) {
             void this.stopOnce(started).catch(() => undefined);
             return;
           }
@@ -634,13 +642,15 @@ export class Run {
           was.open.clear();
           if (before) void this.stopOnce(before).catch(() => undefined);
         }, (error) => {
-          if (closed || this.signal.aborted) return;
+          if (stale()) return;
           reportWarning('SessionRunner', `The ${leg} side session did not follow the new languages: ${describeCause(error)}`, { cause: error, dedupeKey: `side:${leg}:follow` });
           ended();
         });
       },
     };
     this.followers.add(follower);
+    // The first start may have missed a swap before it joined the followers.
+    if (request !== this.requests[leg]) follower.follow(this.requests[leg]!);
     let failing = false;
     unfeed = lane.feed((pcm) => {
       if (closed || this.ending) return;
@@ -943,6 +953,7 @@ export class Run {
     if (before) {
       void this.stopOnce(before).catch((error) => reportWarning('SessionRunner', `Stopping the ${leg} session the new languages replaced failed: ${describeCause(error)}`, { cause: error, dedupeKey: `retarget:${leg}:stop` }));
     }
+    if (this.legStates.get(leg) !== 'live') this.setLegState(leg, 'live');
     // What it said while it started, now that it is the leg's.
     for (const event of next.generation.held.splice(0)) this.onEvent(leg, this.moved(next.generation, event));
     if (this.paces.has(leg)) this.tellPace(leg);
@@ -954,7 +965,6 @@ export class Run {
         reportError('SessionRunner', `The ${leg} session the new languages started did not take the held turn: ${describeCause(error)}`, { cause: error, dedupeKey: `retarget:${leg}:turn` });
       }
     }
-    if (this.legStates.get(leg) !== 'live') this.setLegState(leg, 'live');
     this.deps.frames?.frame(leg, { direction: 'out', type: 'session.languages', payload: { source: languages.source, target: languages.target } });
   }
 

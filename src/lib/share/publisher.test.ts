@@ -79,6 +79,26 @@ describe('startSharePublisher', () => {
     h.stop();
   });
 
+  it('removes a caption withdrawn before its first patch was acknowledged', async () => {
+    const h = harness();
+    h.view.set({ entries: [] });
+    await flush();
+    expect(lastOf(h.port.patch.mock.calls)?.[0]).toEqual({ upsert: [], remove: ['a'] });
+    h.stop();
+  });
+
+  it('retries a failed state on the next notification even if its value is unchanged', async () => {
+    const h = harness();
+    await flush();
+    h.port.state.mockRejectedValueOnce(new Error('ipc down'));
+    h.state.set({ ...h.state.get(), allowSave: true });
+    await flush();
+    h.state.set({ ...h.state.get() });
+    await flush();
+    expect(h.port.state.mock.calls.map((c) => c[0].allowSave)).toEqual([false, true, true]);
+    h.stop();
+  });
+
   it('sends a state only when it changed', async () => {
     const h = harness();
     await flush();
@@ -104,6 +124,7 @@ describe('startSharePublisher', () => {
   it('retries what a failed patch carried and reports the failure once per streak', async () => {
     const h = harness();
     await flush();
+    vi.mocked(reportError).mockClear();
     h.port.patch.mockRejectedValueOnce(new Error('ipc down')).mockRejectedValueOnce(new Error('ipc down'));
     h.view.set({ entries: [exchange('a', '1'), exchange('b', '1')] });
     await flush();

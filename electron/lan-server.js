@@ -242,7 +242,7 @@ function startLanServer({ port, key = '', host = '0.0.0.0', name = os.hostname()
     ws.send(text);
     return true;
   };
-  const idle = setInterval(() => {
+  const checkIdle = () => {
     const now = Date.now();
     for (const [address, seen] of tries) if (now - seen.since >= keyWindowMs) tries.delete(address);
     for (const [id, ws] of sockets) {
@@ -250,8 +250,7 @@ function startLanServer({ port, key = '', host = '0.0.0.0', name = os.hostname()
       if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', code: 'session_idle', message: `No speech for ${Math.round(idleSessionMs / 60_000)} minutes: the session was ended so this computer can let its models go. Start again to continue.` } }));
       ws.close(1000, 'idle');
     }
-  }, idleCheckMs);
-  idle.unref?.();
+  };
 
   const json = (response, status, body, headers = {}) => {
     const text = typeof body === 'string' ? body : JSON.stringify(body);
@@ -419,6 +418,8 @@ function startLanServer({ port, key = '', host = '0.0.0.0', name = os.hostname()
     server.once('error', reject);
     server.listen(port, host, () => {
       server.removeListener('error', reject);
+      const idle = setInterval(checkIdle, idleCheckMs);
+      idle.unref?.();
       server.on('error', () => {});
       resolve({
         port: server.address().port,

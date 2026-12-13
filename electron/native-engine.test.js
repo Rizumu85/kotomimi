@@ -884,6 +884,23 @@ describe('a run', () => {
     expect(after.run.tail).toMatch(/did not answer in time/);
   });
 
+  it('escalates a timed-out start if the runtime ignores the first stop', async () => {
+    let time = 0;
+    const signals = [];
+    const { engine } = computer({
+      healthy: false, now: () => time, sleep: async () => { time += 1000; }, stopPatienceMs: 5,
+      spawn: () => Object.assign(new EventEmitter(), { kill(signal) {
+        signals.push(signal);
+        if (signal === 'SIGKILL') queueMicrotask(() => this.emit('exit', null, signal));
+      } }),
+    });
+    await engine.download('m1');
+    expect((await engine.start('m1')).run.state).toBe('failed');
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(signals).toEqual([undefined, 'SIGKILL']);
+    expect(engine.status().run.state).toBe('failed');
+  });
+
   it('says so when the runtime goes away by itself, and tells every open recognition', async () => {
     const { world, engine } = computer();
     await engine.download('m1');

@@ -291,6 +291,8 @@ export function createRunner(rawDeps: RunnerDeps): Runner {
   /** The retarget in flight, of the run it is for: a later run's goes on its own (`retarget`). */
   let retargeting: { run: Run; done: Promise<void> } | null = null;
   let retargetAgain = false;
+  // An explicit stop or pagehide during the fallback's teardown cancels its restart.
+  let restart: Run | null = null;
   /** Resolves once the phase is no longer `starting`. */
   const started = () => new Promise<void>((resolve) => {
     if (state.getState().phase !== 'starting') return resolve();
@@ -318,7 +320,10 @@ export function createRunner(rawDeps: RunnerDeps): Runner {
         if (!next || (next.pair.source === run.shape.pair.source && next.pair.target === run.shape.pair.target && next.settings === run.shape.settings)) continue;
         if (await run.retarget(next)) continue;
         if (run !== current || state.getState().phase !== 'running') return;
+        restart = run;
         await stop('language');
+        if (restart !== run) return;
+        restart = null;
         await start('language');
         return;
       } while (retargetAgain);
@@ -328,6 +333,7 @@ export function createRunner(rawDeps: RunnerDeps): Runner {
   };
 
   const stop = (method: ControlMethod = 'button'): Promise<void> => {
+    if (method !== 'language') restart = null;
     const run = current;
     if (!run) return Promise.resolve();
     if (!ending) {
@@ -347,6 +353,7 @@ export function createRunner(rawDeps: RunnerDeps): Runner {
       for (let wait = ending ?? lingering?.done; wait; wait = ending ?? lingering?.done) await wait;
     },
     abandon: () => {
+      restart = null;
       // The current run, or an ending still unwinding past its bound — never
       // both, since a start is refused while one lingers.
       const run = current ?? lingering?.run;

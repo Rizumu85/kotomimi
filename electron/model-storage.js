@@ -36,15 +36,19 @@ function createModelStorage({ userData, files = fs, statfs = (p) => files.statfs
   const exists = (p) => { try { return files.statSync(p).isDirectory(); } catch { return false; } };
 
   /** Every file under `dir`, with its size: `[{ file, bytes }]`; nothing for a folder that is not there. */
-  const walk = (dir) => {
+  const walk = (dir, moving = false) => {
     const out = [];
     const visit = (at) => {
       let entries;
-      try { entries = files.readdirSync(at, { withFileTypes: true }); } catch { return; }
+      try { entries = files.readdirSync(at, { withFileTypes: true }); } catch (error) {
+        // Status is best effort. A move will delete the originals, so only a missing engine is optional.
+        if (moving && (at !== dir || error.code !== 'ENOENT')) throw error;
+        return;
+      }
       for (const entry of entries) {
         const full = path.join(at, entry.name);
         if (entry.isDirectory()) visit(full);
-        else if (entry.isFile()) { try { out.push({ file: full, bytes: files.statSync(full).size }); } catch { /* gone meanwhile */ } }
+        else if (entry.isFile()) { try { out.push({ file: full, bytes: files.statSync(full).size }); } catch (error) { if (moving) throw error; } }
       }
     };
     visit(dir);
@@ -120,14 +124,19 @@ function createModelStorage({ userData, files = fs, statfs = (p) => files.statfs
     const unmake = () => { if (made) { try { files.rmdirSync(target); } catch { /* not empty, or not made: left */ } } };
     try {
       files.mkdirSync(target, { recursive: true });
+      // A junction can lead back to the originals that cleanup would remove.
+      if (exists(from)) {
+        const source = files.realpathSync(from);
+        const destination = files.realpathSync(target);
+        if (norm(destination) === norm(source)) return { ...base, error: 'same' };
+        if (KINDS.some((kind) => within(destination, path.join(source, kind)))) return { ...base, error: 'inside' };
+      }
       const probe = path.join(target, `.kotomimi-${process.pid}-${now()}`);
       files.writeFileSync(probe, '');
       files.rmSync(probe, { force: true });
     } catch {
-      unmake();
       return { ...base, error: 'not_writable' };
-    }
-    unmake();
+    } finally { unmake(); }
     const renames = exists(from) && sameDrive(from, target);
     if (!renames && drive.freeBytes !== null && needBytes + MARGIN > drive.freeBytes) return { ...base, error: 'no_space' };
     return { ...base, sameDrive: renames };
@@ -136,7 +145,13 @@ function createModelStorage({ userData, files = fs, statfs = (p) => files.statfs
   /** The root written down; the default written as none. */
   const save = (where) => {
     if (path.normalize(where) === userData) files.rmSync(configFile, { force: true });
-    else files.writeFileSync(configFile, JSON.stringify({ root: where }, null, 2));
+    else {
+      const pending = `${configFile}.tmp`;
+      try {
+        files.writeFileSync(pending, JSON.stringify({ root: where }, null, 2));
+        files.renameSync(pending, configFile);
+      } finally { try { files.rmSync(pending, { force: true }); } catch { /* best effort */ } }
+    }
   };
 
   /**
@@ -170,38 +185,39 @@ function createModelStorage({ userData, files = fs, statfs = (p) => files.statfs
       }
     }
 
-    // What is left to copy: another drive, or a folder that was there already.
-    const plan2 = KINDS.flatMap((kind) => walk(path.join(from, kind)).map(({ file, bytes }) => ({ file, bytes, dst: path.join(to, path.relative(from, file)) })));
-    const total = plan2.reduce((s, f) => s + f.bytes, 0);
     const made = [];
-    let copied = 0;
-    let told = 0;
-    const tell = (force) => {
-      if (!force && now() - told < PROGRESS_MS) return;
-      told = now();
-      onProgress({ copied, total });
-    };
-    tell(true);
     try {
+      // What is left to copy: another drive, or a folder that was there already.
+      const plan2 = KINDS.flatMap((kind) => walk(path.join(from, kind), true).map(({ file, bytes }) => ({ file, bytes, dst: path.join(to, path.relative(from, file)) })));
+      const total = plan2.reduce((s, f) => s + f.bytes, 0);
+      let copied = 0;
+      let told = 0;
+      const tell = (force) => {
+        if (!force && now() - told < PROGRESS_MS) return;
+        told = now();
+        onProgress({ copied, total });
+      };
+      tell(true);
       for (const { file, bytes, dst } of plan2) {
         if (aborted()) throw Object.assign(new Error('The move was stopped.'), { code: 'stopped' });
         // A file already there whole is kept: it is one a move before left behind.
-        let there = -1;
-        try { there = files.statSync(dst).size; } catch { /* not there */ }
-        if (there === bytes) { copied += bytes; tell(false); continue; }
+        let there;
+        try { there = files.lstatSync(dst); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+        if (there && !there.isFile()) throw new Error(`${dst} is not a file.`);
+        if (there?.size === bytes) { copied += bytes; tell(false); continue; }
         files.mkdirSync(path.dirname(dst), { recursive: true });
         made.push(dst);
         await copyFile(file, dst, (n) => { copied += n; tell(false); }, aborted);
         if (files.statSync(dst).size !== bytes) throw Object.assign(new Error(`${path.basename(file)} did not copy whole.`), { code: 'copy_failed' });
       }
+      tell(true);
+      if (aborted()) throw Object.assign(new Error('The move was stopped.'), { code: 'stopped' });
+      save(to);
     } catch (error) {
-      // Stopped or failed: the copies made are taken back, and the old folders were never touched.
       for (const file of made) { try { files.rmSync(file, { force: true }); } catch { /* left */ } }
       unrename();
       throw error;
     }
-    tell(true);
-    save(to);
     // Everything is in the new place: the old folders go.
     for (const kind of KINDS) {
       try { files.rmSync(path.join(from, kind), { recursive: true, force: true }); } catch { /* left behind: harmless */ }
@@ -218,8 +234,9 @@ function createModelStorage({ userData, files = fs, statfs = (p) => files.statfs
   /** A file copied in pieces, each piece told; stops between pieces. */
   function copyFile(src, dst, onBytes, aborted) {
     return new Promise((resolve, reject) => {
+      const mode = files.statSync(src).mode & 0o777;
       const input = files.createReadStream(src, { highWaterMark: CHUNK });
-      const output = files.createWriteStream(dst);
+      const output = files.createWriteStream(dst, { mode });
       let done = false;
       const fail = (error) => {
         if (done) return;

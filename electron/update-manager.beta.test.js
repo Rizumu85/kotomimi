@@ -4,15 +4,17 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 
-function manager(version) {
+function manager(version, installer) {
   const handlers = new Map();
   const updater = { setFeedURL: vi.fn(), on: vi.fn(), checkForUpdates: vi.fn().mockResolvedValue({}) };
   const send = vi.fn();
   const context = {
-    module: { exports: {} }, process, console, setTimeout: vi.fn(),
+    module: { exports: {} }, process: { platform: 'win32' }, console, setTimeout: vi.fn(),
     require: (id) => {
       if (id === 'electron-updater') return { autoUpdater: updater };
-      if (id === 'electron') return { app: { getVersion: () => version }, ipcMain: { handle: (key, fn) => handlers.set(key, fn) } };
+      if (id === 'electron') return { app: { getVersion: () => version, getPath: () => 'temp' }, ipcMain: { handle: (key, fn) => handlers.set(key, fn) } };
+      if (id === './update-download') return { downloadInstaller: installer, checkable: () => true };
+      if (id === './update-payload') return { usesNativeUpdaterFlow: () => false };
       if (id === 'fs') return fs;
       if (id === 'path') return path;
       return {};
@@ -43,5 +45,26 @@ describe('private beta update isolation', () => {
     expect((await handlers.get('update-check')()).success).toBe(true);
     await instance.checkForUpdates();
     expect(updater.checkForUpdates).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('Windows installer readiness', () => {
+  it('makes the installer available only after verification and clears it on a failed retry', async () => {
+    let finish;
+    const installer = vi.fn().mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }))
+      .mockRejectedValueOnce(new Error('Verification failed'));
+    const { instance, handlers } = manager('0.43.133', installer);
+    instance._updateInfo = { version: '0.43.134' };
+    instance._installUpdate = vi.fn();
+    const download = handlers.get('update-download')();
+    const early = await handlers.get('update-install')();
+    finish();
+    await download;
+    expect(early.success).toBe(false);
+    expect(instance._installUpdate).not.toHaveBeenCalled();
+    expect((await handlers.get('update-install')()).success).toBe(true);
+    await expect(instance._downloadUpdate()).rejects.toThrow('Verification failed');
+    expect((await handlers.get('update-install')()).success).toBe(false);
+    expect(instance._installUpdate).toHaveBeenCalledOnce();
   });
 });

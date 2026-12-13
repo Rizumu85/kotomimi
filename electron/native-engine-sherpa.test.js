@@ -21,6 +21,15 @@ class Socket extends EventEmitter {
   result(value) { this.emit('message', Buffer.from(JSON.stringify(value))); }
 }
 
+it('settles an aborted offline reading and releases its timeout immediately', async () => {
+  vi.useFakeTimers();
+  const reading = readOffline({ port: 1, sampleRate: 16000, pcm: Buffer.alloc(2) }, Socket);
+  reading.abort();
+  expect(Socket.last.closed).toBe(true);
+  expect(vi.getTimerCount()).toBe(0);
+  await expect(reading.done).resolves.toMatchObject({ ok: false });
+});
+
 describe('the CPU transducer wire', () => {
   it('queues PCM until connected, converts exactly to floats, flushes once, and settles only at EOF', () => {
     const events = [];

@@ -164,6 +164,10 @@ export class SonioxSttStream {
         let message: SonioxSttMessage;
         try {
           message = JSON.parse(event.data as string);
+          if (!message || typeof message !== 'object' || Array.isArray(message) ||
+              (message.tokens != null && (!Array.isArray(message.tokens) || message.tokens.some((token) => typeof token?.text !== 'string')))) {
+            throw new Error('Invalid Soniox STT message');
+          }
         } catch (error) {
           this.handlers.onUnreadable?.(error);
           return;

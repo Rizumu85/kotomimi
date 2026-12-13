@@ -86,6 +86,32 @@ describe('contextSink (fork)', () => {
     expect(made[0].suspend).toHaveBeenCalledTimes(2);
   });
 
+  it('resumes a paused output even if play races the pending suspend', async () => {
+    const { made, create } = fakeContexts();
+    const sink = contextSink(stream('voice'), create);
+    await sink.play();
+    let finish!: () => void;
+    made[0].suspend.mockImplementationOnce(() => new Promise<void>((resolve) => {
+      finish = () => { made[0].state = 'suspended'; resolve(); };
+    }));
+    sink.pause();
+    const playing = sink.play();
+    finish();
+    await playing;
+    expect(made[0].state).toBe('running');
+  });
+
+  it('closes the output and a pending switch when the graph detaches its stream', async () => {
+    const { made, create } = fakeContexts();
+    const sink = contextSink(stream('voice'), create);
+    await sink.play();
+    const switching = sink.setSinkId!('cable');
+    sink.pause();
+    sink.srcObject = null;
+    await switching;
+    expect(made.map((ctx) => ctx.state)).toEqual(['closed', 'closed']);
+  });
+
   it('stays where it was when a device refuses it', async () => {
     const { made, create } = fakeContexts({ refuse: 'gone' });
     const first = stream('first');

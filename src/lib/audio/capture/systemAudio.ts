@@ -201,7 +201,10 @@ export async function openSystemAudio(
     unwatch = core.watch(next.getStream?.() ?? null);
     const split = deps.split;
     await next.record((data) => {
-      if (id === 'desktop-audio-loopback' && !core.stopped && !core.ended) settings.playout?.(data);
+      if (core.stopped || core.ended || recorder !== next) return;
+      if (id === 'desktop-audio-loopback') settings.playout?.(data);
+      // The split also feeds the video's own session, outside core.deliver's mute.
+      if (split && settings.muted()) return;
       core.deliver(split ? split.take(data) : data.mono);
     });
   };
@@ -251,7 +254,9 @@ export async function openSystemAudio(
       .then(async () => {
         if (core.stopped || core.ended) return;
         await close();
-        await start(sourceId);
+        // A stop or another selection can land while the old helper disconnects.
+        if (core.stopped || next !== sourceId) return;
+        await start(next);
       })
       .catch((error: unknown) => core.end(`The participant source could not switch: ${describeCause(error)}`));
   };

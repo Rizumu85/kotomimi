@@ -72,7 +72,7 @@ function setupCaptionShare({
   let poll = null;
   let presentWindow = null;
   let presentUrl = null;
-  // Bumped whenever the host window closes, crashes or navigates away.
+  // A stop or a lost host window cancels starts already requested.
   let windowGeneration = 0;
   let viewers = 0;
 
@@ -108,6 +108,7 @@ function setupCaptionShare({
   });
 
   const stop = async () => {
+    windowGeneration += 1;
     if (poll) {
       timers.clearInterval(poll);
       poll = null;
@@ -127,6 +128,7 @@ function setupCaptionShare({
     state = next;
     try {
       hardware = await hardwarePorts();
+      if (askedIn !== windowGeneration) return { error: 'listen-failed', reason: 'sharing stopped while starting' };
       await server.start(state);
     } catch (error) {
       return { error: error && error.code === 'ports-busy' ? 'ports-busy' : 'listen-failed', reason: String((error && error.message) || error) };
@@ -135,7 +137,7 @@ function setupCaptionShare({
     // (the port lookup can take seconds on macOS): end rather than serve a
     // network no window shows.
     if (askedIn !== windowGeneration) {
-      await stop();
+      await server.stop();
       return { error: 'listen-failed', reason: 'the window closed while sharing started' };
     }
     selected = null;
@@ -243,8 +245,8 @@ function setupCaptionShare({
   const attachWindow = (win) => {
     const end = () => {
       // Also cancels a start still in flight: it checks the generation when it lands.
-      windowGeneration += 1;
       if (server.running()) void stop();
+      else windowGeneration += 1;
     };
     win.webContents.on('render-process-gone', end);
     // Electron passes a details object first; older versions also pass

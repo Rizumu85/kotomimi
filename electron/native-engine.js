@@ -1927,11 +1927,11 @@ function createNativeEngine(deps = {}) {
       let last = null;
       const done = () => { clearTimeout(hard); clearTimeout(last); forget(proc.pid); resolve(); };
       proc.once('exit', done);
-      try { proc.kill(); } catch { done(); return; }
       hard = setTimeout(() => { try { proc.kill('SIGKILL'); } catch { /* gone already */ } }, stopPatienceMs);
       last = setTimeout(done, stopPatienceMs + 2000);
       hard.unref?.();
       last.unref?.();
+      try { proc.kill(); } catch { done(); }
     });
   }
 
@@ -2109,8 +2109,8 @@ function createNativeEngine(deps = {}) {
       if (answer?.status === 200) { healthy = true; break; }
       if (now() > deadline) {
         note('The engine did not answer in time.');
-        mine.kill();
-        return setRun({ state: 'failed', tail: tail.trimEnd() });
+        void halt(tail.trimEnd());
+        return status();
       }
       await sleep(READY_POLL_MS);
     }

@@ -107,6 +107,16 @@ describe('createVrOverlay', () => {
     expect(t.pushed.at(-1)).toEqual(['vr:status', { vr: 'off' }]);
   });
 
+  it('ignores a late connection from a helper that was switched off', async () => {
+    const t = setup();
+    t.overlay.set(true);
+    t.overlay.set(false);
+    t.say({ t: 'status', vr: 'connected' });
+    await tick();
+    expect(t.overlay.status()).toEqual({ vr: 'off' });
+    expect(t.windows).toHaveLength(0);
+  });
+
   it('sends each picture the strip paints, and the state to the strip', async () => {
     const t = setup();
     t.overlay.set(true);

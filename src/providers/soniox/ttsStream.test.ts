@@ -65,6 +65,20 @@ describe('SonioxTtsStream', () => {
     await expect(p).rejects.toThrow(/closed before opening/);
   });
 
+  it('releases the next utterance even if the terminating frame has corrupt audio', async () => {
+    const { t, ws } = await openTts();
+    const onUnreadable = vi.fn();
+    const onAudio = vi.fn();
+    t.setHandlers({ onUnreadable, onAudio });
+    t.sendText('one', 'en');
+    t.endUtterance();
+    t.sendText('two', 'en');
+    ws.message({ stream_id: 'utt-1-1', audio: '%%%', terminated: true });
+    expect(onUnreadable).toHaveBeenCalledOnce();
+    expect(onAudio).not.toHaveBeenCalled();
+    expect(opened(ws)).toEqual(['utt-1-1', 'utt-2-1']);
+  });
+
   it('lazily opens a stream with full config, then streams text', async () => {
     const { t, ws } = await openTts();
     t.sendText('Hello ', 'en');

@@ -38,6 +38,7 @@ function joinEngines(makers, deps = {}) {
   const last = makers.map(() => null);
   /** The engine started last; null while none is. */
   let active = null;
+  let stops = 0;
   /** Recognitions: this module's id → the engine and its own id; and back, for each engine. */
   const streams = new Map();
   const outerOf = makers.map(() => new Map());
@@ -110,8 +111,9 @@ function joinEngines(makers, deps = {}) {
   };
 
   async function start(id) {
+    const before = stops;
     const at = await ownerOf(id);
-    if (at === null) return merge();
+    if (before !== stops || at === null) return merge();
     active = at;
     last[at] = await engines[at].start(id);
     watchIdle();
@@ -119,13 +121,15 @@ function joinEngines(makers, deps = {}) {
   }
 
   async function stop() {
+    stops += 1;
+    const stopping = [...streams.keys()];
     active = null;
     if (idleTimer) clearTimer(idleTimer);
     idleTimer = null;
     // Each engine tells the recognitions it had open that it stopped; those reach the page under its own ids, so
     // the ids are forgotten only after.
     await Promise.all(engines.map(async (engine, at) => { last[at] = await engine.stop(); }));
-    for (const id of [...streams.keys()]) forget(id);
+    for (const id of stopping) forget(id);
     return merge();
   }
 

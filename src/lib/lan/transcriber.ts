@@ -77,7 +77,9 @@ export function vadFrom(turnDetection: unknown): VadWebConfig {
       ...(typeof d.silence_duration_ms === 'number' && d.silence_duration_ms >= 100 ? { minSilenceDuration: Math.min(5, d.silence_duration_ms / 1000) } : {}),
     };
   }
-  if (d.type === 'semantic_vad') return { ...DEFAULT_VAD, minSilenceDuration: EAGERNESS_SILENCE[String(d.eagerness ?? 'auto')] ?? DEFAULT_VAD.minSilenceDuration };
+  if (d.type === 'semantic_vad' && typeof d.eagerness === 'string' && Object.prototype.hasOwnProperty.call(EAGERNESS_SILENCE, d.eagerness)) {
+    return { ...DEFAULT_VAD, minSilenceDuration: EAGERNESS_SILENCE[d.eagerness] };
+  }
   return DEFAULT_VAD;
 }
 
@@ -103,10 +105,9 @@ export class LanTranscriber {
   private ready = false;
   /** What the running engine was started with: a second `session.update` that asks the same starts nothing again. */
   private running = '';
-  private held: Int16Array[] = [];
+  /** A commit belongs to the last chunk of that turn, even if another turn arrives before init finishes. */
+  private held: Array<{ samples: Int16Array; commit?: true }> = [];
   private heldSamples = 0;
-  /** A turn was ended while the model loaded: it ends once the held audio has been fed. */
-  private commitWhenReady = false;
   private items = 0;
   private item: Item | null = null;
   private clearedAt = Number.NEGATIVE_INFINITY;
@@ -133,6 +134,7 @@ export class LanTranscriber {
       this.error('invalid_json', 'The message is not JSON.');
       return;
     }
+    if (typeof e?.type !== 'string') return this.error('invalid_request', 'The message needs an event type.');
     switch (e.type) {
       case 'session.update': return this.configure(e.session);
       case 'input_audio_buffer.append': return this.append(e.audio);
@@ -204,7 +206,7 @@ export class LanTranscriber {
   private start(model: RecognitionModel, language: string, vad: VadWebConfig, asked: string): void {
     this.engine?.dispose();
     this.ready = false;
-    this.commitWhenReady = false;
+    this.clearedAt = Number.NEGATIVE_INFINITY;
     this.running = asked;
     this.item = null;
     const engine = this.deps.recognizer(model);
@@ -233,13 +235,12 @@ export class LanTranscriber {
       () => {
         if (!mine()) { engine.dispose(); return; }
         this.ready = true;
-        for (const samples of this.held) engine.feedAudio(samples, SAMPLE_RATE);
+        for (const chunk of this.held) {
+          engine.feedAudio(chunk.samples, SAMPLE_RATE);
+          if (chunk.commit) this.commit();
+        }
         this.held = [];
         this.heldSamples = 0;
-        if (this.commitWhenReady) {
-          this.commitWhenReady = false;
-          this.commit();
-        }
       },
       (cause: unknown) => {
         if (!mine()) return;
@@ -263,9 +264,9 @@ export class LanTranscriber {
       return;
     }
     // Still loading: kept, the oldest dropped once there is a minute of it.
-    this.held.push(pcm);
+    this.held.push({ samples: pcm });
     this.heldSamples += pcm.length;
-    while (this.heldSamples > MAX_HELD_SAMPLES && this.held.length > 1) this.heldSamples -= this.held.shift()!.length;
+    while (this.heldSamples > MAX_HELD_SAMPLES && this.held.length > 1) this.heldSamples -= this.held.shift()!.samples.length;
   }
 
   /**
@@ -277,7 +278,8 @@ export class LanTranscriber {
   private commit(): void {
     if (!this.engine) return;
     if (!this.ready) {
-      this.commitWhenReady = true;
+      const last = this.held[this.held.length - 1];
+      if (last) last.commit = true;
       return;
     }
     for (let i = 0; i < 7; i += 1) this.engine.feedAudio(new Int16Array(SAMPLE_RATE / 10), SAMPLE_RATE);
@@ -286,8 +288,13 @@ export class LanTranscriber {
 
   /** A turn released without speech. The detection cannot forget what it holds, so it is flushed and its result dropped. */
   private clear(): void {
-    this.clearedAt = this.deps.clock.now();
-    this.commit();
+    if (this.ready) {
+      this.clearedAt = this.deps.clock.now();
+      this.commit();
+    } else {
+      // Nothing has reached the recognizer yet. Drop only the pending turn, without muting the next one.
+      while (this.held.length && !this.held[this.held.length - 1].commit) this.heldSamples -= this.held.pop()!.samples.length;
+    }
     this.deps.send({ type: 'input_audio_buffer.cleared' });
   }
 

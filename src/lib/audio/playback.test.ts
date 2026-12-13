@@ -418,6 +418,14 @@ describe('createPlayback — resting', () => {
     expect(graph.suspended).toBe(1);
   });
 
+  it('leaves no rest timer after disposing during a preview', async () => {
+    const { playback, clock } = build();
+    const preview = playback.preview({ audio: new Float32Array(2400), sampleRate: SAMPLE_RATE });
+    await playback.dispose();
+    await preview;
+    expect(clock.pending()).toBe(0);
+  });
+
   it('disposes once', async () => {
     const { playback, graph } = build();
     await Promise.all([playback.dispose(), playback.dispose()]);

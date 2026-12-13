@@ -3,7 +3,7 @@
 //
 // Fork: a recognition engine on another device. No network here: the readings are what the test answers, and the
 // window is the real one (`openWindow`), so that what is asked of the other device is what would be.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -165,6 +165,33 @@ describe('a stretch a device hears while it is spoken (the iPad\'s own recogniti
     expect(made[0].options.headers).toEqual({ Authorization: 'Bearer k3y' });
     made[0].emit('open');
     expect(JSON.parse(made[0].sent[0])).toEqual({ type: 'open', language: 'ja', also: 'en', prefer: 'ja', sampleRate: 16000 });
+  });
+
+  it('ends a stalled transmission instead of queuing audio without a limit', () => {
+    const { Socket, made } = fakeSocket();
+    const events = [];
+    const stretch = liveStretch({ target, language: 'ja', sampleRate: 16000 }, (e) => events.push(e), { Socket });
+    made[0].say({ type: 'ready' });
+    made[0].bufferedAmount = 30 * 16000 * 2;
+    stretch.write(sound(0.1));
+    expect(events).toEqual([{ type: 'error', message: expect.any(String) }]);
+    expect(made[0].closed).toBe(true);
+  });
+
+  it('does not let a repeated ready message postpone the final answer indefinitely', () => {
+    vi.useFakeTimers();
+    try {
+      const { Socket, made } = fakeSocket();
+      const events = [];
+      const stretch = liveStretch({ target, language: 'ja', sampleRate: 16000 }, (e) => events.push(e), { Socket });
+      made[0].say({ type: 'ready' });
+      stretch.end();
+      vi.advanceTimersByTime(59000);
+      made[0].say({ type: 'ready' });
+      vi.advanceTimersByTime(1000);
+      expect(events).toEqual([{ type: 'error', message: expect.any(String) }]);
+      expect(made[0].sent).toHaveLength(1);
+    } finally { vi.useRealTimers(); }
   });
 
   it('holds the sound until the device is ready, then sends it as it comes, and the end after it', () => {

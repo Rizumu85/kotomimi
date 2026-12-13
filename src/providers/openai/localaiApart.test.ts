@@ -73,6 +73,21 @@ describe('a run with the user’s own side heard apart', () => {
     expect(runHearing(settings({ asrVia: 'device', asrDetectOther: true, theyAlso: ['en'], theyLit: 'en' }), PAIR, MODELS)).toMatchObject({ detecting: true });
   });
 
+  it('does not require an offline recognizer or coach used only by the inactive leg', async () => {
+    const fetch = vi.fn(async () => { throw new TypeError('offline'); });
+    const check = createLocalAICheck({ fetch });
+    const keys = { apiKey: '', endpoint: 'ws://offline/v1/realtime', asrKey: 'cloud-key' };
+    const here = settings({ ...HERE, translateAt: 'device' });
+    const theirs = { ...here, asrMine: API, coach: true, coachAt: 'server' as const };
+    const mine = { ...here, asrVia: 'server' as const, asrMine: HERE };
+    expect(await check(keys, theirs, { pair: PAIR, legs: ['participant'] })).toMatchObject({ ok: true });
+    expect(await check(keys, { ...theirs, coachAt: 'api', coachBaseUrl: 'https://coach.test' }, { pair: PAIR, legs: ['participant'] })).toMatchObject({ ok: true });
+    expect(await check(keys, mine, { pair: PAIR, legs: ['speaker'] })).toMatchObject({ ok: true });
+    expect(fetch).not.toHaveBeenCalled();
+    await expect(check(keys, mine, { pair: PAIR, legs: ['speaker', 'participant'] })).rejects.toThrow();
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
   it('asks a phone lent to one side with its own key, not the recognition API’s of the other', async () => {
     const asked: Array<{ url: string; auth: string | null }> = [];
     const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {

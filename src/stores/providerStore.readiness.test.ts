@@ -164,6 +164,20 @@ describe('refreshReadiness', () => {
     expect(readiness()).toEqual({ state: 'ready', models: [] });
   });
 
+  it('does not put an obsolete model list back in the cache after the models changed', async () => {
+    const old = deferred<CheckResult>();
+    const check = vi.fn(async (): Promise<CheckResult> => ({ ok: false, reason: 'model removed' }))
+      .mockReturnValueOnce(old.promise);
+    const p = probe('own-key', check);
+    await loadedWithKey(p);
+    const s = store.useProviderStore.getState();
+    const pending = s.refreshReadiness(p, noAuth);
+    s.forgetReadiness(p, { kept: true });
+    old.resolve({ ok: true, models: [{ id: 'removed' }] });
+    await pending;
+    await expect(s.refreshReadiness(p, noAuth)).resolves.toMatchObject({ state: 'not-ready', reason: 'model removed' });
+  });
+
   it('asks a local engine every time, since its readiness changes as models download', async () => {
     const check = vi.fn(async (): Promise<CheckResult> => ({ ok: true }));
     const p = probe('local', check);

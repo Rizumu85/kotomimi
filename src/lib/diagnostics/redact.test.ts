@@ -107,6 +107,12 @@ describe('redact', () => {
     expect(redact('eyJ is how every JWT starts')).toBe('eyJ is how every JWT starts');
   });
 
+  it('masks short LAN keys and keys with punctuation in both carriers', () => {
+    expect(redact('Authorization: Bearer 1234')).toBe('Authorization: Bearer [REDACTED]');
+    expect(redact('Bearer secret!part*2')).toBe('Bearer [REDACTED]');
+    expect(redact('openai-insecure-api-key.a!b*c, realtime')).toBe('openai-insecure-api-key.[REDACTED], realtime');
+  });
+
   it('redacts Bearer tokens but keeps the scheme', () => {
     expect(redact('Authorization: Bearer sess_abcdef123456'))
       .toBe('Authorization: Bearer [REDACTED]');

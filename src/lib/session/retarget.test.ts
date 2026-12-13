@@ -191,6 +191,33 @@ describe('retarget — a running session goes on in a new pair', () => {
     ]);
   });
 
+  it.each(['window', 'pagehide'] as const)('cancels a pending language restart on %s', async (method) => {
+    const { runner, shape, startFails, sources } = setup();
+    await runner.start();
+    startFails(2);
+    runner.state.subscribe(({ phase }) => {
+      if (phase !== 'stopping') return;
+      if (method === 'pagehide') runner.abandon();
+      else void runner.stop(method);
+    });
+    shape.pair = { source: 'en', target: 'ko' };
+    await runner.retarget();
+    expect(runner.state.getState().phase).toBe('idle');
+    expect(sources).toHaveLength(1);
+  });
+
+  it('keeps a replacement leg reconnecting until its own reconnect succeeds', async () => {
+    const { runner, shape, started, beforeStart } = setup();
+    await runner.start();
+    beforeStart(2, (one) => one.events.reconnecting());
+    shape.pair = { source: 'en', target: 'ko' };
+    await runner.retarget();
+    expect(runner.state.getState()).toMatchObject({ legs: { speaker: 'reconnecting' } });
+    started[1].events.reconnected();
+    expect(runner.state.getState()).toMatchObject({ legs: { speaker: 'live' } });
+    await runner.stop();
+  });
+
   it('makes the changes that come meanwhile after it, the last of them only', async () => {
     let ready: (r: Readiness) => void = () => {};
     let calls = 0;
@@ -290,6 +317,47 @@ describe('retarget — the edges', () => {
     shape.pair = { source: 'en', target: 'zh' };
     await runner.retarget();
     expect(started[started.length - 1].request.context.direction.target).toBe('zh');
+  });
+
+  it('catches a language change while the video lane itself is starting', async () => {
+    const { runner, started, shape, beforeStart } = setup();
+    await runner.start();
+    let release!: () => void;
+    beforeStart(2, () => new Promise<void>((resolve) => { release = resolve; }));
+    let deliver!: (pcm: Int16Array) => void;
+    const lane = runner.openSide('speaker', { prefix: 'video:', feed: (d) => { deliver = d; return () => {}; } });
+    shape.pair = { source: 'en', target: 'ko' };
+    await runner.retarget();
+    release();
+    await lane;
+    await flush();
+    deliver(new Int16Array(160));
+    expect(started.find((s) => s.audio)?.request.context.direction.target).toBe('ko');
+    expect(started[1].stopped).toBe(1);
+    await runner.stop();
+  });
+
+  it.each(['opens', 'fails'])('keeps the newest video lane when an older replacement %s late', async (outcome) => {
+    const { runner, started, shape, beforeStart } = setup();
+    await runner.start();
+    let deliver!: (pcm: Int16Array) => void;
+    const onEnded = vi.fn();
+    await runner.openSide('speaker', { prefix: 'video:', onEnded, feed: (d) => { deliver = d; return () => {}; } });
+    let release!: () => void;
+    beforeStart(4, () => new Promise<void>((resolve, reject) => {
+      release = () => outcome === 'opens' ? resolve() : reject(new Error('old start failed'));
+    }));
+    shape.pair = { source: 'en', target: 'ko' };
+    await runner.retarget();
+    shape.pair = { source: 'en', target: 'de' };
+    await runner.retarget();
+    release();
+    await flush();
+    deliver(new Int16Array(160));
+    expect(onEnded).not.toHaveBeenCalled();
+    expect(started[5].audio).toBe(1);
+    if (outcome === 'opens') expect(started[3].stopped).toBe(1);
+    await runner.stop();
   });
 
   it('has a side lane follow the leg into the new pair', async () => {

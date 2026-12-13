@@ -12,6 +12,7 @@ vi.mock('../../services/ServiceFactory', () => ({
 import { SAMPLE_RATE } from '../contract/adapter';
 import useAudioStore from '../../stores/audioStore';
 import { useRoutingStore } from '../../stores/routingStore';
+import { useVRChatStore } from '../../stores/vrchatStore';
 import { useTurnModeStore } from '../../stores/turnModeStore';
 import { createAppRouting, readRouting } from './appAudio';
 import { FakeAudioContext, FakeSink, FakeWorkletNode } from './fakeWebAudio';
@@ -237,6 +238,24 @@ describe('createAppRouting', () => {
     off();
     useRoutingStore.getState().setMeeting(true);
     expect(heard).toHaveBeenCalledTimes(2);
+  });
+
+  it('closes desktop passthrough during a VRChat mute, including the standing microphone', () => {
+    const routing = createAppRouting('electron');
+    const changed = vi.fn();
+    const off = routing.subscribe(changed);
+    const before = useVRChatStore.getState();
+    try {
+      expect(routing.get().passthrough.on).toBe(true);
+      useVRChatStore.setState({ muteGate: true, link: { found: true, connected: true, muted: true } });
+      expect(routing.get().passthrough.on).toBe(false);
+      expect(changed).toHaveBeenCalledOnce();
+      useVRChatStore.setState({ muteGate: false });
+      expect(routing.get().passthrough.on).toBe(true);
+    } finally {
+      off();
+      useVRChatStore.setState(before);
+    }
   });
 
   it('tells its listener when the turn mode changes, and switches the passthrough on (ruling 4)', () => {

@@ -54,6 +54,18 @@ describe('settingsStore', () => {
     expect(mockSetSetting).not.toHaveBeenCalledWith('settings.common.uiMode', expect.anything());
   });
 
+  it('requires a stored boolean opt-in for recording, saving, replay and diagnostic logs', async () => {
+    const switches = ['recordSessions', 'autoSaveOnStop', 'keepReplayAudio', 'diagnosticLogs'];
+    mockGetSetting.mockImplementation(async (key: string, fallback: unknown) =>
+      switches.some((name) => key === 'settings.common.' + name) ? 'false' : fallback);
+    await useSettingsStore.getState().loadSettings();
+    expect(useSettingsStore.getState()).toMatchObject({
+      recordSessions: false, autoSaveOnStop: false, keepReplayAudio: false, diagnosticLogs: false,
+    });
+    expect(useLogStore.getState().enabled).toBe(false);
+    expect(mockSetSetting).not.toHaveBeenCalled();
+  });
+
   describe('Provider Switching', () => {
     it('should set provider and clear cache without calling validateApiKey', async () => {
       // setProvider does not call validateApiKey, and nothing validates on a

@@ -3,6 +3,7 @@ import { settleReports } from '../../diagnostics/report';
 import { SourceOpenError } from '../../session/source';
 import useLogStore from '../../../stores/logStore';
 import { TRACK_ENDED } from './core';
+import { createParticipantSplit } from './stereoSplit';
 import {
   APP_CAPTURE_LOST, APP_MONITOR_MISSING, LOOPBACK_DENIED, SILENT_NO_PERMISSION, electronSystemAudio, openSystemAudio,
   type ParticipantCapture, type SystemAudioDeps, type SystemAudioSettings,
@@ -32,7 +33,7 @@ function fakeCapture(o: { begins?: boolean; stream?: MediaStream } = {}) {
       callback = null;
     },
     getStream: () => o.stream ?? null,
-    push: (pcm = new Int16Array(4)) => callback?.({ mono: pcm }),
+    push: (pcm = new Int16Array(4), stereo?: { left: Int16Array; right: Int16Array }) => callback?.({ mono: pcm, ...stereo }),
   };
   return capture satisfies ParticipantCapture;
 }
@@ -255,6 +256,52 @@ describe('openSystemAudio — running', () => {
     s.set({ muted: true });
     s.loopback.push();
     expect(heard).not.toHaveBeenCalled();
+  });
+
+  it('mutes the video lane too, while the echo reference still hears playout', async () => {
+    const s = setup();
+    const split = createParticipantSplit();
+    const shared = vi.fn();
+    split.onShared(shared);
+    const playout = vi.fn();
+    const source = await openSystemAudio({ ...s.settings, playout }, live(), { ...s.deps, split });
+    const pcm = new Int16Array(1024).fill(1000);
+    const chunk = { mono: pcm, left: pcm, right: pcm };
+    s.set({ muted: true });
+    s.loopback.push(pcm, chunk);
+    expect(playout).toHaveBeenCalledOnce();
+    expect(shared).not.toHaveBeenCalled();
+    s.set({ muted: false });
+    s.loopback.push(pcm, chunk);
+    expect(shared).toHaveBeenCalledOnce();
+    await source.stop();
+  });
+
+  it('does not open a new capture when stopped during the previous disconnect', async () => {
+    const s = setup({ answer: [{ success: true, capture: 'system' }, { success: true, capture: 'app' }] });
+    const source = await openSystemAudio(s.settings, live(), s.deps);
+    let finish!: () => void;
+    s.loopback.end = () => new Promise<void>((resolve) => { finish = resolve; });
+    s.set({ sourceId: 'app:9' });
+    await settle();
+    const stopping = source.stop();
+    finish();
+    await stopping;
+    expect(s.invoked.filter(([channel]) => channel === 'connect-system-audio-source')).toHaveLength(1);
+  });
+
+  it('opens only the last source when choices change during disconnect', async () => {
+    const s = setup({ answer: [{ success: true, capture: 'system' }, { success: true, capture: 'app' }] });
+    const source = await openSystemAudio(s.settings, live(), s.deps);
+    let finish!: () => void;
+    s.loopback.end = () => new Promise<void>((resolve) => { finish = resolve; });
+    s.set({ sourceId: 'app:9' });
+    await settle();
+    s.set({ sourceId: 'app:10' });
+    finish();
+    await settle();
+    expect(s.app.begun).toEqual([{ deviceId: 'app:10' }]);
+    await source.stop();
   });
 
   it('moves to a newly chosen source in place: stops, disconnects, connects and records again', async () => {

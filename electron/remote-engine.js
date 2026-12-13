@@ -86,7 +86,7 @@ function liveStretch({ target, language, also, prefer, sampleRate }, emit, { Soc
     if (binary || over) return;
     let event;
     try { event = JSON.parse(String(data)); } catch { return; }
-    if (event?.type === 'ready') {
+    if (event?.type === 'ready' && !open) {
       open = true;
       clearTimeout(timer);
       for (const pcm of waiting.splice(0)) send(pcm);
@@ -102,6 +102,11 @@ function liveStretch({ target, language, also, prefer, sampleRate }, emit, { Soc
   return {
     write(pcm) {
       if (over || ended) return;
+      // As with Sherpa, a stalled socket can hold at most 30 seconds of audio.
+      if (socket.bufferedAmount + pcm.length > 30 * sampleRate * 2) {
+        finish({ type: 'error', message: 'The device is not keeping up with the audio.' });
+        return;
+      }
       if (open) send(pcm); else waiting.push(pcm);
     },
     end() {

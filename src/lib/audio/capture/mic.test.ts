@@ -532,6 +532,24 @@ describe('openMic — the activation threshold (fork)', () => {
   const zeros = (pcm: Int16Array) => pcm.every((s) => s === 0);
   const chunksWaiting = Math.ceil((GATE_LOOKAHEAD_MS * 24) / CHUNK);
 
+  it.each(['mute', 'VRChat hold'])('never releases sound captured during %s from the lookahead', async (kind) => {
+    const fake = fakeRecorder();
+    const { settings, set } = settingsFixture();
+    let held = kind === 'VRChat hold';
+    set({ muted: !held });
+    const source = await openMic({ ...settings, held: () => held, activation: () => 50 }, live(), () => fake.recorder);
+    const heard: Int16Array[] = [];
+    source.onPcm((pcm) => heard.push(pcm));
+    for (let i = 0; i <= chunksWaiting; i++) fake.push(tone(0.5));
+    expect(heard).toHaveLength(held ? 1 : 0);
+    held = false;
+    set({ muted: false });
+    for (let i = 0; i <= chunksWaiting; i++) fake.push(tone(0));
+    expect(heard.length).toBeGreaterThan(0);
+    expect(heard.every(zeros)).toBe(true);
+    await source.stop();
+  });
+
   it('silences microphone chunks rejected by the playout verdict', async () => {
     const fake = fakeRecorder();
     const { settings } = settingsFixture({ echoCancellation: 'gate' });

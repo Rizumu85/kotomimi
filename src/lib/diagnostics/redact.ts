@@ -46,8 +46,8 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
     /([?&](?:key|api_key|api_app_key|api_access_key|apikey|token|access_token|accessToken|secret|signature|x-credential|x-signature|x-security-token)=)[^&\s"']+/gi,
     `$1${REDACTED}`,
   ],
-  // `Authorization: Bearer <token>` on every provider fetch.
-  [/(\bBearer\s+)[A-Za-z0-9._~+/=-]{8,}/g, `$1${REDACTED}`],
+  // Provider and phone requests carry Bearer tokens. LAN keys can be short and contain punctuation.
+  [/(\bBearer\s+)[^\s"']+/gi, `$1${REDACTED}`],
   // `sokuji-auth.<session token>` WebSocket subprotocol: the relay twins' auth.
   // No client sends it since they went (Stage 2 deletion, ruling 2); kept as
   // a net, since it carried a Better Auth session token and the rule costs
@@ -61,7 +61,7 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   // frame, an error or a notice, and the bare `sk-` rule below masks an
   // OpenAI key anyway; this keeps the carrier's name and masks a key of any
   // shape — a browser that refuses the socket quotes the subprotocol.
-  [/(\bopenai-insecure-api-key\.)[A-Za-z0-9._~+/=-]+/g, `$1${REDACTED}`],
+  [/(\bopenai-insecure-api-key\.)[A-Za-z0-9._~!*+/=-]+/g, `$1${REDACTED}`],
   // A Qwen key (QwenCloud's and 千问云's): `sk-ws-` then dot-separated
   // parts with underscores and hyphens, which the bare `sk-` rule below
   // stops reading at the first dot. It rides only in the upgrade header

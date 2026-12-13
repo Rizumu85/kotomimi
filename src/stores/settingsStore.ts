@@ -686,10 +686,10 @@ const useSettingsStore = create<SettingsStore>()(
         // warning, and nothing may be recorded before the user's choice is
         // known. The log store starts off, so if even this read fails it stays
         // off, which is the default.
-        const diagnosticLogs = await service.getSetting('settings.common.diagnosticLogs', defaultCommonSettings.diagnosticLogs);
+        const diagnosticLogs = await service.getSetting('settings.common.diagnosticLogs', defaultCommonSettings.diagnosticLogs) === true;
         useLogStore.getState().setEnabled(diagnosticLogs);
 
-        const recordSessions = await service.getSetting('settings.common.recordSessions', defaultCommonSettings.recordSessions);
+        const recordSessions = await service.getSetting('settings.common.recordSessions', defaultCommonSettings.recordSessions) === true;
 
         // Load common settings
         const provider = await service.getSetting('settings.common.provider', defaultCommonSettings.provider);
@@ -700,8 +700,8 @@ const useSettingsStore = create<SettingsStore>()(
         const storedTheme = await service.getSetting<unknown>('settings.common.theme', defaultCommonSettings.theme);
         const theme = isThemeSetting(storedTheme) ? storedTheme : defaultCommonSettings.theme;
         const textOnly = await service.getSetting('settings.common.textOnly', defaultCommonSettings.textOnly);
-        const keepReplayAudio = await service.getSetting('settings.common.keepReplayAudio', defaultCommonSettings.keepReplayAudio);
-        const autoSaveOnStop = await service.getSetting('settings.common.autoSaveOnStop', defaultCommonSettings.autoSaveOnStop);
+        const keepReplayAudio = await service.getSetting('settings.common.keepReplayAudio', defaultCommonSettings.keepReplayAudio) === true;
+        const autoSaveOnStop = await service.getSetting('settings.common.autoSaveOnStop', defaultCommonSettings.autoSaveOnStop) === true;
         const segmentationMode = SENTENCE_SEGMENTATION_SHOWN
           ? clampSegmentationMode(await service.getSetting('settings.common.segmentationMode', defaultCommonSettings.segmentationMode))
           : 'off';

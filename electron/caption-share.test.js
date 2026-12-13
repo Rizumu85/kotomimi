@@ -179,9 +179,21 @@ describe('caption share glue', () => {
     expect(server.running()).toBe(false);
   });
 
-  // PR #597 review: a window that closes while the share is still starting
-  // (the hardware-port lookup can take seconds on macOS) must not leave a
-  // listener on the network that no window shows.
+  it('honours stop while looking up ports, even with another start queued', async () => {
+    let release;
+    ports = () => new Promise((resolve) => { release = () => resolve(new Map()); });
+    const first = call('caption-share:start', STATE);
+    await Promise.resolve();
+    const second = call('caption-share:start', STATE);
+    await call('caption-share:stop');
+    ports = async () => new Map();
+    release();
+    await Promise.all([first, second]);
+    expect(server.running()).toBe(false);
+    expect(beats).toBe(0);
+  });
+
+  // A window closing during the hardware-port lookup must not leave an invisible listener.
   it('a start the window closed under ends instead of serving', async () => {
     let release;
     ports = () => new Promise((resolve) => { release = () => resolve(new Map()); });

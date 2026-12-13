@@ -63,15 +63,26 @@ export function startSharePublisher(sources: PublisherSources, port: SharePort):
     return out;
   };
 
+  // Diff against one acknowledged patch at a time. A withdrawal while its upsert is in flight
+  // only becomes visible in the diff once that upsert lands.
+  let sending = false;
+  let changed = false;
   const publish = () => {
     if (stopped) return;
+    if (sending) { changed = true; return; }
     const diff = diffEntries(acked, items());
     if (diff.upsert.length === 0 && diff.remove.length === 0) return;
     const sentIn = generation;
+    sending = true;
+    changed = false;
     port.patch({ upsert: diff.upsert, remove: diff.remove }).then(
       () => { failing = false; if (sentIn === generation) applyDiff(acked, diff); },
       failed,
-    );
+    ).then(() => {
+      if (sentIn !== generation) return;
+      sending = false;
+      if (changed) publish();
+    });
   };
 
   let lastState = '';
@@ -81,7 +92,10 @@ export function startSharePublisher(sources: PublisherSources, port: SharePort):
     const text = JSON.stringify(state);
     if (text === lastState) return;
     lastState = text;
-    port.state(state).catch(failed);
+    port.state(state).catch((error) => {
+      if (lastState === text) lastState = '';
+      failed(error);
+    });
   };
 
   sendState();
@@ -90,6 +104,8 @@ export function startSharePublisher(sources: PublisherSources, port: SharePort):
   const offState = sources.state.subscribe(sendState);
   const offReset = sources.onReset((reason) => {
     generation += 1;
+    sending = false;
+    changed = false;
     acked.clear();
     port.clear(reason).catch(failed);
   });

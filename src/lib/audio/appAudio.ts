@@ -13,6 +13,7 @@ import type { Platform } from '../provider/types';
 import type { TurnMode } from '../session/types';
 import useAudioStore from '../../stores/audioStore';
 import { useRoutingStore } from '../../stores/routingStore';
+import { useVRChatStore, vrchatHolds } from '../../stores/vrchatStore';
 import { useTurnModeStore } from '../../stores/turnModeStore';
 import { getEnvironment } from '../../utils/environment';
 import { standingMic } from './capture/standingMic';
@@ -78,15 +79,22 @@ export function readRouting(
 
 export function createAppRouting(platform: Platform): RoutingSource {
   return {
-    get: () => readRouting(useAudioStore.getState(), useRoutingStore.getState(), platform, useTurnModeStore.getState().turnMode),
+    get() {
+      const routing = readRouting(useAudioStore.getState(), useRoutingStore.getState(), platform, useTurnModeStore.getState().turnMode);
+      // A muted run releases its stream. Keep the standing microphone from taking over the same route.
+      if (platform === 'electron' && vrchatHolds()) routing.passthrough.on = false;
+      return routing;
+    },
     subscribe(listener) {
       const offAudio = useAudioStore.subscribe(() => listener());
       const offSwitches = useRoutingStore.subscribe(() => listener());
       const offTurnMode = useTurnModeStore.subscribe(() => listener());
+      const offHold = platform === 'electron' ? useVRChatStore.subscribe(vrchatHolds, listener) : undefined;
       return () => {
         offAudio();
         offSwitches();
         offTurnMode();
+        offHold?.();
       };
     },
   };

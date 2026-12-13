@@ -355,6 +355,14 @@ describe('the Soniox adapter: one leg', () => {
     expect(stt().sentJson()).toContainEqual({ type: 'keepalive' });
   });
 
+  it('drops malformed STT token lists and still reads the next transcript', async () => {
+    const { stt, frames, of } = await live();
+    for (const raw of ['null', '{"tokens":{}}', '{"tokens":[null]}']) stt().receive(raw);
+    expect(frames('stt.unreadable')).toHaveLength(1);
+    stt().receive(msg(orig('Hi', false)));
+    expect(of('segmentText')).toHaveLength(1);
+  });
+
   it('an unreadable STT frame goes to the Logs only, once per episode (choice 7)', async () => {
     const { stt, of, frames } = await live();
     stt().receive('{bad');

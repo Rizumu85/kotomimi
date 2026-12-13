@@ -27,6 +27,7 @@ export function contextSink(stream: MediaStream, create: () => AudioContext = ()
   let ctx: SinkContext | null = null;
   let node: MediaStreamAudioSourceNode | null = null;
   let playing = false;
+  let suspending: Promise<void> | undefined;
 
   /** The stream reaches the device only while playing: paused, nothing of it does. */
   const connect = () => {
@@ -43,6 +44,11 @@ export function contextSink(stream: MediaStream, create: () => AudioContext = ()
     set srcObject(value) {
       source = value;
       connect();
+      if (!source) {
+        drop(ctx);
+        ctx = null;
+        suspending = undefined;
+      }
     },
     get paused() { return !playing; },
 
@@ -58,11 +64,13 @@ export function contextSink(stream: MediaStream, create: () => AudioContext = ()
         drop(next);
         throw error;
       }
+      // The graph can close while the device switch is pending.
+      if (!source) { drop(next); return; }
       const old = ctx;
       ctx = next;
       connect();
       // Not playing, it holds no device open.
-      if (!playing) void next.suspend().catch(() => {});
+      suspending = playing ? undefined : next.suspend().catch(() => {});
       drop(old);
     },
 
@@ -70,13 +78,16 @@ export function contextSink(stream: MediaStream, create: () => AudioContext = ()
       playing = true;
       ctx ??= open();
       connect();
-      if (ctx.state === 'suspended') await ctx.resume();
+      // The state can still read running until the preceding suspend has landed.
+      const output = ctx;
+      if (suspending) await suspending;
+      if (playing && output === ctx && output.state === 'suspended') await output.resume();
     },
 
     pause() {
       playing = false;
       connect();
-      void ctx?.suspend().catch(() => {});
+      suspending = ctx?.suspend().catch(() => {});
     },
   };
 }

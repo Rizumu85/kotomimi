@@ -363,7 +363,7 @@ export const useProviderStore = create<ProviderStore>()((set, get) => {
           // No models found: the one shared empty list, so a component's `models` keeps its identity across answers.
           ? { state: 'ready', models: result.models?.length ? result.models : NO_MODELS }
           : { state: 'not-ready', reason: result.reason, ...(result.code ? { code: result.code } : {}), ...(result.params ? { params: result.params } : {}), ...(result.models?.length ? { models: result.models } : {}) };
-        if (p.kind !== 'local' && result.ok) lastAnswer.set(p.id, { inputs: key, readiness: answer });
+        if (newest() && p.kind !== 'local' && result.ok) lastAnswer.set(p.id, { inputs: key, readiness: answer });
         // It answered: a failure after this is a new one, and is recorded again.
         failingAs.delete(p.id);
       } catch (error) {

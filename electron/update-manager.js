@@ -247,19 +247,20 @@ class UpdateManager {
    * so we download the .exe Setup file directly from GitHub Release assets.
    */
   _downloadUpdate() {
+    this.downloadPath = null;
     const resolved = this._resolveDownloadUrl();
+    const dest = path.join(app.getPath('temp'), resolved.fileName);
     // Fork: a release that says what its installer is (ours all do, in latest.yml) is fetched the way the engines
     // are — over the system's network stack, its proxy included, of relays where GitHub is not reached, going on by
     // itself when it breaks off — and run only if it is that file (electron/update-download.js).
     if (checkable(resolved)) {
-      this.downloadPath = path.join(app.getPath('temp'), resolved.fileName);
       this._sendStatus({ status: 'downloading' });
       let told = 0;
       return downloadInstaller({
         url: resolved.url,
         sha512: resolved.sha512,
         size: resolved.size,
-        dest: this.downloadPath,
+        dest,
         fetch: (url, init) => net.fetch(url, init),
         log: (line) => console.log(`[Sokuji] [UpdateManager] ${line}`),
         onProgress: (transferred, total) => {
@@ -268,27 +269,28 @@ class UpdateManager {
           told = Date.now();
           this._sendProgress({ percent: Math.round((transferred / total) * 100), bytesPerSecond: 0, transferred, total });
         },
-      }).then(() => { this._sendStatus({ status: 'downloaded' }); });
+      }).then(() => {
+        this.downloadPath = dest;
+        this._sendStatus({ status: 'downloaded' });
+      });
     }
     return new Promise((resolve, reject) => {
-      const { fileName, url: downloadUrl } = resolved;
-
-      const tempDir = app.getPath('temp');
-      this.downloadPath = path.join(tempDir, fileName);
+      const { url: downloadUrl } = resolved;
 
       this._sendStatus({ status: 'downloading' });
 
-      const file = fs.createWriteStream(this.downloadPath);
+      const file = fs.createWriteStream(dest);
 
       // #5: Handle file stream errors
       file.on('error', (err) => {
         console.error('File write error:', err);
-        fs.unlink(this.downloadPath, () => {});
+        fs.unlink(dest, () => {});
         reject(err);
       });
 
       // #3: Wait for file stream to fully flush before resolving
       file.on('finish', () => {
+        this.downloadPath = dest;
         this._sendStatus({ status: 'downloaded' });
         resolve();
       });
@@ -306,7 +308,7 @@ class UpdateManager {
 
           if (response.statusCode !== 200) {
             file.destroy();
-            fs.unlink(this.downloadPath, () => {});
+            fs.unlink(dest, () => {});
             reject(new Error(`Download failed with status ${response.statusCode}`));
             return;
           }
@@ -330,12 +332,12 @@ class UpdateManager {
 
           response.on('error', (err) => {
             file.destroy();
-            fs.unlink(this.downloadPath, () => {});
+            fs.unlink(dest, () => {});
             reject(err);
           });
         }).on('error', (err) => {
           file.destroy();
-          fs.unlink(this.downloadPath, () => {});
+          fs.unlink(dest, () => {});
           reject(err);
         });
       };

@@ -234,6 +234,7 @@ export class SonioxTtsStream {
         let data: { stream_id?: string; audio?: string; terminated?: boolean; error_code?: number | string; error_message?: string };
         try {
           data = JSON.parse(event.data as string);
+          if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid Soniox TTS message');
         } catch (error) {
           this.handlers.onUnreadable?.(error);
           return;
@@ -255,8 +256,16 @@ export class SonioxTtsStream {
             this.handleStreamFailure(connectionLevel ? undefined : id);
           }
         } else if (data.audio && isLive) {
-          if (id === this.activeStreamId) this.activeHasAudio = true;
-          this.handlers.onAudio?.(this.base64ToInt16(data.audio), { streamId: id!, ref: this.segments.get(id!)?.ref });
+          let pcm: Int16Array | undefined;
+          try {
+            pcm = this.base64ToInt16(data.audio);
+          } catch (error) {
+            this.handlers.onUnreadable?.(error);
+          }
+          if (pcm) {
+            if (id === this.activeStreamId) this.activeHasAudio = true;
+            this.handlers.onAudio?.(pcm, { streamId: id!, ref: this.segments.get(id!)?.ref });
+          }
         }
         // terminated must always be processed, even when the same message also
         // carried an error — otherwise a combined error+terminated frame would

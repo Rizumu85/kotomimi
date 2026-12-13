@@ -4,7 +4,7 @@
 // Fork: the door of "share this computer's models" — a real server on the
 // loopback, a real client. What is behind the door (the page) is a recorder
 // here: this file holds only what the door itself decides.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import net from 'node:net';
 import http from 'node:http';
@@ -569,4 +569,13 @@ describe('a recording handed over for the cloning voice model (fork)', () => {
     const plain = await start();
     expect((await fetch(`${plain.base}/v1/audio/voices`, { method: 'POST', body: JSON.stringify({ wav: 'AAAA' }) })).status).toBe(404);
   });
+});
+
+it('leaves no idle interval when the port is already taken', async () => {
+  const { server } = await start();
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  try {
+    await expect(startLanServer({ host: '127.0.0.1', port: server.port }, {})).rejects.toMatchObject({ code: 'EADDRINUSE' });
+    expect(vi.getTimerCount()).toBe(0);
+  } finally { vi.useRealTimers(); }
 });

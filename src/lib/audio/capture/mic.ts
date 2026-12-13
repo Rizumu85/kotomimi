@@ -270,7 +270,10 @@ export async function openMic(
     if (settings.trackOpened) settings.trackOpened(opened!.getAudioTracks()[0], echo);
     const mine = ++generation;
     unwatch = core.watch(opened, () => queue(() => trackEnded(mine)));
-    await recorder.record((data) => gate.push(data.mono));
+    await recorder.record(({ mono }) => {
+      // The lookahead can outlast a mute. Never queue private audio for delivery after it lifts.
+      gate.push(settings.muted() || settings.held?.() ? new Int16Array(mono.length) : mono);
+    });
     if (!core.stopped && !core.ended) {
       stream = opened;
       void publishStream();

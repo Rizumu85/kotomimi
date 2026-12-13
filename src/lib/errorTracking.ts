@@ -124,7 +124,7 @@ export function setupErrorTracking(posthog: PostHog): () => void {
         message = reason;
       } else {
         try {
-          message = JSON.stringify(reason);
+          message = JSON.stringify(reason) ?? String(reason);
         } catch {
           message = String(reason);
         }
@@ -153,7 +153,7 @@ function captureError(
   _colno?: number,
   mechanism: 'onerror' | 'onunhandledrejection' = 'onerror',
 ): void {
-  const type = error?.name || (mechanism === 'onunhandledrejection' ? 'UnhandledRejection' : 'Error');
+  const type = redact(error?.name || (mechanism === 'onunhandledrejection' ? 'UnhandledRejection' : 'Error'));
   const rawMessage = error?.message || message;
   const redactedMessage = redactSensitiveData(rawMessage);
 
@@ -177,6 +177,10 @@ function captureError(
   };
 
   if (frames.length > 0) {
+    for (const frame of frames) {
+      frame.filename = redact(frame.filename);
+      frame.function = redact(frame.function);
+    }
     exceptionEntry.stacktrace = {
       type: 'raw',
       frames,

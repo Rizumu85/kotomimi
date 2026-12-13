@@ -288,7 +288,7 @@ export function createPlayback(graph: AudioGraph, routing: RoutingSource, clock:
       current = shot;
       return shot.ended.then(() => {
         if (current === shot) current = null;
-        restLater();
+        if (!disposing) restLater();
       });
     },
 

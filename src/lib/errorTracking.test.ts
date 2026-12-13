@@ -253,6 +253,29 @@ describe('setupErrorTracking', () => {
     cleanup();
   });
 
+  it('reports a rejection with no reason and chains to the previous handler', () => {
+    const previous = vi.fn();
+    window.onunhandledrejection = previous;
+    const cleanup = setupErrorTracking(mockPosthog as any);
+    const event = { reason: undefined } as PromiseRejectionEvent;
+    window.onunhandledrejection!(event);
+    expect(mockPosthog.capture.mock.calls[0][1].$exception_message).toBe('undefined');
+    expect(previous).toHaveBeenCalledWith(event);
+    cleanup();
+  });
+
+  it('redacts stack frame URLs and names before sending an exception', () => {
+    const cleanup = setupErrorTracking(mockPosthog as any);
+    const error = new Error('failed');
+    error.stack = 'Error: failed\n    at user@example.org (https://host/app.js?key=private123:10:2)';
+    window.onerror!('', '', 0, 0, error);
+    const [, props] = mockPosthog.capture.mock.calls[0];
+    expect(props.$exception_list[0].stacktrace.frames[0]).toMatchObject({
+      filename: 'https://host/app.js?key=[REDACTED]', function: '[REDACTED]', lineno: 10, colno: 2,
+    });
+    cleanup();
+  });
+
   it('redacts API keys in error messages', () => {
     const cleanup = setupErrorTracking(mockPosthog as any);
 

@@ -216,7 +216,7 @@ function createVrOverlay({ BrowserWindow, preload, pageUrl, helper, push, spawnH
     }
     const proc = spawnHelper(helper, [], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
     child = proc;
-    proc.stdout.on('data', jsonLines(onHelper));
+    proc.stdout.on('data', jsonLines((line) => { if (child === proc) onHelper(line); }));
     proc.stdin.on('error', () => {});
     proc.stdin.on('drain', drain);
     const ended = () => {
@@ -234,7 +234,9 @@ function createVrOverlay({ BrowserWindow, preload, pageUrl, helper, push, spawnH
   const stop = () => {
     const proc = child;
     child = null;
+    waiting = null;
     if (proc) {
+      proc.stdin.off('drain', drain);
       proc.stdin.end();
       setTimeout(() => { if (proc.exitCode === null) proc.kill(); }, 3000);
     }

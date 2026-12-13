@@ -695,10 +695,10 @@ export interface LocalAICheckDeps {
 interface OtherServer { slot: 'translate' | 'coach' | 'asr'; name: string; base: string; key?: string; phone?: string }
 
 /** The APIs the stages name: listed for their models, and required to accept the key. */
-function otherServers(k: LocalAICredentials, s: LocalAISettings): OtherServer[] {
+function otherServers(k: LocalAICredentials, s: LocalAISettings, legs: readonly LegName[]): OtherServer[] {
   const out: OtherServer[] = [];
   const base = (url: string) => url.trim().replace(/\/+$/, '');
-  for (const leg of SIDES) {
+  for (const leg of legs) {
     const one = hearingOf(s, leg);
     if (one.asrVia !== 'api' || !one.asrApiBaseUrl.trim() || out.some((had) => had.slot === 'asr' && had.base === base(one.asrApiBaseUrl))) continue;
     const phone = one.asrOther.trim() && base(one.asrApiBaseUrl) === phoneTextBase(one.asrOther) ? plainAddress(one.asrOther) : '';
@@ -706,7 +706,7 @@ function otherServers(k: LocalAICredentials, s: LocalAISettings): OtherServer[] 
     out.push({ slot: 'asr', name: 'speech recognition', base: base(one.asrApiBaseUrl), key: (one.asrApiNeedsKey ? k.asrKey : undefined) || (phone ? phoneKey(phone) || undefined : undefined), ...(phone ? { phone } : {}) });
   }
   if (s.translateAt === 'api' && s.translateBaseUrl.trim()) out.push({ slot: 'translate', name: 'translation', base: base(s.translateBaseUrl), key: k.translateKey });
-  if (coachIs(s, 'api') && s.coachBaseUrl.trim()) out.push({ slot: 'coach', name: 'feedback', base: base(s.coachBaseUrl), key: k.coachKey });
+  if (legs.includes('speaker') && coachIs(s, 'api') && s.coachBaseUrl.trim()) out.push({ slot: 'coach', name: 'feedback', base: base(s.coachBaseUrl), key: k.coachKey });
   return out;
 }
 
@@ -809,7 +809,12 @@ export function createLocalAICheck(deps: LocalAICheckDeps = {}) {
     const phones = phoneStages(s, ctx.legs);
     // Fork: a voice on a phone, read for what it lends while the voice is on.
     const voicePhone = speaksAtServer(s.speak) && voiceOnPhone(s.speak) ? plainAddress(s.speak.other) : '';
-    const servers = needsServerEither(s) || otherServers(k, s).length > 0 || phones.length > 0 || voicePhone !== ''
+    // An offline recognizer or coach on the inactive side must not block this run.
+    const active = ctx.legs.includes('speaker') ? s : { ...s, coach: false };
+    const shared = ctx.legs.some((leg) => needsServer(hearingOf(active, leg)));
+    const sharedVoice = speaksAtServer(s.speak) && !voiceOnPhone(s.speak);
+    const others = otherServers(k, s, ctx.legs);
+    const servers = shared || sharedVoice || others.length > 0 || phones.length > 0 || voicePhone !== ''
       ? await boundedFetch({ clock, ms: CHECK_TIMEOUT_MS, signal: ctx.signal, late }, async (signal): Promise<CheckResult> => {
         const models: LocalAIModel[] = [];
         // The shared device's own list, into `models`. A refusal, or null.
@@ -868,10 +873,10 @@ export function createLocalAICheck(deps: LocalAICheckDeps = {}) {
           }
           return null;
         };
-        if (needsServerEither(s)) {
+        if (shared || sharedVoice) {
           // Fork: only the voice is there, and this run does not speak by itself (said on demand alone, or the other
           // side's leg alone): the device is asked for what it lends, and a run does not wait on its answer.
-          const unused = !SIDES.some((leg) => needsServer(hearingOf(s, leg))) && !(ctx.legs.includes('speaker') && speaksAlong(s.speak));
+          const unused = !shared && !(ctx.legs.includes('speaker') && speaksAlong(s.speak));
           try {
             const refused = await listServer();
             if (refused && !unused) return refused;
@@ -882,7 +887,7 @@ export function createLocalAICheck(deps: LocalAICheckDeps = {}) {
 
         // Known limit: the lists are merged by model, not by device. Two lent devices, one a side, that name their
         // recognizer alike (two iPads' "apple-speech") are read as one, with the languages of the first.
-        for (const other of otherServers(k, s)) {
+        for (const other of others) {
           let answer: Response;
           try {
             answer = await doFetch(`${other.base}/models`, listing(other.key, signal));

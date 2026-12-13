@@ -65,6 +65,21 @@ describe('one answer from a text model', () => {
     expect(await completeText(REQUEST, deps(async () => sse('你好')))).not.toHaveProperty('model');
   });
 
+  it.each(['[DONE]', '{"error":{"message":"busy"}}'])('releases a stream left open after %s', async (terminal) => {
+    const cancel = vi.fn();
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        const piece = 'data: {"choices":[{"delta":{"content":"yes"}}]}\n\n';
+        controller.enqueue(new TextEncoder().encode(`${piece}data: ${terminal}\n\n${piece}`));
+      },
+      cancel,
+    });
+    const answer = completeText(REQUEST, deps(async () => new Response(body, { headers: { 'Content-Type': 'text/event-stream' } })));
+    if (terminal === '[DONE]') await expect(answer).resolves.toMatchObject({ text: 'yes' });
+    else await expect(answer).rejects.toThrow('busy');
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+
   it('reads the last line of a stream that ends without a line break (fork)', async () => {
     const cut = new Response(
       `data: ${JSON.stringify({ choices: [{ delta: { content: 'こん' } }] })}\n\ndata: ${JSON.stringify({ choices: [{ delta: { content: 'にちは' } }] })}`,

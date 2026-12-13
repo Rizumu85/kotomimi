@@ -146,8 +146,14 @@ function saidLanguage(tag) {
 function readOffline({ port, sampleRate, pcm, timeoutMs = 30_000 }, Socket = WebSocket) {
   let socket = null;
   let settled = false;
+  let abort;
   const done = new Promise((resolve) => {
     const settle = (answer) => { if (settled) return; settled = true; clearTimeout(timer); try { socket.close(); } catch { /* gone already */ } resolve(answer); };
+    abort = () => {
+      if (settled) return;
+      settle({ ok: false, message: 'The recognition was stopped.' });
+      socket.terminate();
+    };
     const timer = setTimeout(() => { try { socket.terminate(); } catch { /* gone already */ } settle({ ok: false, message: 'The engine did not answer in time.' }); }, timeoutMs);
     socket = new Socket(`ws://127.0.0.1:${port}`, { handshakeTimeout: 5000, maxPayload: 4 * 1024 * 1024 });
     socket.on('open', () => {
@@ -169,7 +175,7 @@ function readOffline({ port, sampleRate, pcm, timeoutMs = 30_000 }, Socket = Web
     socket.on('error', (error) => settle({ ok: false, message: String(error.message).slice(0, 300) }));
     socket.on('close', () => settle({ ok: false, message: 'The recognition engine closed the stretch before it answered.' }));
   });
-  return { done, abort: () => { settled = true; try { socket?.terminate(); } catch { /* gone already */ } } };
+  return { done, abort };
 }
 
 /** How much new sound a reading on the way waits for: each costs the processor, which a game beside it wants. */
