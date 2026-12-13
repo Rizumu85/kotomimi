@@ -18,15 +18,16 @@
 # (`.engine/build-<abi>/`), to be pushed to a phone by hand and tried with GGML_BACKEND_PATH.
 set -euo pipefail
 
-AUDIOCPP_TAG=v0.9.7
+AUDIOCPP_TAG=v0.9.8
 # The Vulkan headers audio.cpp's own releases are built against.
 VULKAN_TAG=vulkan-sdk-1.4.357.0
 # The model families the desktop app offers: Qwen3-ASR (both sizes), Nemotron, Confucius4 R2T2.
 # And SenseVoice-Small (sense_asr): on a phone it read 3.4x real time where
 # Qwen3-ASR 0.6B read 1.1x, in 0.3 GB, as right on real conversation as 0.6B (2026-10-13).
+# And Cohere Transcribe 2 (cohere_asr2, from v0.9.8), whose Nano is the most accurate model a phone is offered.
 # And the voices the desktop app offers, which a phone lends as well: Qwen3-TTS (its packaged voices, and its Base
 # models that speak in the voice of a recording handed over) and Irodori-TTS for Japanese.
-MODELS="qwen3_asr,nemotron_asr,confucius4_r2t2,sense_asr,qwen3_tts,irodori_tts"
+MODELS="qwen3_asr,nemotron_asr,confucius4_r2t2,sense_asr,cohere_asr2,qwen3_tts,irodori_tts"
 ABI=arm64-v8a
 API=28
 
@@ -107,7 +108,9 @@ echo "NDK:       $ndk"
   -DENGINE_ENABLE_VULKAN=ON -DVulkan_INCLUDE_DIR="$headers/include" -DVulkan_GLSLC_EXECUTABLE="$glslc" \
   -DVulkan_LIBRARY="$host/sysroot/usr/lib/aarch64-linux-android/$API/libvulkan.so" \
   -DAUDIOCPP_DEPLOYMENT_BUILD=ON \
-  -DAUDIOCPP_MODEL_SET=custom -DAUDIOCPP_MODELS="$MODELS"
+  -DAUDIOCPP_MODEL_SET=custom -DAUDIOCPP_MODELS="$MODELS" \
+  -DCMAKE_EXE_LINKER_FLAGS=-llog
+# -llog: from v0.9.8 sentencepiece's protobuf-lite writes to Android's log, and its CMake does not link that library.
 "$cmake" --build "$build" --target audiocpp_cli audiocpp_server -j "${JOBS:-8}"
 
 # Into the app: Android unpacks and lets an app run only files named lib*.so from its library folder, so the two

@@ -3,11 +3,11 @@ import Foundation
 import audiocpp
 import os
 
-/// The desktop's voice engine, audio.cpp v0.9.7 again (audiocpp.framework), with a model that speaks: a sentence in,
+/// The desktop's voice engine, audio.cpp (audiocpp.framework), with a model that speaks: a sentence in,
 /// its sound out, as the desktop asks its own (`speechRequest` in electron/native-engine.js). A session of its own,
 /// beside the recognizer's; one model at a time, one sentence at a time, on a thread of its own.
 ///
-/// Qwen3-TTS speaks as it goes: its sound is handed on in pieces while it is made (the build's patch,
+/// Qwen3-TTS speaks as it goes: its sound is handed on in pieces while it is made (audio.cpp 0.9.8 on,
 /// `audiocpp_stream_set_event_callback`). Irodori makes a sentence at once, as on the desktop.
 nonisolated final class VoiceEngine: @unchecked Sendable {
     typealias Refusal = HearingEngine.Refusal
@@ -145,7 +145,7 @@ nonisolated final class VoiceEngine: @unchecked Sendable {
         if VoiceEngine.streams(model) {
             let held = Unmanaged.passRetained(pieces)
             defer { held.release() }
-            let hooked = audiocpp_stream_set_event_callback(session, { user, event in
+            let hooked = audiocpp_stream_set_event_callback(session, { event, user in
                 guard let user, let event, let result = audiocpp_event_as_result(event) else { return }
                 Unmanaged<Pieces>.fromOpaque(user).takeUnretainedValue().take(result)
             }, held.toOpaque())

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds audio.cpp v0.9.7 (the desktop app's engine) for iOS devices and the simulator, with Metal, as
+# Builds audio.cpp v0.9.8 (the desktop app's engine) for iOS devices and the simulator, with Metal, as
 # its C library (include/audiocpp.h) made into a framework: Kotomimi.app links llama.cpp's ggml already, and
 # audio.cpp carries a ggml of its own that differs from it. A framework keeps its own inside — on Apple a library
 # binds its references when it is linked, and this one exports audiocpp_* alone (src/capi/audiocpp.symbols).
@@ -7,10 +7,7 @@
 # Run on the Mac: scripts/build-audiocpp.sh
 set -e
 export PATH=/opt/homebrew/bin:$PATH
-TAG=v0.9.7
-# audio.cpp's C library runs a voice that speaks as it goes to the end of the sentence and keeps what it made on
-# the way: the patch hands each piece out as it is made (`audiocpp_stream_set_event_callback`).
-patch="$(cd "$(dirname "$0")" && pwd)/audiocpp-stream-callback.patch"
+TAG=v0.9.8
 cd "$(dirname "$0")/../.."
 if [ ! -d audio.cpp ]; then
   git clone --depth 1 --branch $TAG https://github.com/0xShug0/audio.cpp.git audio.cpp
@@ -19,10 +16,9 @@ elif [ "$(git -C audio.cpp describe --tags 2>/dev/null)" != $TAG ]; then
   git -C audio.cpp fetch --depth 1 origin tag $TAG
   git -C audio.cpp checkout -q $TAG
 fi
-git -C audio.cpp apply --reverse --check "$patch" 2>/dev/null || git -C audio.cpp apply "$patch"
-# The recognition models the app lends: the desktop's Qwen3-ASR, Confucius4 R2T2 and SenseVoice-Small (and
-# Nemotron's, which costs little to have built); and its voices, Qwen3-TTS and Irodori-TTS.
-MODELS="qwen3_asr,confucius4_r2t2,sense_asr,nemotron_asr,qwen3_tts,irodori_tts"
+# The recognition models the app lends: the desktop's Cohere Transcribe 2, Qwen3-ASR, Confucius4 R2T2 and
+# SenseVoice-Small (and Nemotron's, which costs little to have built); and its voices, Qwen3-TTS and Irodori-TTS.
+MODELS="cohere_asr2,qwen3_asr,confucius4_r2t2,sense_asr,nemotron_asr,qwen3_tts,irodori_tts"
 # sentencepiece names its iOS programs' bundles with a helper it does not define (set_xcode_property, from the
 # ios-cmake toolchain): none of them is built here.
 mkdir -p audiocpp
@@ -53,7 +49,7 @@ for target in ios sim; do
 <key>CFBundleIdentifier</key><string>io.github.rizumu85.kotomimi.audiocpp</string>
 <key>CFBundleName</key><string>audiocpp</string>
 <key>CFBundlePackageType</key><string>FMWK</string>
-<key>CFBundleShortVersionString</key><string>0.9.7</string>
+<key>CFBundleShortVersionString</key><string>0.9.8</string>
 <key>CFBundleVersion</key><string>1</string>
 <key>MinimumOSVersion</key><string>26.0</string>
 <key>CFBundleSupportedPlatforms</key><array><string>$( [ $target = ios ] && echo iPhoneOS || echo iPhoneSimulator )</string></array>

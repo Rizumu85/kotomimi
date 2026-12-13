@@ -86,6 +86,17 @@ nonisolated struct TextModel: Identifiable, Sendable, Equatable {
         // The desktop's own recognition models (MODELS in electron/native-engine.js), by the same files and ids. Not
         // asked of ModelScope: its copies of the Qwen3 files are newer files than these (seen 2026-10-26 by the
         // Android app), and R2T2 has none there.
+        // Cohere Transcribe 2, first as on the desktop: the most right of them on its 59 stretches of Japanese talk
+        // (the 2B 13.0 % of the kana wrong, Nano 15.6 %, Qwen3-ASR 1.7B 16.9 %; 2026-12-13). Fourteen languages; told
+        // none it writes the language but does not say which. ModelScope keeps the same files.
+        TextModel(id: "cohere-transcribe-2-q8", name: "Cohere Transcribe 2", kind: .hear, file: "cohere-transcribe-2.0-q8_0.gguf", bytes: 2_365_879_904,
+                  sha256: "a06f3d11426cc7bc380d056bb97f6e66dc6d34a0a0bbbca5b0426612ca5c03c4",
+                  repository: "audio-cpp/audio.cpp-gguf", revision: "d10b30545a7488e023baf7e34833c26a431734d7", modelScope: "audio-cpp/audio.cpp-gguf", holdsMb: 2800,
+                  remote: "Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-q8_0.gguf", family: "cohere_asr2", languages: TextModel.cohereLanguages, detects: true),
+        TextModel(id: "cohere-transcribe-2-nano-q8", name: "Cohere Transcribe 2 Nano", kind: .hear, file: "cohere-transcribe-2.0-nano-q8_0.gguf", bytes: 544_394_400,
+                  sha256: "c2df7d2113cb12d230e04153ffc3610284f69d5eeb7b7f9735492ce5ef039fbe",
+                  repository: "audio-cpp/audio.cpp-gguf", revision: "d10b30545a7488e023baf7e34833c26a431734d7", modelScope: "audio-cpp/audio.cpp-gguf", holdsMb: 1000,
+                  remote: "Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-nano-q8_0.gguf", family: "cohere_asr2", languages: TextModel.cohereLanguages, detects: true),
         TextModel(id: "qwen3-asr-1.7b-q8", name: "Qwen3-ASR 1.7B", kind: .hear, file: "qwen3-asr-1.7b-q8_0.gguf", bytes: 2_473_010_048,
                   sha256: "da4fc2ac7f24dee784d1684eb1f35836cdbf559519452ae11777670734c0a4f8",
                   repository: "audio-cpp/audio.cpp-gguf", revision: "e36610ac69b5262e914a52635324050bee8f1ad2", modelScope: nil, holdsMb: 3000,
@@ -140,6 +151,7 @@ nonisolated struct TextModel: Identifiable, Sendable, Equatable {
 
     static let ttsLanguages = ["zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es", "it"]
 
+    static let cohereLanguages = ["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"]
     static let qwenLanguages = ["zh", "en", "yue", "ar", "de", "fr", "es", "pt", "id", "it", "ko", "ru", "th", "vi", "ja", "tr", "hi", "ms", "nl", "sv", "da", "fi", "pl", "cs", "fil", "fa", "el", "hu", "mk", "ro"]
 
     /// The names R2T2 is told a language by (`LANGUAGE_NAMES` in electron/native-engine.js).

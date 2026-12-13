@@ -2,7 +2,7 @@ import Foundation
 import audiocpp
 import os
 
-/// The desktop's recognition engine, audio.cpp v0.9.0, in this process (its C library, audiocpp.framework, built by
+/// The desktop's recognition engine, audio.cpp, in this process (its C library, audiocpp.framework, built by
 /// scripts/build-audiocpp.sh): the desktop's recognition models, read here a stretch at a time on Metal, as the
 /// desktop reads them (`readWhole` in electron/native-engine.js).
 ///

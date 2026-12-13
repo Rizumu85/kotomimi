@@ -89,8 +89,8 @@ class ModelFile(
  * write the same text. It is what the phone goes by when it picks the model to lend (`Choices.preferred`), and it
  * was not measured on a phone: the same engine writes the same text of the same sound anywhere. On a desktop, of
  * the 59 stretches the app itself cut from seven clips of real Japanese conversation (2026-10-13), Qwen3-ASR 1.7B
- * wrote 16.9 % of the kana wrong, SenseVoice-Small 20.3 % and Qwen3-ASR 0.6B 20.7 %. Seven clips do not tell the
- * last two apart; they stand in the order they came out.
+ * wrote 16.9 % of the kana wrong, SenseVoice-Small 20.3 % and Qwen3-ASR 0.6B 20.7 %; Cohere Transcribe 2 Nano 15.6 %
+ * (2026-12-13). Seven clips do not tell SenseVoice and the small Qwen3 apart; they stand in the order they came out.
  *
  * What a model needs that the others do not, each left as it is for those:
  * - `note`: what its row says of it in place of the engine it is for, where the engine tells nobody anything.
@@ -193,7 +193,7 @@ val MODELS = listOf(
         name = "SenseVoice-Small",
         reader = Reader.AUDIO_CPP,
         family = "sense_asr",
-        accuracy = 2,
+        accuracy = 3,
         holdsMb = 250,
         note = "快 · 只听中粤英日韩",
         hears = mapOf("zh" to "Chinese", "yue" to "Cantonese", "en" to "English", "ja" to "Japanese", "ko" to "Korean"),
@@ -210,12 +210,41 @@ val MODELS = listOf(
             ),
         ),
     ),
+    // Cohere Transcribe 2's Nano, the desktop's `cohere-transcribe-2-nano-q8` (audio.cpp 0.9.8 on): the most right of
+    // them (15.6 % against the large Qwen3's 16.9 %), in half a gigabyte. On the test phone at four threads it read two
+    // stretches in 0.66 and 0.78 of their length, loading included, where SenseVoice took 0.44 (2026-12-13): it keeps
+    // up, and the self-check says so phone by phone. Fourteen languages and no other; it
+    // takes no words to expect, and told none it writes the language but does not say which. Its `holdsMb` is reckoned
+    // from SenseVoice's and the small Qwen3's, by the size of the file. Its 2B sibling is not offered: on that desktop
+    // processor it took half a stretch's length, which a phone's would not keep up with.
+    Model(
+        id = "cohere-transcribe-2-nano-q8",
+        name = "Cohere Transcribe 2 Nano",
+        reader = Reader.AUDIO_CPP,
+        family = "cohere_asr2",
+        accuracy = 1,
+        holdsMb = 700,
+        note = "最准 · 14 种语言",
+        hears = mapOf(
+            "ar" to "Arabic", "de" to "German", "el" to "Greek", "en" to "English", "es" to "Spanish", "fr" to "French", "it" to "Italian",
+            "ja" to "Japanese", "ko" to "Korean", "nl" to "Dutch", "pl" to "Polish", "pt" to "Portuguese", "vi" to "Vietnamese", "zh" to "Chinese",
+        ),
+        files = listOf(
+            ModelFile(
+                AUDIO_CPP_REPOSITORY, "d10b30545a7488e023baf7e34833c26a431734d7",
+                path = "Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-nano-q8_0.gguf",
+                name = "cohere-transcribe-2.0-nano-q8_0.gguf",
+                bytes = 544_394_400,
+                sha256 = "c2df7d2113cb12d230e04153ffc3610284f69d5eeb7b7f9735492ce5ef039fbe",
+            ),
+        ),
+    ),
     Model(
         id = "qwen3-asr-0.6b-q8",
         name = "Qwen3-ASR 0.6B",
         reader = Reader.AUDIO_CPP,
         family = "qwen3_asr",
-        accuracy = 3,
+        accuracy = 4,
         holdsMb = 1870,
         files = listOf(
             ModelFile(
@@ -236,7 +265,7 @@ val MODELS = listOf(
         name = "Qwen3-ASR 0.6B",
         reader = Reader.LLAMA_CPP,
         family = "qwen3_asr",
-        accuracy = 3,
+        accuracy = 4,
         holdsMb = 1300,
         files = listOf(
             ModelFile(
@@ -260,7 +289,7 @@ val MODELS = listOf(
         name = "Qwen3-ASR 1.7B",
         reader = Reader.AUDIO_CPP,
         family = "qwen3_asr",
-        accuracy = 1,
+        accuracy = 2,
         holdsMb = 4000,
         files = listOf(
             ModelFile(
@@ -281,7 +310,7 @@ val MODELS = listOf(
         name = "Qwen3-ASR 1.7B",
         reader = Reader.LLAMA_CPP,
         family = "qwen3_asr",
-        accuracy = 1,
+        accuracy = 2,
         holdsMb = 3200,
         files = listOf(
             ModelFile(
