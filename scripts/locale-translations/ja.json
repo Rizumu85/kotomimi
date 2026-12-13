@@ -2383,6 +2383,14 @@
     "en": "Measured on Japanese VRChat talk: about 70% of the characters wrong. Only for a computer whose graphics card cannot be used at all.",
     "text": "VRChat での日本語の雑談による実測では、文字の誤り率は約 70%。グラフィックボードをまったく使えない場合の応急用です。"
   },
+  "providers.localai.noteNativeCohere2": {
+    "en": "The most accurate here. Japanese talk, measured: about 13% of the characters wrong. About 2.7 GB of video memory, fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "ここでは最も高精度。日本語の雑談で実測した誤字率は約13%。ビデオメモリ約2.7 GB、14言語に対応。個人辞書の単語は事前に伝えず、認識後に読み方に合わせて修正します。"
+  },
+  "providers.localai.noteNativeCohere2Nano": {
+    "en": "Small and accurate: about 1 GB of video memory, and on Japanese talk about 16% of the characters wrong, a little better than Qwen3-ASR 1.7B. Keeps up on the processor alone. Fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "小型で高精度。ビデオメモリ約1 GB、日本語の雑談で実測した誤字率は約16%で、Qwen3-ASR 1.7Bより少し高精度です。CPUだけでも遅れず処理できます。14言語に対応。個人辞書の単語は事前に伝えず、認識後に読み方に合わせて修正します。"
+  },
   "providers.localai.noteNativeNemotron": {
     "en": "Small: about 1 GB of video memory. Japanese talk, measured: about 27% of the characters wrong, and a short sentence is sometimes left out altogether. Choose it only when the ones above do not fit or do not hear the language. Over thirty languages.",
     "text": "ビデオメモリは約 1 GB と少なめ。日本語の雑談での実測では、文字の誤り率は約 27% で、短い文が丸ごと抜けることもあります。上のモデルをメモリに載せられない場合や、必要な言語に対応していない場合に選んでください。30 以上の言語に対応。"

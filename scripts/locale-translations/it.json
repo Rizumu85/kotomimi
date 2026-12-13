@@ -2431,6 +2431,14 @@
     "en": "Measured on Japanese VRChat talk: about 70% of the characters wrong. Only for a computer whose graphics card cannot be used at all.",
     "text": "Nei test su conversazioni informali in giapponese su VRChat, circa il 70% dei caratteri è errato. Da usare solo come ripiego quando la scheda grafica non è utilizzabile."
   },
+  "providers.localai.noteNativeCohere2": {
+    "en": "The most accurate here. Japanese talk, measured: about 13% of the characters wrong. About 2.7 GB of video memory, fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "Il più accurato qui. Nelle chiacchiere in giapponese, circa il 13% dei caratteri risulta errato. Circa 2.7 GB di memoria video, 14 lingue. Le parole del glossario non gli vengono comunicate in anticipo: dopo il riconoscimento le corregge comunque in base alla pronuncia."
+  },
+  "providers.localai.noteNativeCohere2Nano": {
+    "en": "Small and accurate: about 1 GB of video memory, and on Japanese talk about 16% of the characters wrong, a little better than Qwen3-ASR 1.7B. Keeps up on the processor alone. Fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "Piccolo e accurato: circa 1 GB di memoria video e, nelle chiacchiere in giapponese, circa il 16% di caratteri errati, leggermente meglio di Qwen3-ASR 1.7B. Tiene il passo anche usando solo il processore. 14 lingue. Le parole del glossario non gli vengono comunicate in anticipo: dopo il riconoscimento le corregge comunque in base alla pronuncia."
+  },
   "providers.localai.noteNativeNemotron": {
     "en": "Small: about 1 GB of video memory. Japanese talk, measured: about 27% of the characters wrong, and a short sentence is sometimes left out altogether. Choose it only when the ones above do not fit or do not hear the language. Over thirty languages.",
     "text": "Occupa poca memoria video: circa 1 GB. Nei test su conversazioni informali in giapponese, circa il 27% dei caratteri è errato e a volte vengono omesse intere frasi brevi. Sceglilo solo se non hai memoria sufficiente per i modelli sopra o se non supportano la lingua da riconoscere. Supporta oltre 30 lingue."

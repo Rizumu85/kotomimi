@@ -109,7 +109,7 @@ describe('the Windows audio builds', () => {
   it('counts both pinned archives in one download and starts the CUDA recognizer without voice options', async () => {
     const audio = audioBuildChoice(card, dir);
     const { world, engine } = computer({ catalog, served, audio, hasCudaDevice: async () => true });
-    expect(ENGINE.builds['win32-x64'].cuda.bytes).toBe(859903965);
+    expect(ENGINE.builds['win32-x64'].cuda.bytes).toBe(862292086);
     expect(engine.status().engineBytes).toBe(cuda.bytes);
     await engine.download('m1');
     expect(world.requests.map((r) => r.url)).toEqual([...archives.map((a) => a.url), CATALOG.models.m1.url]);
@@ -384,7 +384,7 @@ describe('what is fetched', () => {
     expect(MODELS['r2t2-q8'].platforms).toEqual(['win32-x64']);
     // A Mac is offered the model that is for every system, and not the one that names Windows alone.
     const mac = createNativeEngine({ dir, platform: 'darwin', arch: 'arm64', fetch: nothing });
-    expect(Object.keys(mac.status().models)).toEqual(['qwen3-asr-1.7b-q8', 'sensevoice-small-q8', 'qwen3-asr-0.6b-q8', 'nemotron-asr-0.6b-q8']);
+    expect(Object.keys(mac.status().models)).toEqual(['cohere-transcribe-2-q8', 'cohere-transcribe-2-nano-q8', 'qwen3-asr-1.7b-q8', 'sensevoice-small-q8', 'qwen3-asr-0.6b-q8', 'nemotron-asr-0.6b-q8']);
     const here = createNativeEngine({ dir, platform: 'win32', arch: 'x64', fetch: nothing });
     expect(here.status()).toMatchObject({ supported: true, models: { 'r2t2-q8': { state: 'absent' }, 'qwen3-asr-1.7b-q8': { state: 'absent' } } });
     // A catalog whose every model names another system leaves this one with nothing to run.
@@ -838,7 +838,7 @@ describe('a run', () => {
     expect(world.started).toHaveLength(1);
     const { bin, args, options } = world.started[0];
     expect(bin).toBe(exeFile());
-    expect(args).toEqual(['--config', 'server.json', '--no-ui']);
+    expect(args).toEqual(['--config', 'server.json', '--no-ui', '--threads', '1']);
     expect(options.cwd).toBe(path.join(dir, 'models'));
     // The model is named by its file alone: the folder's own name is never written into the config.
     expect(JSON.parse(fs.readFileSync(path.join(dir, 'models', 'server.json'), 'utf8'))).toEqual({
@@ -1003,7 +1003,7 @@ describe('a live recognition', () => {
     // Told another language it would not refuse, and write the speech down as one of its five: it is not offered for it.
     for (const language of ['fr', 'ru', 'th', 'auto', '']) expect(modelHears('sensevoice-small-q8', language)).toBe(false);
     // It is in the order the models are recommended in, before the small Qwen3 it is level with.
-    expect(Object.keys(MODELS)).toEqual(['r2t2-q8', 'qwen3-asr-1.7b-q8', 'sensevoice-small-q8', 'qwen3-asr-0.6b-q8', 'nemotron-asr-0.6b-q8']);
+    expect(Object.keys(MODELS)).toEqual(['cohere-transcribe-2-q8', 'cohere-transcribe-2-nano-q8', 'r2t2-q8', 'qwen3-asr-1.7b-q8', 'sensevoice-small-q8', 'qwen3-asr-0.6b-q8', 'nemotron-asr-0.6b-q8']);
     const here = createNativeEngine({ dir, platform: 'win32', arch: 'x64', fetch: async () => { throw new Error('nothing is fetched'); } });
     expect(here.status().models['sensevoice-small-q8']).toEqual({ state: 'absent', received: 0, total: 254211200 });
     // For every system the runtime is published for: run on Windows (Vulkan) and on an Apple M2 (Metal).
@@ -1577,7 +1577,7 @@ describe('a download, once more', () => {
     it('gives every model ModelScope keeps its address there, on the same file', () => {
       const every = { ...MODELS, ...TRANSLATORS, ...COACHES };
       const mirrored = Object.values(every).filter((model) => model.mirror);
-      expect(mirrored.length).toBe(10);
+      expect(mirrored.length).toBe(12);
       for (const model of mirrored) {
         expect(model.mirror).toMatch(/^https:\/\/modelscope\.cn\/models\/[^/]+\/[^/]+\/resolve\/master\//);
         expect(model.mirror.endsWith(`/${model.url.split('/').pop()}`)).toBe(true);

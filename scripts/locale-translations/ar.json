@@ -2383,6 +2383,14 @@
     "en": "Measured on Japanese VRChat talk: about 70% of the characters wrong. Only for a computer whose graphics card cannot be used at all.",
     "text": "في اختبار محادثة يابانية على VRChat، بلغت نسبة الأحرف الخاطئة نحو 70%. يصلح فقط كحل طارئ عند تعذّر استخدام بطاقة الرسوميات تمامًا."
   },
+  "providers.localai.noteNativeCohere2": {
+    "en": "The most accurate here. Japanese talk, measured: about 13% of the characters wrong. About 2.7 GB of video memory, fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "الأدق هنا حاليًا: في اختبار عملي للدردشة اليابانية، كانت نسبة الأحرف الخاطئة نحو 13%. يستهلك نحو 2.7 GB من ذاكرة الفيديو، ويدعم 14 لغة. لا تُعطى كلمات القاموس له مسبقًا، بل يصححها بعد التعرف إليها وفق نطقها."
+  },
+  "providers.localai.noteNativeCohere2Nano": {
+    "en": "Small and accurate: about 1 GB of video memory, and on Japanese talk about 16% of the characters wrong, a little better than Qwen3-ASR 1.7B. Keeps up on the processor alone. Fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "صغير ودقيق: يستهلك نحو 1 GB من ذاكرة الفيديو، وكانت نسبة الأحرف الخاطئة في الدردشة اليابانية نحو 16%، وهو أدق قليلًا من Qwen3-ASR 1.7B. يواكب العمل باستخدام المعالج وحده. يدعم 14 لغة. لا تُعطى كلمات القاموس له مسبقًا، بل يصححها بعد التعرف إليها وفق نطقها."
+  },
   "providers.localai.noteNativeNemotron": {
     "en": "Small: about 1 GB of video memory. Japanese talk, measured: about 27% of the characters wrong, and a short sentence is sometimes left out altogether. Choose it only when the ones above do not fit or do not hear the language. Over thirty languages.",
     "text": "قليل الاستهلاك: يشغل نحو 1 GB من ذاكرة بطاقة الرسوميات. في اختبار محادثة يابانية، بلغت نسبة الأحرف الخاطئة نحو 27%، وأحيانًا أغفل جملة قصيرة بالكامل. اختره فقط إذا لم تكفِ الذاكرة للنماذج أعلاه، أو إذا لم تدعم اللغة المطلوبة. يدعم أكثر من ثلاثين لغة."

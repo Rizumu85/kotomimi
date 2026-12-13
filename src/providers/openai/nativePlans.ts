@@ -35,6 +35,8 @@ export interface NativePlanInputs {
   memoryMB: number | null | undefined;
   lending: boolean;
   downloaded: readonly string[];
+  /** The models run on the processor (`processor-only:get`): the recognizer is picked for its speed there. */
+  onProcessor?: boolean;
 }
 const base = (code: string) => code.trim().toLowerCase().split(/[-_]/)[0];
 const unique = (codes: readonly string[]) => [...new Set(codes.map(base))];
@@ -50,14 +52,22 @@ export function recommendedNativePlan(memoryMB: number | null | undefined, lendi
     : memoryMB != null && memoryMB < 7680 ? 'light' : 'balanced';
 }
 
-/** One side's choice before the shared-engine constraint. */
-export function planRecognizer(plan: NativePlanId, languages: readonly string[] | null, platform: NativePlatform): string | null {
+/**
+ * One side's choice before the shared-engine constraint. Cohere Transcribe 2 where it hears every language of the side
+ * (the 2B for accurate, Nano for the others: the most accurate of each weight, measured 2026-12-13); a side whose
+ * language is unknown keeps Qwen3-ASR's thirty. On the processor the 2B reads a stretch in half its length and Nano
+ * in a sixth, so there accurate hears by Nano too.
+ */
+export function planRecognizer(plan: NativePlanId, languages: readonly string[] | null, platform: NativePlatform, onProcessor = false): string | null {
   const codes = languages?.length ? unique(languages) : null;
   if (platform === 'darwin' && codes?.every((code) => NATIVE_MODELS.some((m) => m.id === `apple-speech:${code}`))) return `apple-speech:${codes[0]}`;
   const hears = (id: string) => codes !== null && codes.every((code) => NATIVE_MODELS.find((m) => m.id === id)!.languages.includes(code));
-  const id = plan === 'accurate' ? 'qwen3-asr-1.7b-q8'
-    : hears('x-asr-zh-en') ? 'x-asr-zh-en'
-      : plan === 'light' && hears('sensevoice-small-q8') ? 'sensevoice-small-q8' : 'qwen3-asr-0.6b-q8';
+  const accurate = plan === 'accurate' && !onProcessor;
+  const id = accurate ? (hears('cohere-transcribe-2-q8') ? 'cohere-transcribe-2-q8' : 'qwen3-asr-1.7b-q8')
+    : plan === 'light' && hears('x-asr-zh-en') ? 'x-asr-zh-en'
+      : hears('cohere-transcribe-2-nano-q8') ? 'cohere-transcribe-2-nano-q8'
+        : hears('x-asr-zh-en') ? 'x-asr-zh-en'
+          : plan === 'light' && hears('sensevoice-small-q8') ? 'sensevoice-small-q8' : 'qwen3-asr-0.6b-q8';
   return codes === null || hears(id) ? id : NATIVE_MODELS.find((m) => !isApple(m.id) && codes.every((code) => m.languages.includes(code)))?.id ?? null;
 }
 
@@ -92,7 +102,7 @@ export function nativePlans(input: NativePlanInputs): { plans: NativePlan[]; rec
   const plans = (['light', 'balanced', 'accurate'] as const).map((id): NativePlan => {
     const recognition = (side: NativeSide): PlanRecognition => {
       const languages = nativeSideLanguages(s, pair, side);
-      return { model: planRecognizer(id, languages, platform), languages, models: [] };
+      return { model: planRecognizer(id, languages, platform, input.onProcessor), languages, models: [] };
     };
     const speaker = recognition('speaker');
     const participant = recognition('participant');
@@ -139,27 +149,34 @@ export function nativeLanguageGap(input: NativePlanInputs, side: NativeSide): { 
 
 export interface NativeFit { fit: 'smooth' | 'maybe-slow' | 'cannot' | 'cpu' | null; needMB: number | null; leftMB: number | null }
 const catalog = [...NATIVE_MODELS, ...NATIVE_TRANSLATORS, ...NATIVE_VOICES, ...NATIVE_COACHES];
-const cpuOnly = (model: typeof catalog[number] | undefined) => model && 'usesGpu' in model && model.usesGpu === false;
+const voices = new Set<string>(NATIVE_VOICES.map((m) => m.id));
+/**
+ * A model that holds no video memory: one made for the processor, or, with "Run models on the CPU" on
+ * (`onProcessor`, electron/main.js), every model but the voice, which keeps the card.
+ */
+const offCard = (model: typeof catalog[number] | undefined, onProcessor: boolean) =>
+  !!model && (('usesGpu' in model && model.usesGpu === false) || (onProcessor && !voices.has(model.id)));
 
 /** Two sides using the same model share its memory. */
-export function nativeModelsMB(ids: readonly string[]): number | null {
+export function nativeModelsMB(ids: readonly string[], onProcessor = false): number | null {
   let total = 0;
   for (const id of new Set(ids)) {
     const model = catalog.find((m) => m.id === id);
-    if (cpuOnly(model)) continue;
+    if (offCard(model, onProcessor)) continue;
     if (model?.vramMB === undefined) return null;
     total += model.vramMB;
   }
   return total;
 }
 
-export function nativeModelFit(id: string, stage: NativeFitStage, current: Partial<Record<NativeFitStage, string | null>>, memoryMB: number | null | undefined, fallingBehind: readonly string[] = [], othersMB: number | null = null): NativeFit {
+export function nativeModelFit(id: string, stage: NativeFitStage, current: Partial<Record<NativeFitStage, string | null>>, memoryMB: number | null | undefined, fallingBehind: readonly string[] = [], othersMB: number | null = null, onProcessor = false): NativeFit {
   const model = catalog.find((m) => m.id === id);
-  const needMB = cpuOnly(model) ? 0 : model?.vramMB ?? null;
-  const otherStagesMB = nativeModelsMB(Object.entries(current).flatMap(([key, value]) => key !== stage && value && value !== id ? [value] : []));
+  const cpu = offCard(model, onProcessor);
+  const needMB = cpu ? 0 : model?.vramMB ?? null;
+  const otherStagesMB = nativeModelsMB(Object.entries(current).flatMap(([key, value]) => key !== stage && value && value !== id ? [value] : []), onProcessor);
   const leftMB = memoryMB != null && otherStagesMB !== null ? memoryMB - (othersMB ?? 0) - otherStagesMB : null;
   const margin = othersMB === null ? 6144 : 1536;
-  const fit = cpuOnly(model) ? 'cpu' : isApple(id) || leftMB === null || needMB === null ? null
+  const fit = cpu ? 'cpu' : isApple(id) || leftMB === null || needMB === null ? null
     : needMB > leftMB ? 'cannot' : needMB > leftMB - margin || fallingBehind.includes(id) ? 'maybe-slow' : 'smooth';
   return { fit, needMB, leftMB };
 }

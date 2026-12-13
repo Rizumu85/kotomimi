@@ -2383,6 +2383,14 @@
     "en": "Measured on Japanese VRChat talk: about 70% of the characters wrong. Only for a computer whose graphics card cannot be used at all.",
     "text": "ஜப்பானிய VRChat உரையாடல் சோதனையில்: சுமார் 70% எழுத்துப் பிழைகள். வரைகலை அட்டையைப் பயன்படுத்தவே முடியாதபோது மட்டுமே தற்காலிகமாகப் பயன்படுத்த ஏற்றது."
   },
+  "providers.localai.noteNativeCohere2": {
+    "en": "The most accurate here. Japanese talk, measured: about 13% of the characters wrong. About 2.7 GB of video memory, fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "இங்கேயுள்ளவற்றில் மிகத் துல்லியமானது. ஜப்பானிய உரையாடலில் சோதித்தபோது, எழுத்துப் பிழைகள் சுமார் 13%. சுமார் 2.7 GB வீடியோ நினைவகம் தேவை, 14 மொழிகளை ஆதரிக்கிறது. தனிப்பட்ட அகராதிச் சொற்களை முன்கூட்டியே சொல்லித் தராது; அடையாளம் கண்ட பிறகு அவற்றை ஒலிப்படி சரிசெய்கிறது."
+  },
+  "providers.localai.noteNativeCohere2Nano": {
+    "en": "Small and accurate: about 1 GB of video memory, and on Japanese talk about 16% of the characters wrong, a little better than Qwen3-ASR 1.7B. Keeps up on the processor alone. Fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "சிறியதும் துல்லியமானதும்: சுமார் 1 GB வீடியோ நினைவகம் தேவை. ஜப்பானிய உரையாடலில் சோதித்தபோது, எழுத்துப் பிழைகள் சுமார் 16%—Qwen3-ASR 1.7B-ஐ விட சற்றுத் துல்லியமானது. செயலியை மட்டும் பயன்படுத்தியும் வேகத்தைத் தக்கவைத்துக்கொள்கிறது. 14 மொழிகளை ஆதரிக்கிறது. தனிப்பட்ட அகராதிச் சொற்களை முன்கூட்டியே சொல்லித் தராது; அடையாளம் கண்ட பிறகு அவற்றை ஒலிப்படி சரிசெய்கிறது."
+  },
   "providers.localai.noteNativeNemotron": {
     "en": "Small: about 1 GB of video memory. Japanese talk, measured: about 27% of the characters wrong, and a short sentence is sometimes left out altogether. Choose it only when the ones above do not fit or do not hear the language. Over thirty languages.",
     "text": "குறைந்த இடம் தேவை: சுமார் 1 GB வரைகலை நினைவகம். ஜப்பானிய இயல்புப் பேச்சுச் சோதனையில் சுமார் 27% எழுத்துப் பிழைகள்; சில நேரங்களில் குறுகிய வாக்கியம் முழுவதும் விடுபடும். மேலுள்ள மாதிரிகளுக்கு இடமில்லாதபோது அல்லது தேவையான மொழிக்கு அவற்றில் ஆதரவு இல்லாதபோது மட்டும் இதைத் தேர்ந்தெடுங்கள். 30 க்கும் மேற்பட்ட மொழிகளை ஆதரிக்கும்."

@@ -2399,6 +2399,14 @@
     "en": "Measured on Japanese VRChat talk: about 70% of the characters wrong. Only for a computer whose graphics card cannot be used at all.",
     "text": "Ujian perbualan santai bahasa Jepun dalam VRChat: kira-kira 70% aksara salah. Hanya sebagai pilihan kecemasan apabila kad grafik langsung tidak boleh digunakan."
   },
+  "providers.localai.noteNativeCohere2": {
+    "en": "The most accurate here. Japanese talk, measured: about 13% of the characters wrong. About 2.7 GB of video memory, fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "Paling tepat setakat ini: dalam ujian perbualan santai bahasa Jepun, kira-kira 13% aksara tersalah. Menggunakan kira-kira 2.7 GB memori video dan menyokong 14 bahasa. Perkataan dalam glosari tidak diberitahu terlebih dahulu; selepas pengecaman, perkataan itu tetap dibetulkan mengikut bunyi."
+  },
+  "providers.localai.noteNativeCohere2Nano": {
+    "en": "Small and accurate: about 1 GB of video memory, and on Japanese talk about 16% of the characters wrong, a little better than Qwen3-ASR 1.7B. Keeps up on the processor alone. Fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "Kecil dan tepat: menggunakan kira-kira 1 GB memori video, dengan kira-kira 16% aksara tersalah dalam perbualan santai bahasa Jepun, sedikit lebih baik daripada Qwen3-ASR 1.7B. Hanya menggunakan pemproses pun masih dapat mengikutinya. Menyokong 14 bahasa. Perkataan dalam glosari tidak diberitahu terlebih dahulu; selepas pengecaman, perkataan itu tetap dibetulkan mengikut bunyi."
+  },
   "providers.localai.noteNativeNemotron": {
     "en": "Small: about 1 GB of video memory. Japanese talk, measured: about 27% of the characters wrong, and a short sentence is sometimes left out altogether. Choose it only when the ones above do not fit or do not hear the language. Over thirty languages.",
     "text": "Penggunaan rendah: kira-kira 1 GB memori grafik. Ujian perbualan santai bahasa Jepun: kira-kira 27% aksara salah, dan kadangkala seluruh ayat pendek tertinggal. Pilih hanya jika model di atas tidak muat dalam memori atau tidak menyokong bahasa yang diperlukan. Menyokong lebih 30 bahasa."

@@ -782,7 +782,9 @@
       "noteQwen3TtsBaseSmall": "Lê em voz alta com a tua própria voz, tal como o 1.7B. É mais leve e rápido e, nos testes, reproduziu a tua voz com a mesma fidelidade. Usa cerca de 2 GB de memória gráfica e suporta 10 idiomas.",
       "apiKeyOptional": "Deixe em branco se não for necessária",
       "noteQwen3TtsSmall": "As mesmas vozes do 1.7B, mais leve. Nos testes, chinês e inglês quase sempre corretos; em japonês, de vez em quando lê mal uma palavra. Usa cerca de 1.7 GB de memória gráfica e suporta 10 idiomas.",
-      "noteHyMt3": "Nos nossos testes, cometeu tão poucos erros graves como o Index-Translate, mas as traduções soam um pouco menos naturais. Suporta 102 línguas e usa cerca de 1.7 GB de memória gráfica."
+      "noteHyMt3": "Nos nossos testes, cometeu tão poucos erros graves como o Index-Translate, mas as traduções soam um pouco menos naturais. Suporta 102 línguas e usa cerca de 1.7 GB de memória gráfica.",
+      "noteNativeCohere2": "O mais preciso aqui. Em conversa em japonês, cerca de 13% dos caracteres saem errados. Usa cerca de 2.7 GB de memória de vídeo e suporta catorze idiomas. As palavras do glossário não lhe são fornecidas antecipadamente; corrige-as depois com base na pronúncia.",
+      "noteNativeCohere2Nano": "Pequeno e preciso: usa cerca de 1 GB de memória de vídeo e, em conversa em japonês, cerca de 16% dos caracteres saem errados, um pouco melhor do que o Qwen3-ASR 1.7B. Funciona bem apenas com o processador. Suporta catorze idiomas. As palavras do glossário não lhe são fornecidas antecipadamente; corrige-as depois com base na pronúncia."
     }
   },
   "logsPanel": {

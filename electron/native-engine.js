@@ -50,28 +50,28 @@ const bunzip2 = require('./bunzip2');
 const { pullWhole, relaysOf, hfMirrorOf, inMainlandChina, ANSWER_WITHIN_MS } = require('./fetch-file');
 
 const LOOPBACK = '127.0.0.1';
-const AUDIO_RELEASE = 'https://github.com/0xShug0/audio.cpp/releases/download/v0.9.7/audio-v0.9.7';
+const AUDIO_RELEASE = 'https://github.com/0xShug0/audio.cpp/releases/download/v0.9.8/audio-v0.9.8';
 const CUDA_ARCHIVES = [
   {
-    url: `${AUDIO_RELEASE}-bin-windows-x64-cuda13.3.zip`, archive: 'engine.zip', bytes: 284446511,
-    sha256: '151c940ec23a0cfa1b6daba554f086bc4e232762095350c6f519c104b30125c7',
+    url: `${AUDIO_RELEASE}-bin-windows-x64-cuda13.3.zip`, archive: 'engine.zip', bytes: 286834632,
+    sha256: '2cc9080481dc3387dfec1ab61993b80b7ba322e90e4818969512fb7b7dbd7003',
   },
   {
     url: `${AUDIO_RELEASE}-cudart-windows-x64-cuda13.3.zip`, archive: 'cudart.zip', bytes: 575457454,
-    sha256: '09da3ba1498629ffd21a085ae14d66cc191f3c80faec30307a04301419da74b0',
+    sha256: 'fafd520e0c8b8183fe7fe7788cda21f4ae0afe011f0f939b2a846f8dd190c09d',
   },
 ];
 
 /** The runtime: audio.cpp's own release archives, as published. */
 const ENGINE = {
-  version: '0.9.7',
+  version: '0.9.8',
   builds: {
     'win32-x64': {
       // The portable build: the plain one is compiled for the CPU of the machine that built it (AVX-512 there), and a
       // computer without it would crash (audio.cpp's own release notes, from v0.9.1).
-      url: 'https://github.com/0xShug0/audio.cpp/releases/download/v0.9.7/audio-v0.9.7-bin-windows-x64-vulkan-portable.zip',
-      bytes: 55515226,
-      sha256: '8adbafdc9156f6ed5b5e2d15c9e4ece773f5b21a532ff3e28f106b5e5222ae36',
+      url: `${AUDIO_RELEASE}-bin-windows-x64-vulkan-portable.zip`,
+      bytes: 57820788,
+      sha256: '555af5f016e8bd7a00ec1f5d804f641fe48b52e757e9273b7eecebf3a43c35d4',
       archive: 'engine.zip',
       exe: 'audiocpp_server.exe',
       backend: 'vulkan',
@@ -81,9 +81,9 @@ const ENGINE = {
       },
     },
     'darwin-arm64': {
-      url: 'https://github.com/0xShug0/audio.cpp/releases/download/v0.9.7/audio-v0.9.7-bin-macos-arm64-metal.tar.gz',
-      bytes: 42090031,
-      sha256: '10a56675e169c68a3c61fbf87d9243e3cb549352e74babc919cdf93ab86f215f',
+      url: `${AUDIO_RELEASE}-bin-macos-arm64-metal.tar.gz`,
+      bytes: 44993254,
+      sha256: '1382a6e0f0127e252b6fd2a9ceb1c7456d631b302b2c99ce7e1ef4183bb4b371',
       archive: 'engine.tar.gz',
       exe: 'audiocpp_server',
       backend: 'metal',
@@ -103,6 +103,9 @@ const NEMOTRON_REGIONAL = { 'en-gb': 'en-GB', 'es-us': 'es-US', 'es-419': 'es-US
 /** What Qwen3-ASR hears, either size, by the codes it is told a language with. */
 const QWEN_LANGUAGES = ['zh', 'en', 'yue', 'ar', 'de', 'fr', 'es', 'pt', 'id', 'it', 'ko', 'ru', 'th', 'vi', 'ja', 'tr', 'hi', 'ms', 'nl', 'sv', 'da', 'fi', 'pl', 'cs', 'fil', 'fa', 'el', 'hu', 'mk', 'ro'];
 
+/** What Cohere Transcribe 2 hears, either size, as its card lists them: the page's `COHERE_LANGUAGES` names the same ones. */
+const COHERE_LANGUAGES = ['ar', 'de', 'el', 'en', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt', 'vi', 'zh'];
+
 /**
  * The models, by the id the page asks with. `options` are the runtime's
  * session options; R2T2's are the ones measured (docs/fork/native-engines.md).
@@ -111,6 +114,35 @@ const QWEN_LANGUAGES = ['zh', 'en', 'yue', 'ar', 'de', 'fr', 'es', 'pt', 'id', '
  * taken out before it is shown (`unspaced`).
  */
 const MODELS = {
+  // Cohere Transcribe 2, from audio.cpp 0.9.8 on: the most accurate here on the stretches the app cuts (measured
+  // 2026-12-13, RTX 5070 Ti, Vulkan): 13.0 % of the kana wrong where Qwen3-ASR 1.7B has 16.9, about 2.7 GB of video
+  // memory where that one holds 3, a stretch in about 0.14 s. Of 59 stretches it left two lone "はい" empty. It takes
+  // no words to expect, and told no language it writes the right one but does not say which.
+  'cohere-transcribe-2-q8': {
+    file: 'cohere-transcribe-2.0-q8_0.gguf',
+    url: 'https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/d10b30545a7488e023baf7e34833c26a431734d7/Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-q8_0.gguf',
+    mirror: 'https://modelscope.cn/models/audio-cpp/audio.cpp-gguf/resolve/master/Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-q8_0.gguf',
+    bytes: 2365879904,
+    sha256: 'a06f3d11426cc7bc380d056bb97f6e66dc6d34a0a0bbbca5b0426612ca5c03c4',
+    family: 'cohere_asr2',
+    mode: 'offline',
+    languageAs: 'code',
+    languages: COHERE_LANGUAGES,
+  },
+  // Its small one, Nano: 15.6 % wrong on the same stretches, still ahead of Qwen3-ASR 1.7B, in about 1 GB of video
+  // memory and 0.08 s a stretch. On the processor alone (4 threads, Ryzen 5 5600X) a stretch takes about 1.1 s, a
+  // sixth of its length: the one to hear by where the models run on the processor. The 2B takes half its length there.
+  'cohere-transcribe-2-nano-q8': {
+    file: 'cohere-transcribe-2.0-nano-q8_0.gguf',
+    url: 'https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/d10b30545a7488e023baf7e34833c26a431734d7/Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-nano-q8_0.gguf',
+    mirror: 'https://modelscope.cn/models/audio-cpp/audio.cpp-gguf/resolve/master/Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-nano-q8_0.gguf',
+    bytes: 544394400,
+    sha256: 'c2df7d2113cb12d230e04153ffc3610284f69d5eeb7b7f9735492ce5ef039fbe',
+    family: 'cohere_asr2',
+    mode: 'offline',
+    languageAs: 'code',
+    languages: COHERE_LANGUAGES,
+  },
   'r2t2-q8': {
     file: 'r2t2-q8_0.gguf',
     url: 'https://huggingface.co/davidxifeng/Confucius4-R2T2-gguf/resolve/a8e6b385d7df7eae9519363e07034a209004797a/r2t2-q8_0.gguf',
@@ -612,7 +644,8 @@ const AUDIO_RUNTIME = {
       lazy_load: false,
       models: [{ id, family: model.family, path: model.file, task: 'asr', mode: model.mode, session_options: model.options ?? {}, ...(model.requestOptions ? { default_request_options: model.requestOptions } : {}) }],
     }, null, 1));
-    return ['--config', 'server.json', '--no-ui', ...(threads ? ['--threads', String(threads)] : [])];
+    // On the card, one thread, as audio.cpp's server took by default before 0.9.8 made it four: the processor is VRChat's.
+    return ['--config', 'server.json', '--no-ui', '--threads', String(threads ?? 1)];
   },
   warm({ port, id, model, live, window, timeoutMs }) {
     return new Promise((resolve) => {

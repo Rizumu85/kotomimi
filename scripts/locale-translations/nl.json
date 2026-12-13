@@ -2423,6 +2423,14 @@
     "en": "Measured on Japanese VRChat talk: about 70% of the characters wrong. Only for a computer whose graphics card cannot be used at all.",
     "text": "Getest met Japanse gesprekken in VRChat: ongeveer 70% van de tekens fout. Alleen als noodoplossing wanneer de videokaart helemaal niet bruikbaar is."
   },
+  "providers.localai.noteNativeCohere2": {
+    "en": "The most accurate here. Japanese talk, measured: about 13% of the characters wrong. About 2.7 GB of video memory, fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "De nauwkeurigste optie: bij informeel Japans is in tests ongeveer 13% van de tekens fout. Gebruikt ongeveer 2.7 GB videogeheugen en ondersteunt 14 talen. Woorden uit de persoonlijke woordenlijst worden vooraf niet doorgegeven; achteraf corrigeert het ze op basis van de klank."
+  },
+  "providers.localai.noteNativeCohere2Nano": {
+    "en": "Small and accurate: about 1 GB of video memory, and on Japanese talk about 16% of the characters wrong, a little better than Qwen3-ASR 1.7B. Keeps up on the processor alone. Fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "Klein en nauwkeurig: gebruikt ongeveer 1 GB videogeheugen en bij informeel Japans is in tests ongeveer 16% van de tekens fout, iets nauwkeuriger dan Qwen3-ASR 1.7B. Werkt ook vlot met alleen de processor. Ondersteunt 14 talen. Woorden uit de persoonlijke woordenlijst worden vooraf niet doorgegeven; achteraf corrigeert het ze op basis van de klank."
+  },
   "providers.localai.noteNativeNemotron": {
     "en": "Small: about 1 GB of video memory. Japanese talk, measured: about 27% of the characters wrong, and a short sentence is sometimes left out altogether. Choose it only when the ones above do not fit or do not hear the language. Over thirty languages.",
     "text": "Weinig geheugengebruik: ongeveer 1 GB videogeheugen. Getest met informele Japanse gesprekken: ongeveer 27% van de tekens fout. Korte zinnen worden soms helemaal overgeslagen. Kies dit alleen als de modellen hierboven niet in het geheugen passen of de gewenste taal niet ondersteunen. Ondersteunt meer dan 30 talen."

@@ -782,7 +782,9 @@
       "noteQwen3TtsBaseSmall": "Membacakan teks dengan suara Anda seperti 1.7B. Lebih ringan dan cepat, dengan hasil yang sama miripnya dengan suara Anda dalam pengujian. Memakai sekitar 2 GB memori GPU dan mendukung 10 bahasa.",
       "apiKeyOptional": "Biarkan kosong jika tidak diperlukan",
       "noteQwen3TtsSmall": "Suara yang sama dengan 1.7B, lebih ringan. Diuji: Mandarin dan Inggris hampir selalu benar, bahasa Jepang sesekali salah baca satu kata. Memakai sekitar 1.7 GB memori grafis, mendukung 10 bahasa.",
-      "noteHyMt3": "Dalam pengujian kami, kesalahan seriusnya sama jarangnya dengan Index-Translate, meski terjemahannya terasa agak kaku. Mendukung 102 bahasa dan memakai sekitar 1.7 GB memori grafis."
+      "noteHyMt3": "Dalam pengujian kami, kesalahan seriusnya sama jarangnya dengan Index-Translate, meski terjemahannya terasa agak kaku. Mendukung 102 bahasa dan memakai sekitar 1.7 GB memori grafis.",
+      "noteNativeCohere2": "Yang paling akurat saat ini: dalam obrolan santai bahasa Jepang, pengujian nyata menunjukkan sekitar 13% karakter salah. Menggunakan sekitar 2.7 GB memori video dan mendukung 14 bahasa. Kata dalam kamus pribadi tidak diberitahukan sebelumnya; setelah dikenali, kata tersebut tetap dikoreksi berdasarkan pelafalannya.",
+      "noteNativeCohere2Nano": "Kecil dan akurat: menggunakan sekitar 1 GB memori video. Dalam obrolan santai bahasa Jepang, pengujian nyata menunjukkan sekitar 16% karakter salah, sedikit lebih akurat daripada Qwen3-ASR 1.7B. Tetap dapat mengikuti percakapan hanya dengan prosesor. Mendukung 14 bahasa. Kata dalam kamus pribadi tidak diberitahukan sebelumnya; setelah dikenali, kata tersebut tetap dikoreksi berdasarkan pelafalannya."
     }
   },
   "logsPanel": {

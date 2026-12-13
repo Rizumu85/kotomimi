@@ -782,7 +782,9 @@
       "noteQwen3TtsBaseSmall": "Czyta tekst na głos Twoim głosem. Jest lżejszy i szybszy od 1.7B, a w testach równie wiernie oddawał Twój głos. Zajmuje ok. 2 GB pamięci karty graficznej i obsługuje 10 języków.",
       "apiKeyOptional": "Zostaw puste, jeśli klucz nie jest potrzebny",
       "noteQwen3TtsSmall": "Te same głosy co w 1.7B, ale lżejszy. W testach chiński i angielski niemal zawsze poprawnie, po japońsku czasem źle przeczytane słowo. Zajmuje około 1.7 GB pamięci karty graficznej, obsługuje 10 języków.",
-      "noteHyMt3": "W naszym teście popełniał równie mało poważnych błędów co Index-Translate, choć tłumaczenia brzmiały nieco mniej naturalnie. Obsługuje 102 języki i zajmuje około 1.7 GB pamięci karty graficznej."
+      "noteHyMt3": "W naszym teście popełniał równie mało poważnych błędów co Index-Translate, choć tłumaczenia brzmiały nieco mniej naturalnie. Obsługuje 102 języki i zajmuje około 1.7 GB pamięci karty graficznej.",
+      "noteNativeCohere2": "Obecnie najdokładniejszy: w testach rozmów po japońsku około 13% znaków było błędnych. Około 2.7 GB pamięci VRAM, 14 języków. Słów ze słownika nie podaje mu się wcześniej — po rozpoznaniu poprawia je na podstawie brzmienia.",
+      "noteNativeCohere2Nano": "Mały i dokładny: około 1 GB pamięci VRAM, a w rozmowach po japońsku około 16% znaków było błędnych, czyli trochę lepiej niż w Qwen3-ASR 1.7B. Nadąża nawet przy pracy wyłącznie na procesorze. 14 języków. Słów ze słownika nie podaje mu się wcześniej — po rozpoznaniu poprawia je na podstawie brzmienia."
     }
   },
   "logsPanel": {

@@ -2383,6 +2383,14 @@
     "en": "Measured on Japanese VRChat talk: about 70% of the characters wrong. Only for a computer whose graphics card cannot be used at all.",
     "text": "జపనీస్ VRChat సంభాషణ పరీక్షల్లో: సుమారు 70% అక్షరాలు తప్పుగా వచ్చాయి. గ్రాఫిక్స్ కార్డ్‌ను అసలు వాడలేనప్పుడు మాత్రమే తాత్కాలికంగా వాడండి."
   },
+  "providers.localai.noteNativeCohere2": {
+    "en": "The most accurate here. Japanese talk, measured: about 13% of the characters wrong. About 2.7 GB of video memory, fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "ఇక్కడ అత్యంత ఖచ్చితమైనది. జపనీస్ సాధారణ మాటల్లో పరీక్షించగా, తప్పు అక్షరాలు సుమారు 13%. సుమారు 2.7 GB వీడియో మెమరీ, 14 భాషలకు మద్దతు. వ్యక్తిగత పదకోశంలోని పదాలను ముందుగా చెప్పదు; గుర్తించిన తర్వాత కూడా ఉచ్చారణ ఆధారంగా సరిచేస్తుంది."
+  },
+  "providers.localai.noteNativeCohere2Nano": {
+    "en": "Small and accurate: about 1 GB of video memory, and on Japanese talk about 16% of the characters wrong, a little better than Qwen3-ASR 1.7B. Keeps up on the processor alone. Fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "చిన్నదీ ఖచ్చితమైనదీ: సుమారు 1 GB వీడియో మెమరీ, జపనీస్ సాధారణ మాటల్లో తప్పు అక్షరాలు సుమారు 16%, Qwen3-ASR 1.7B కంటే కొంచెం ఖచ్చితమైనది. ప్రాసెసర్‌తో మాత్రమే కూడా వేగం సరిపోతుంది. 14 భాషలకు మద్దతు. వ్యక్తిగత పదకోశంలోని పదాలను ముందుగా చెప్పదు; గుర్తించిన తర్వాత కూడా ఉచ్చారణ ఆధారంగా సరిచేస్తుంది."
+  },
   "providers.localai.noteNativeNemotron": {
     "en": "Small: about 1 GB of video memory. Japanese talk, measured: about 27% of the characters wrong, and a short sentence is sometimes left out altogether. Choose it only when the ones above do not fit or do not hear the language. Over thirty languages.",
     "text": "తక్కువ మెమరీ వాడుతుంది: సుమారు 1 GB గ్రాఫిక్స్ మెమరీ. జపనీస్ సంభాషణ పరీక్షల్లో సుమారు 27% అక్షరాలు తప్పుగా వచ్చాయి. కొన్నిసార్లు చిన్న వాక్యాలను పూర్తిగా వదిలేస్తుంది. పై మోడళ్లకు మెమరీ సరిపోకపోతే లేదా కావాల్సిన భాషకు అవి మద్దతివ్వకపోతేనే దీన్ని ఎంచుకోండి. 30కి పైగా భాషలకు మద్దతు ఉంది."

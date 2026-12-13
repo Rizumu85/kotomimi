@@ -57,17 +57,19 @@ Segmentation is in `src/providers/openai/nativeAsr.ts`, on the app's VAD.
 | Model | Why it sits here | Limits |
 |---|---|---|
 | Apple Speech | Most accurate | macOS 26+; 11 languages |
-| Qwen3-ASR 1.7B | Most accurate download; `NATIVE_DEFAULT_MODEL` | 30 languages |
+| Cohere Transcribe 2 | Most accurate download | 14 languages, no hints |
+| Cohere Transcribe 2 Nano | Beats 1.7B at a third of its memory; fast on CPU | Same as above |
+| Qwen3-ASR 1.7B | Most languages; `NATIVE_DEFAULT_MODEL` | 30 languages |
 | Confucius4 R2T2 | Written text never changes | Windows only; 11 languages |
 | SenseVoice-Small | As accurate as 0.6B, far lighter | 5 languages |
 | Qwen3-ASR 0.6B | Runs beside a game | 30 languages |
 | Nemotron 3.5 ASR 0.6B | Drops short sentences, so it ranks last | Kept for its languages |
 
-R2T2 is the only `mode: 'streaming'` model. Streaming costs it far more than reading a stretch costs the others, so an M2 cannot keep up although memory is ample, and Macs are not offered it. A weak Windows GPU can fall behind too, which the app does not detect.
+R2T2 is the only `mode: 'streaming'` model. Streaming costs it far more than a reading costs the others: an M2 cannot keep up despite ample memory, so Macs are not offered it, and a weak Windows GPU can fall behind undetected.
 
 A language resolves (`nativePicked`) to the model chosen for it, else the model in use if it hears it, else the first downloaded that hears it, else none. An explicit choice is kept: readiness reports it missing rather than substituting. Two downloaded-engine models in one run are refused (`native_two_models`); Apple Speech can run beside the downloaded engine.
 
-Both Qwen3-ASR sizes and SenseVoice have `detects`; SenseVoice only among its five, writing any other language as one of them. R2T2 writes the first words in the wrong language and Nemotron wrote Japanese as an English letter.
+Qwen3-ASR, SenseVoice and Cohere have `detects`; SenseVoice only among its five, writing any other language as one of them. R2T2 writes the first words in the wrong language and Nemotron wrote Japanese as an English letter.
 
 ## Qwen3-ASR windowed reading
 
@@ -91,7 +93,7 @@ These models occasionally write one phrase until stopped, and no request option 
 
 - One CTC pass: it cannot repeat, and a reading costs almost nothing. It uses `openWindow` and `WINDOW_LIMITS`.
 - It needs `audio_chunk_mode: 'none'` (`requestOptions`). By default audio.cpp first cuts recordings with Silero VAD, which the app does not carry, and reading fails.
-- Told a language outside its five it does not refuse; it writes the speech as one of the five. So it is offered for those alone and has no `detects`.
+- Told a language outside its five, it writes the speech as one of them, so it is offered for those alone.
 - It puts spaces inside Japanese and Chinese. `unspaced` removes them; the rule matches the phone's `Share.unspaced`, and `electron/remote-engine.js` applies it again by model name.
 - It rarely punctuates, so a long run waits for its end before translation. The mark ending each reading closes nothing: `src/providers/openai/sentenceCut.ts` wants more said past it.
 - On a Mac it was validated with the command-line program on Metal, not through the server with re-reading.
@@ -165,6 +167,6 @@ On Windows `electron/update-download.js` fetches the update the same way. The in
 
 1. Add it to `MODELS` in `electron/native-engine.js`: address, size, SHA-256, family, mode, options.
 2. Add its name and languages to `NATIVE_MODELS` in `src/providers/openai/localaiNative.ts`, in rank order.
-3. Add its note to `NOTES` in `src/providers/openai/NativeEngineCard.tsx` and to `scripts/fork-localai-locales.cjs`. A test fails on a model without one.
+3. Add its note to `NOTES` in `NativeEngineCard.tsx` and the catalogs; a test checks it.
 
 Sharing, and a phone lending a model of the same name, follow from those tables.

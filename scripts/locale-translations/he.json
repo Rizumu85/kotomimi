@@ -2383,6 +2383,14 @@
     "en": "Measured on Japanese VRChat talk: about 70% of the characters wrong. Only for a computer whose graphics card cannot be used at all.",
     "text": "בבדיקת שיחה ביפנית ב-VRChat: כ-70% שגיאות בתווים. מתאים רק כפתרון זמני כשאי אפשר להשתמש בכרטיס המסך כלל."
   },
+  "providers.localai.noteNativeCohere2": {
+    "en": "The most accurate here. Japanese talk, measured: about 13% of the characters wrong. About 2.7 GB of video memory, fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "הכי מדויק כאן. בשיחה יפנית, בבדיקה מעשית, כ־13% מהתווים שגויים. משתמש בכ־2.7 GB זיכרון גרפי ותומך ב־14 שפות. הוא לא מקבל מראש את המילים מהמילון האישי, אלא מתקן אותן לפי הצליל לאחר הזיהוי."
+  },
+  "providers.localai.noteNativeCohere2Nano": {
+    "en": "Small and accurate: about 1 GB of video memory, and on Japanese talk about 16% of the characters wrong, a little better than Qwen3-ASR 1.7B. Keeps up on the processor alone. Fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "קטן ומדויק: משתמש בכ־1 GB זיכרון גרפי, ובשיחה יפנית כ־16% מהתווים שגויים — מעט מדויק יותר מ־Qwen3-ASR 1.7B. עובד היטב גם עם המעבד בלבד. תומך ב־14 שפות. הוא לא מקבל מראש את המילים מהמילון האישי, אלא מתקן אותן לפי הצליל לאחר הזיהוי."
+  },
   "providers.localai.noteNativeNemotron": {
     "en": "Small: about 1 GB of video memory. Japanese talk, measured: about 27% of the characters wrong, and a short sentence is sometimes left out altogether. Choose it only when the ones above do not fit or do not hear the language. Over thirty languages.",
     "text": "צריכת זיכרון נמוכה: כ-1 GB מזיכרון כרטיס המסך. בבדיקת שיחה ביפנית: כ-27% שגיאות בתווים, ולפעמים משפטים קצרים נשמטים לגמרי. כדאי לבחור בו רק אם אין מספיק זיכרון למודלים שלמעלה, או אם הם לא תומכים בשפה הרצויה. תומך ביותר משלושים שפות."

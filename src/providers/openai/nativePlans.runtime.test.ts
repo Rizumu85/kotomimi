@@ -20,7 +20,7 @@ describe('plans and actual native stages agree', () => {
   it('builds two independent auto recognizers, checks both, and starts both engines', async () => {
     useNativeEngineStore.setState({ status: status([x, qwen]) });
     useNativeTranslatorStore.setState({ status: status(['index-translate-2b']) });
-    const plan = nativePlans({ settings, pair, platform: 'win32', memoryMB: 8192, lending: false, downloaded: [x, qwen] }).plans[1];
+    const plan = nativePlans({ settings, pair, platform: 'win32', memoryMB: 8192, lending: false, downloaded: [x, qwen] }).plans[0];
     const withVoice = { ...settings, speak: { ...settings.speak, on: true, at: 'device' as const }, coach: true, coachAt: 'device' as const };
     expect(nativeRunModelIds(withVoice, pair, ['speaker', 'participant'])).toEqual([x, qwen, settings.translateNativeModel, withVoice.speak.nativeModel, withVoice.coachNativeModel]);
     expect(nativeRunModelIds(withVoice, pair, ['participant'])).toEqual([qwen, settings.translateNativeModel]);

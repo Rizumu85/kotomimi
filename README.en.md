@@ -118,7 +118,7 @@ It is still a trial: feedback on where it sits and how it feels is welcome.
 
 Download them under "This computer" in each stage's card; the app installs the engine that runs them itself, with nothing else to install. The ⓘ next to each model gives its measured results.
 
-- **Recognition**: the recommended **Qwen3-ASR 1.7B** (about 2.4 GB, 30 languages) writes as you speak, usually about a second behind the voice; it needs a graphics card and about 3 GB of its memory. Beside VRChat, use **SenseVoice-Small** for Chinese, Cantonese, English, Japanese or Korean (about 0.25 GB, only about 0.4 GB of graphics memory, the lightest and fastest), and **Qwen3-ASR 0.6B** for other languages (about 2 GB of graphics memory).
+- **Recognition**: the recommended **Cohere Transcribe 2** (about 2.4 GB, 14 languages) is the most accurate measured and writes as you speak; it needs a graphics card and about 2.7 GB of its memory. Beside VRChat, use its **Nano** (about 0.5 GB, about 1 GB of graphics memory): still more accurate than Qwen3-ASR 1.7B, and it keeps up even on the processor alone. For languages it lacks (Cantonese or Russian, say), use **Qwen3-ASR 1.7B** (30 languages, about 3 GB of graphics memory) or **Qwen3-ASR 0.6B** (about 2 GB); for Chinese, Cantonese, English, Japanese or Korean, the lightest is **SenseVoice-Small** (about 0.4 GB of graphics memory).
 - **Translation**: **Index-Translate 2B** (about 1.3 GB, more than a hundred languages), about 0.1 seconds a sentence.
 - **Grammar feedback**: **Gemma 4 E2B** (about 3 GB), with feedback almost at once.
 - **On a Mac** (macOS 26 or later), the first recognizer is the system's own **Apple Speech**: the most accurate measured, and it takes no graphics memory.

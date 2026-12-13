@@ -782,7 +782,9 @@
       "noteQwen3TtsBaseSmall": "Liest wie das 1.7B-Modell mit deiner eigenen Stimme vor, braucht aber weniger Ressourcen und ist schneller. Im Test klang die Stimme genauso ähnlich wie beim 1.7B-Modell. Benötigt etwa 2 GB Grafikspeicher und unterstützt 10 Sprachen.",
       "apiKeyOptional": "Bei Bedarf ausfüllen",
       "noteQwen3TtsSmall": "Dieselben Stimmen wie das 1.7B, nur leichter. In Tests: Chinesisch und Englisch fast immer richtig, im Japanischen gelegentlich ein falsch gelesenes Wort. Benötigt etwa 1.7 GB Grafikspeicher, unterstützt 10 Sprachen.",
-      "noteHyMt3": "Im Test genauso wenige schwere Fehler wie bei Index-Translate, aber die Übersetzungen lesen sich etwas holpriger. Unterstützt 102 Sprachen und braucht etwa 1.7 GB Grafikspeicher."
+      "noteHyMt3": "Im Test genauso wenige schwere Fehler wie bei Index-Translate, aber die Übersetzungen lesen sich etwas holpriger. Unterstützt 102 Sprachen und braucht etwa 1.7 GB Grafikspeicher.",
+      "noteNativeCohere2": "Derzeit am genauesten: Beim lockeren Japanisch-Sprechen in Tests waren etwa 13 % der Zeichen falsch. Benötigt etwa 2,7 GB Videospeicher und unterstützt 14 Sprachen. Begriffe aus dem persönlichen Wörterbuch werden nicht vorab mitgeteilt, sondern nach der Erkennung anhand ihrer Aussprache korrigiert.",
+      "noteNativeCohere2Nano": "Klein und genau: Benötigt etwa 1 GB Videospeicher. Beim lockeren Japanisch-Sprechen waren in Tests etwa 16 % der Zeichen falsch, etwas genauer als Qwen3-ASR 1.7B. Läuft auch nur mit dem Prozessor in Echtzeit mit. Unterstützt 14 Sprachen. Begriffe aus dem persönlichen Wörterbuch werden nicht vorab mitgeteilt, sondern nach der Erkennung anhand ihrer Aussprache korrigiert."
     }
   },
   "logsPanel": {

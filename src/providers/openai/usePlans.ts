@@ -23,14 +23,14 @@ const platformNow = (): NativePlatform => (isMacOS() ? 'darwin' : isWindows() ? 
 
 /** The inputs of the plans, as they stand. `memoryMB` undefined: not answered yet. */
 export function usePlanInputs(settings: LocalAISettings, pair: LanguagePair): NativePlanInputs {
-  const { memoryMB, lending } = useNativeRecommendationInputs();
+  const { memoryMB, lending, onProcessor } = useNativeRecommendationInputs();
   const heard = useNativeEngineStore((s) => s.status);
   const translated = useNativeTranslatorStore((s) => s.status);
   const downloaded = useMemo(() => [
     ...NATIVE_MODELS.filter((m) => nativeDownloaded(heard, m.id)).map((m) => m.id),
     ...NATIVE_TRANSLATORS.filter((m) => nativeDownloaded(translated, m.id)).map((m) => m.id),
   ], [heard, translated]);
-  return useMemo(() => ({ settings, pair, platform: platformNow(), memoryMB, lending, downloaded }), [settings, pair, memoryMB, lending, downloaded]);
+  return useMemo(() => ({ settings, pair, platform: platformNow(), memoryMB, lending, downloaded, onProcessor }), [settings, pair, memoryMB, lending, downloaded, onProcessor]);
 }
 
 /** The three plans, the recommended one and the one the settings match (null: custom). */

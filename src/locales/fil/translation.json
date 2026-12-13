@@ -782,7 +782,9 @@
       "noteQwen3TtsBaseSmall": "Gaya ng 1.7B, nagbabasa ito gamit ang sarili mong boses. Mas magaan at mas mabilis ito, at sa pagsubok, kasinglapit din ng 1.7B ang tunog sa boses mo. Gumagamit ng humigit-kumulang 2 GB ng video memory at sumusuporta sa 10 wika.",
       "apiKeyOptional": "Iwang blangko kung hindi kailangan",
       "noteQwen3TtsSmall": "Parehong mga boses ng 1.7B, mas magaan. Sa pagsubok, halos laging tama ang Chinese at English; sa Japanese, paminsan-minsang mali ang basa sa isang salita. Gumagamit ng humigit-kumulang 1.7 GB ng video memory at may suporta sa 10 wika.",
-      "noteHyMt3": "Sa pagsubok namin, kasingkaunti ng sa Index-Translate ang malulubhang mali, pero medyo matigas basahin ang salin. Suportado ang 102 wika at gumagamit ito ng humigit-kumulang 1.7 GB na memorya ng GPU."
+      "noteHyMt3": "Sa pagsubok namin, kasingkaunti ng sa Index-Translate ang malulubhang mali, pero medyo matigas basahin ang salin. Suportado ang 102 wika at gumagamit ito ng humigit-kumulang 1.7 GB na memorya ng GPU.",
+      "noteNativeCohere2": "Pinakatumpak dito: sa aktuwal na usapang Hapon, humigit-kumulang 13% ng mga character ang mali. Gumagamit ng humigit-kumulang 2.7 GB na video memory at sumusuporta sa 14 na wika. Hindi nito natututuhan nang maaga ang mga salita sa personal na diksyunaryo; itinatama pa rin nito ang mga ito batay sa tunog pagkatapos makilala.",
+      "noteNativeCohere2Nano": "Maliit at tumpak: gumagamit ng humigit-kumulang 1 GB na video memory, at sa usapang Hapon, humigit-kumulang 16% ng mga character ang mali, bahagyang mas tumpak kaysa Qwen3-ASR 1.7B. Kayang sumabay gamit ang processor lang. Sumusuporta sa 14 na wika. Hindi nito natututuhan nang maaga ang mga salita sa personal na diksyunaryo; itinatama pa rin nito ang mga ito batay sa tunog pagkatapos makilala."
     }
   },
   "logsPanel": {

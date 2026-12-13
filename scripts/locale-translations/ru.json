@@ -2379,6 +2379,14 @@
     "en": "Measured on Japanese VRChat talk: about 70% of the characters wrong. Only for a computer whose graphics card cannot be used at all.",
     "text": "В тесте на разговорном японском в VRChat: около 70% ошибок в символах. Только как запасной вариант, если видеокарту совсем нельзя использовать."
   },
+  "providers.localai.noteNativeCohere2": {
+    "en": "The most accurate here. Japanese talk, measured: about 13% of the characters wrong. About 2.7 GB of video memory, fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "Самый точный здесь. В японской разговорной речи по результатам тестов ошибается примерно в 13% символов. Требуется около 2,7 ГБ видеопамяти, поддерживает 14 языков. Слова из персонального словаря заранее ему не сообщаются, после распознавания он исправляет их по звучанию."
+  },
+  "providers.localai.noteNativeCohere2Nano": {
+    "en": "Small and accurate: about 1 GB of video memory, and on Japanese talk about 16% of the characters wrong, a little better than Qwen3-ASR 1.7B. Keeps up on the processor alone. Fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "Маленький и точный: требуется около 1 ГБ видеопамяти, а в японской разговорной речи по результатам тестов ошибается примерно в 16% символов — немного точнее Qwen3-ASR 1.7B. Даже на одном процессоре успевает. Поддерживает 14 языков. Слова из персонального словаря заранее ему не сообщаются, после распознавания он исправляет их по звучанию."
+  },
   "providers.localai.noteNativeNemotron": {
     "en": "Small: about 1 GB of video memory. Japanese talk, measured: about 27% of the characters wrong, and a short sentence is sometimes left out altogether. Choose it only when the ones above do not fit or do not hear the language. Over thirty languages.",
     "text": "Небольшой расход памяти: около 1 ГБ видеопамяти. В тесте на разговорном японском: около 27% ошибок в символах, короткие фразы иногда пропускаются целиком. Выбирайте, только если моделям выше не хватает памяти или они не поддерживают нужный язык. Более тридцати языков."

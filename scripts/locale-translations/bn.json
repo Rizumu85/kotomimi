@@ -2383,6 +2383,14 @@
     "en": "Measured on Japanese VRChat talk: about 70% of the characters wrong. Only for a computer whose graphics card cannot be used at all.",
     "text": "VRChat-এ জাপানি আড্ডায় পরীক্ষায়: প্রায় 70% অক্ষর ভুল হয়েছে। গ্রাফিক্স কার্ড একেবারেই ব্যবহার করা না গেলে শুধু জরুরি প্রয়োজনে ব্যবহার করুন।"
   },
+  "providers.localai.noteNativeCohere2": {
+    "en": "The most accurate here. Japanese talk, measured: about 13% of the characters wrong. About 2.7 GB of video memory, fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "এখন পর্যন্ত সবচেয়ে নির্ভুল: জাপানি কথোপকথনে পরীক্ষায় ভুল অক্ষর প্রায় 13%। প্রায় 2.7 GB ভিডিও মেমরি লাগে, 14টি ভাষা সমর্থন করে। ব্যক্তিগত অভিধানের শব্দ আগে থেকে জানানো হয় না, শনাক্ত করার পরও উচ্চারণ অনুযায়ী ঠিক করে।"
+  },
+  "providers.localai.noteNativeCohere2Nano": {
+    "en": "Small and accurate: about 1 GB of video memory, and on Japanese talk about 16% of the characters wrong, a little better than Qwen3-ASR 1.7B. Keeps up on the processor alone. Fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "ছোট ও নির্ভুল: প্রায় 1 GB ভিডিও মেমরি লাগে, জাপানি কথোপকথনে পরীক্ষায় ভুল অক্ষর প্রায় 16%, Qwen3-ASR 1.7B-এর চেয়েও একটু নির্ভুল। শুধু প্রসেসর ব্যবহার করেও তাল মেলাতে পারে। 14টি ভাষা সমর্থন করে। ব্যক্তিগত অভিধানের শব্দ আগে থেকে জানানো হয় না, শনাক্ত করার পরও উচ্চারণ অনুযায়ী ঠিক করে।"
+  },
   "providers.localai.noteNativeNemotron": {
     "en": "Small: about 1 GB of video memory. Japanese talk, measured: about 27% of the characters wrong, and a short sentence is sometimes left out altogether. Choose it only when the ones above do not fit or do not hear the language. Over thirty languages.",
     "text": "মেমরি কম লাগে: প্রায় 1 GB গ্রাফিক্স মেমরি। জাপানি আড্ডায় পরীক্ষায় প্রায় 27% অক্ষর ভুল হয়েছে, কখনও ছোট বাক্য পুরোপুরি বাদ পড়ে। ওপরের মডেলগুলোর জন্য মেমরি না থাকলে বা সেগুলো প্রয়োজনীয় ভাষা সমর্থন না করলেই এটি বেছে নিন। ত্রিশটির বেশি ভাষা সমর্থন করে।"

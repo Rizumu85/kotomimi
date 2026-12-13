@@ -14,15 +14,21 @@ afterEach(() => {
 describe('native recommendation inputs', () => {
   it('starts waiting, reads memory over IPC, and follows the lending switch without reading memory again', async () => {
     let answer!: (value: unknown) => void;
-    const invoke = vi.fn(() => new Promise((resolve) => { answer = resolve; }));
+    const invoke = vi.fn((channel: string) => channel === 'model-memory:get' ? new Promise((resolve) => { answer = resolve; }) : Promise.resolve({ on: false }));
     vi.stubGlobal('electron', { invoke });
     const { result } = renderHook(useNativeRecommendationInputs);
-    expect(result.current).toEqual({ memoryMB: undefined, lending: false });
+    expect(result.current).toEqual({ memoryMB: undefined, lending: false, onProcessor: false });
     await act(async () => { answer(24576); });
-    expect(result.current).toEqual({ memoryMB: 24576, lending: false });
+    expect(result.current).toEqual({ memoryMB: 24576, lending: false, onProcessor: false });
     act(() => { useLanStore.setState({ enabled: true }); });
-    expect(result.current).toEqual({ memoryMB: 24576, lending: true });
-    expect(invoke).toHaveBeenCalledExactlyOnceWith('model-memory:get');
+    expect(result.current).toEqual({ memoryMB: 24576, lending: true, onProcessor: false });
+    expect(invoke.mock.calls.filter(([channel]) => channel === 'model-memory:get')).toHaveLength(1);
+  });
+
+  it('says when the models run on the processor', async () => {
+    vi.stubGlobal('electron', { invoke: vi.fn(async (channel: string) => channel === 'processor-only:get' ? { on: true } : 8192) });
+    const { result } = renderHook(useNativeRecommendationInputs);
+    await waitFor(() => { expect(result.current).toEqual({ memoryMB: 8192, lending: false, onProcessor: true }); });
   });
 
   it.each([null, undefined, -1, Infinity, NaN, '8192', { memoryMB: 8192 }])('leaves an unknown or malformed answer unknown (%j)', async (value) => {
@@ -45,7 +51,7 @@ describe('native recommendation inputs', () => {
     useLanStore.setState({ enabled: true });
     const { result } = renderHook(useNativeRecommendationInputs);
     await act(async () => {});
-    expect(result.current).toEqual({ memoryMB: null, lending: true });
+    expect(result.current).toEqual({ memoryMB: null, lending: true, onProcessor: false });
   });
 
   it('shares a Windows settings read for 30 seconds and reads fresh for a run', async () => {
@@ -80,6 +86,6 @@ describe('native recommendation inputs', () => {
     vi.stubGlobal('electron', undefined);
     const { result } = renderHook(useNativeRecommendationInputs);
     await act(async () => {});
-    expect(result.current).toEqual({ memoryMB: null, lending: false });
+    expect(result.current).toEqual({ memoryMB: null, lending: false, onProcessor: false });
   });
 });

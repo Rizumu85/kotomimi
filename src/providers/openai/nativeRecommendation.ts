@@ -17,6 +17,6 @@ export function recommendNativeModel(
       : planRecognizer(plan, languages.includes('auto') ? null : languages, offered.some((id) => id.startsWith('apple-speech:')) ? 'darwin' : 'win32');
   let reason: NativeRecommendation['reason'] = 'default';
   if (kind === 'asr' && plan === 'accurate') reason = lending ? 'lending' : 'big';
-  if (plan === 'light' && (kind === 'translation' || id === 'sensevoice-small-q8' || id === 'x-asr-zh-en')) reason = 'small';
+  if (plan === 'light' && (kind === 'translation' || id === 'sensevoice-small-q8' || id === 'x-asr-zh-en' || id === 'cohere-transcribe-2-nano-q8')) reason = 'small';
   return id && offered.includes(id) ? { id, reason } : { id: context ? null : offered[0] ?? null, reason: 'default' };
 }

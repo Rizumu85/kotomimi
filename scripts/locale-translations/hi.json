@@ -2383,6 +2383,14 @@
     "en": "Measured on Japanese VRChat talk: about 70% of the characters wrong. Only for a computer whose graphics card cannot be used at all.",
     "text": "जापानी VRChat बातचीत के परीक्षण में करीब 70% अक्षर गलत मिले। इसे केवल मजबूरी में चुनें, जब ग्राफ़िक्स कार्ड बिल्कुल इस्तेमाल न हो सके।"
   },
+  "providers.localai.noteNativeCohere2": {
+    "en": "The most accurate here. Japanese talk, measured: about 13% of the characters wrong. About 2.7 GB of video memory, fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "यहाँ सबसे सटीक। जापानी बातचीत में परीक्षण के अनुसार लगभग 13% अक्षर गलत। लगभग 2.7 GB वीडियो मेमोरी, 14 भाषाएँ। व्यक्तिगत शब्दावली के शब्द इसे पहले से नहीं बताए जाते, पहचान के बाद यह उन्हें उच्चारण के आधार पर सही करता है।"
+  },
+  "providers.localai.noteNativeCohere2Nano": {
+    "en": "Small and accurate: about 1 GB of video memory, and on Japanese talk about 16% of the characters wrong, a little better than Qwen3-ASR 1.7B. Keeps up on the processor alone. Fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "छोटा और सटीक। लगभग 1 GB वीडियो मेमोरी, और जापानी बातचीत में लगभग 16% अक्षर गलत, Qwen3-ASR 1.7B से थोड़ा बेहतर। केवल प्रोसेसर पर भी आसानी से चलता है। 14 भाषाएँ। व्यक्तिगत शब्दावली के शब्द इसे पहले से नहीं बताए जाते, पहचान के बाद यह उन्हें उच्चारण के आधार पर सही करता है।"
+  },
   "providers.localai.noteNativeNemotron": {
     "en": "Small: about 1 GB of video memory. Japanese talk, measured: about 27% of the characters wrong, and a short sentence is sometimes left out altogether. Choose it only when the ones above do not fit or do not hear the language. Over thirty languages.",
     "text": "कम जगह लेता है: करीब 1 GB ग्राफ़िक्स मेमोरी। जापानी बातचीत के परीक्षण में करीब 27% अक्षर गलत मिले और कभी-कभी पूरा छोटा वाक्य छूट जाता है। इसे तभी चुनें जब ऊपर के मॉडल मेमोरी में न समाएँ या आपकी भाषा का समर्थन न करें। तीस से ज़्यादा भाषाओं का समर्थन करता है।"

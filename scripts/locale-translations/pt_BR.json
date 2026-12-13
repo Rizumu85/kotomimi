@@ -2399,6 +2399,14 @@
     "en": "Measured on Japanese VRChat talk: about 70% of the characters wrong. Only for a computer whose graphics card cannot be used at all.",
     "text": "Em testes com conversas em japonês no VRChat: cerca de 70% de erro nos caracteres. Apenas como último recurso, quando não for possível usar a placa de vídeo."
   },
+  "providers.localai.noteNativeCohere2": {
+    "en": "The most accurate here. Japanese talk, measured: about 13% of the characters wrong. About 2.7 GB of video memory, fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "A mais precisa aqui. Em conversas em japonês, testada: cerca de 13% dos caracteres saíram errados. Usa cerca de 2.7 GB de memória de vídeo e oferece 14 idiomas. As palavras do glossário não são informadas antes; depois, ela as corrige pelo som."
+  },
+  "providers.localai.noteNativeCohere2Nano": {
+    "en": "Small and accurate: about 1 GB of video memory, and on Japanese talk about 16% of the characters wrong, a little better than Qwen3-ASR 1.7B. Keeps up on the processor alone. Fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "Pequena e precisa: usa cerca de 1 GB de memória de vídeo e, em conversas em japonês, apresentou cerca de 16% de caracteres errados, sendo um pouco mais precisa que Qwen3-ASR 1.7B. Funciona bem usando apenas o processador. Oferece 14 idiomas. As palavras do glossário não são informadas antes; depois, ela as corrige pelo som."
+  },
   "providers.localai.noteNativeNemotron": {
     "en": "Small: about 1 GB of video memory. Japanese talk, measured: about 27% of the characters wrong, and a short sentence is sometimes left out altogether. Choose it only when the ones above do not fit or do not hear the language. Over thirty languages.",
     "text": "Ocupa pouca memória: cerca de 1 GB de memória de vídeo. Em testes com conversas em japonês: cerca de 27% de erro nos caracteres, às vezes omitindo frases curtas inteiras. Escolha apenas se os modelos acima não couberem na memória ou não reconhecerem o idioma desejado. Oferece suporte a mais de 30 idiomas."

@@ -2387,6 +2387,14 @@
     "en": "Measured on Japanese VRChat talk: about 70% of the characters wrong. Only for a computer whose graphics card cannot be used at all.",
     "text": "Thử với hội thoại tiếng Nhật trên VRChat: khoảng 70% ký tự sai. Chỉ nên dùng tạm khi hoàn toàn không thể dùng card đồ họa."
   },
+  "providers.localai.noteNativeCohere2": {
+    "en": "The most accurate here. Japanese talk, measured: about 13% of the characters wrong. About 2.7 GB of video memory, fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "Hiện là mẫu chính xác nhất: thử nghiệm trò chuyện tiếng Nhật cho thấy khoảng 13% ký tự bị sai. Dùng khoảng 2.7 GB VRAM, hỗ trợ 14 ngôn ngữ. Các từ trong từ điển tùy chỉnh không được cung cấp trước, nhưng vẫn được sửa theo cách phát âm sau khi nhận dạng."
+  },
+  "providers.localai.noteNativeCohere2Nano": {
+    "en": "Small and accurate: about 1 GB of video memory, and on Japanese talk about 16% of the characters wrong, a little better than Qwen3-ASR 1.7B. Keeps up on the processor alone. Fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "Nhỏ gọn và chính xác: dùng khoảng 1 GB VRAM, thử nghiệm trò chuyện tiếng Nhật cho thấy khoảng 16% ký tự bị sai, chính xác hơn Qwen3-ASR 1.7B một chút. Chỉ dùng CPU vẫn theo kịp. Hỗ trợ 14 ngôn ngữ. Các từ trong từ điển tùy chỉnh không được cung cấp trước, nhưng vẫn được sửa theo cách phát âm sau khi nhận dạng."
+  },
   "providers.localai.noteNativeNemotron": {
     "en": "Small: about 1 GB of video memory. Japanese talk, measured: about 27% of the characters wrong, and a short sentence is sometimes left out altogether. Choose it only when the ones above do not fit or do not hear the language. Over thirty languages.",
     "text": "Nhẹ: dùng khoảng 1 GB bộ nhớ đồ họa. Thử với hội thoại tiếng Nhật: khoảng 27% ký tự sai, đôi khi bỏ sót cả câu ngắn. Chỉ nên chọn khi không đủ bộ nhớ cho các mô hình trên hoặc chúng không hỗ trợ ngôn ngữ cần nghe. Hỗ trợ hơn 30 ngôn ngữ."

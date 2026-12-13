@@ -40,6 +40,8 @@ const WORDS: Record<NativeKind, { ready: string; warming: string; failed: string
 
 /** What was found of each model, as the key of a sentence under `providers.localai`. */
 const NOTES: Readonly<Record<string, string>> = {
+  'cohere-transcribe-2-q8': 'noteNativeCohere2',
+  'cohere-transcribe-2-nano-q8': 'noteNativeCohere2Nano',
   'r2t2-q8': 'noteNativeR2t2',
   'qwen3-asr-1.7b-q8': 'noteNativeQwen',
   'sensevoice-small-q8': 'noteNativeSenseVoice',

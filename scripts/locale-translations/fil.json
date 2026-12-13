@@ -2511,6 +2511,14 @@
     "en": "Measured on Japanese VRChat talk: about 70% of the characters wrong. Only for a computer whose graphics card cannot be used at all.",
     "text": "Sa pagsubok sa usapang Hapones sa VRChat: mga 70% ng mga karakter ang mali. Pansamantalang gamitin lang kapag hindi talaga magamit ang graphics card."
   },
+  "providers.localai.noteNativeCohere2": {
+    "en": "The most accurate here. Japanese talk, measured: about 13% of the characters wrong. About 2.7 GB of video memory, fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "Pinakatumpak dito: sa aktuwal na usapang Hapon, humigit-kumulang 13% ng mga character ang mali. Gumagamit ng humigit-kumulang 2.7 GB na video memory at sumusuporta sa 14 na wika. Hindi nito natututuhan nang maaga ang mga salita sa personal na diksyunaryo; itinatama pa rin nito ang mga ito batay sa tunog pagkatapos makilala."
+  },
+  "providers.localai.noteNativeCohere2Nano": {
+    "en": "Small and accurate: about 1 GB of video memory, and on Japanese talk about 16% of the characters wrong, a little better than Qwen3-ASR 1.7B. Keeps up on the processor alone. Fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "Maliit at tumpak: gumagamit ng humigit-kumulang 1 GB na video memory, at sa usapang Hapon, humigit-kumulang 16% ng mga character ang mali, bahagyang mas tumpak kaysa Qwen3-ASR 1.7B. Kayang sumabay gamit ang processor lang. Sumusuporta sa 14 na wika. Hindi nito natututuhan nang maaga ang mga salita sa personal na diksyunaryo; itinatama pa rin nito ang mga ito batay sa tunog pagkatapos makilala."
+  },
   "providers.localai.noteNativeNemotron": {
     "en": "Small: about 1 GB of video memory. Japanese talk, measured: about 27% of the characters wrong, and a short sentence is sometimes left out altogether. Choose it only when the ones above do not fit or do not hear the language. Over thirty languages.",
     "text": "Magaan: mga 1 GB na memorya ng graphics card. Sa pagsubok sa usapang Hapon: mga 27% ng mga karakter ang mali, at may maiikling pangungusap na nalalaktawan nang buo. Piliin lang ito kung kulang ang memorya para sa mga nauna o hindi nila suportado ang kailangan mong wika. Sumusuporta sa mahigit 30 wika."

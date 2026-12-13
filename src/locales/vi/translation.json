@@ -782,7 +782,9 @@
       "noteQwen3TtsBaseSmall": "Đọc bằng chính giọng của bạn như bản 1.7B. Bản này nhẹ hơn, nhanh hơn và qua thử nghiệm vẫn giống giọng bạn như bản 1.7B. Dùng khoảng 2 GB bộ nhớ đồ họa, hỗ trợ 10 ngôn ngữ.",
       "apiKeyOptional": "Không cần thì để trống",
       "noteQwen3TtsSmall": "Cùng giọng như bản 1.7B, nhẹ hơn. Thử nghiệm: tiếng Trung và tiếng Anh gần như luôn đúng, tiếng Nhật thỉnh thoảng đọc sai một từ. Dùng khoảng 1.7 GB bộ nhớ đồ họa, hỗ trợ 10 ngôn ngữ.",
-      "noteHyMt3": "Trong thử nghiệm, số lỗi nghiêm trọng ít ngang với Index-Translate, nhưng bản dịch đọc hơi cứng. Hỗ trợ 102 ngôn ngữ, dùng khoảng 1.7 GB bộ nhớ đồ họa."
+      "noteHyMt3": "Trong thử nghiệm, số lỗi nghiêm trọng ít ngang với Index-Translate, nhưng bản dịch đọc hơi cứng. Hỗ trợ 102 ngôn ngữ, dùng khoảng 1.7 GB bộ nhớ đồ họa.",
+      "noteNativeCohere2": "Hiện là mẫu chính xác nhất: thử nghiệm trò chuyện tiếng Nhật cho thấy khoảng 13% ký tự bị sai. Dùng khoảng 2.7 GB VRAM, hỗ trợ 14 ngôn ngữ. Các từ trong từ điển tùy chỉnh không được cung cấp trước, nhưng vẫn được sửa theo cách phát âm sau khi nhận dạng.",
+      "noteNativeCohere2Nano": "Nhỏ gọn và chính xác: dùng khoảng 1 GB VRAM, thử nghiệm trò chuyện tiếng Nhật cho thấy khoảng 16% ký tự bị sai, chính xác hơn Qwen3-ASR 1.7B một chút. Chỉ dùng CPU vẫn theo kịp. Hỗ trợ 14 ngôn ngữ. Các từ trong từ điển tùy chỉnh không được cung cấp trước, nhưng vẫn được sửa theo cách phát âm sau khi nhận dạng."
     }
   },
   "logsPanel": {

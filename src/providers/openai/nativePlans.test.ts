@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { LOCALAI_DEFAULTS } from './localai';
 import { NATIVE_MODELS } from './localaiNative';
 import { NATIVE_TRANSLATORS } from './nativeTranslators';
-import { currentNativeModels, selectedNativeModels, nativeLanguageGap, nativeModelFit, nativePlans, nativeSideLanguages, planRecognizer, planTranslator, recommendedNativePlan, type NativePlanInputs } from './nativePlans';
+import { currentNativeModels, selectedNativeModels, nativeLanguageGap, nativeModelFit, nativeModelsMB, nativePlans, nativeSideLanguages, planRecognizer, planTranslator, recommendedNativePlan, type NativePlanInputs } from './nativePlans';
 import { recommendNativeModel } from './nativeRecommendation';
 
 const qwen = 'qwen3-asr-0.6b-q8';
 const big = 'qwen3-asr-1.7b-q8';
 const sense = 'sensevoice-small-q8';
 const x = 'x-asr-zh-en';
+const cohere = 'cohere-transcribe-2-q8';
+const nano = 'cohere-transcribe-2-nano-q8';
 const index = 'index-translate-2b';
 const plamo = 'plamo-3-translate-0.8b';
 export const input = (over: Partial<NativePlanInputs> = {}): NativePlanInputs => ({
@@ -32,28 +34,34 @@ describe('native plans', () => {
   });
 
   it.each([
-    ['light', ['en-US', 'zh-TW'], x], ['balanced', ['en'], x], ['light', ['ja', 'yue'], sense],
-    ['light', ['fr'], qwen], ['balanced', ['ja'], qwen], ['accurate', ['zh'], big],
-    ['light', null, qwen], ['balanced', null, qwen], ['light', ['uk'], 'nemotron-asr-0.6b-q8'], ['accurate', ['xx'], null],
+    ['light', ['en-US', 'zh-TW'], x], ['balanced', ['en'], nano], ['light', ['ja', 'yue'], sense],
+    ['light', ['fr'], nano], ['balanced', ['ja'], nano], ['accurate', ['zh'], cohere], ['accurate', ['yue'], big],
+    ['light', null, qwen], ['balanced', null, qwen], ['accurate', null, big], ['light', ['uk'], 'nemotron-asr-0.6b-q8'], ['accurate', ['xx'], null],
   ] as const)('selects %s recognition for %j', (plan, languages, model) => {
     expect(planRecognizer(plan, languages, 'win32')).toBe(model);
+  });
+
+  it('hears by Nano where the models run on the processor, where the 2B would fall behind', () => {
+    expect(planRecognizer('accurate', ['ja'], 'win32', true)).toBe(nano);
+    expect(planRecognizer('accurate', ['yue'], 'win32', true)).toBe(qwen);
+    expect(nativePlans(input({ onProcessor: true })).plans.map((p) => p.participant.model)).toEqual([nano, nano, nano]);
   });
 
   it('uses separate CPU and GPU engines and counts shared assets only once', () => {
     const { plans } = nativePlans(input());
     expect(plans.map((p) => [p.speaker.model, p.participant.model, p.translation])).toEqual([
-      [x, sense, plamo], [x, qwen, index], [big, big, index],
+      [x, nano, plamo], [nano, nano, index], [cohere, cohere, index],
     ]);
-    expect(plans[2].vramMB).toBe(3072 + 1536);
-    expect(plans[2].downloadBytes).toBe(NATIVE_MODELS.find((m) => m.id === big)!.bytes + NATIVE_TRANSLATORS[0].bytes);
-    expect(nativePlans(input({ downloaded: [big, index] })).plans[2].downloadBytes).toBe(0);
+    expect(plans[2].vramMB).toBe(2816 + 1536);
+    expect(plans[2].downloadBytes).toBe(NATIVE_MODELS.find((m) => m.id === cohere)!.bytes + NATIVE_TRANSLATORS[0].bytes);
+    expect(nativePlans(input({ downloaded: [cohere, index] })).plans[2].downloadBytes).toBe(0);
   });
 
   it('promotes two audio.cpp sides to the larger model which hears their union', () => {
-    const { plans } = nativePlans(input({ pair: { source: 'ja', target: 'fr' } }));
+    const { plans } = nativePlans(input({ pair: { source: 'ja', target: 'th' } }));
+    expect(planRecognizer('light', ['ja'], 'win32')).toBe(nano);
     expect(plans[0].speaker.model).toBe(qwen);
     expect(plans[0].participant.model).toBe(qwen);
-    expect(plans[0].vramMB).toBe(1843 + 614);
   });
 
   it('does not put an unknown language inside SenseVoice or X-ASR language sets', () => {
@@ -85,8 +93,8 @@ describe('native plans', () => {
   });
 
   it('matches current explicit stages, reports custom for remote stages, and prefers the recommended matching plan', () => {
-    const settings = { ...input().settings, asrNativeByLanguage: { zh: x, ja: qwen }, translateNativeModel: index };
-    expect(currentNativeModels(settings, input().pair)).toEqual({ speaker: x, participant: qwen, translation: index });
+    const settings = { ...input().settings, asrNativeByLanguage: { zh: nano, ja: nano }, translateNativeModel: index };
+    expect(currentNativeModels(settings, input().pair)).toEqual({ speaker: nano, participant: nano, translation: index });
     expect(nativePlans(input({ settings })).current).toBe('balanced');
     expect(nativePlans(input({ settings: { ...settings, asrVia: 'api' } })).current).toBeNull();
     expect(currentNativeModels({ ...settings, translateAt: 'server' }, input().pair).translation).toBeNull();
@@ -96,7 +104,7 @@ describe('native plans', () => {
     const settings = { ...input().settings, asrNativeModel: x, speakBoth: true };
     const gap = nativeLanguageGap(input({ settings }), 'speaker');
     expect(gap.unsupported).toEqual(['ja']);
-    expect(gap.replacement?.model).toBe(qwen);
+    expect(gap.replacement?.model).toBe(nano);
     expect(nativeLanguageGap(input({ settings: { ...settings, asrVia: 'api' } }), 'speaker')).toEqual({ unsupported: [], replacement: null });
     expect(nativeLanguageGap(input(), 'participant').unsupported).toEqual([]);
     expect(nativeLanguageGap(input({ settings: { ...settings, asrDetectOther: true } }), 'participant').unsupported).toEqual(['ja', 'auto']);
@@ -108,7 +116,7 @@ describe('native plans', () => {
   it('uses the plan for the library row, including a shared-engine promotion and lending translation', () => {
     const result = nativePlans(input({ pair: { source: 'ja', target: 'fr' }, memoryMB: 4096 }));
     const p = result.plans.find((p) => p.recommended)!;
-    expect(recommendNativeModel('asr', [sense, qwen], 4096, false, ['ja'], { plan: p, stage: 'speaker' }).id).toBe(qwen);
+    expect(recommendNativeModel('asr', [sense, nano], 4096, false, ['ja'], { plan: p, stage: 'speaker' }).id).toBe(nano);
     expect(recommendNativeModel('asr', [sense], 4096, false, ['ja'], { plan: p, stage: 'speaker' }).id).toBeNull();
     expect(recommendNativeModel('translation', [plamo, index], 4096, true, ['ja']).id).toBe(index);
     expect(recommendNativeModel('asr', ['apple-speech:ja', big], 16000, false, ['ja']).id).toBe('apple-speech:ja');
@@ -144,6 +152,19 @@ describe('native model fit', () => {
     expect(nativeModelFit('qwen3-tts-0.6b-customvoice-q8', 'voice', all, total, [], 0).fit).toBe('smooth');
     expect(selectedNativeModels({ ...s, coach: false, speak: { ...s.speak, on: false } }, pair)).toMatchObject({ voice: null, coach: null });
     expect(selectedNativeModels({ ...s, coachAt: 'server', speak: { ...s.speak, at: 'server' } }, pair)).toMatchObject({ voice: null, coach: null });
+  });
+  it('counts only the voice on the card when the models run on the CPU', () => {
+    const { settings, pair } = input();
+    const voice = 'qwen3-tts-1.7b-customvoice-q8';
+    const s = { ...settings, asrNativeByLanguage: { zh: big, ja: sense }, translateNativeModel: index,
+      speak: { ...settings.speak, on: true, at: 'device' as const, nativeModel: voice }, coach: true, coachAt: 'device' as const, coachNativeModel: 'gemma-4-e2b' };
+    const all = selectedNativeModels(s, pair);
+    for (const [stage, id] of [['speaker', big], ['participant', sense], ['translation', index], ['coach', 'gemma-4-e2b']] as const) {
+      expect(nativeModelFit(id, stage, all, 4000, [], 0, true)).toEqual({ fit: 'cpu', needMB: 0, leftMB: 4000 - 3500 });
+    }
+    expect(nativeModelFit(voice, 'voice', all, 3500 + 1536, [], 0, true)).toEqual({ fit: 'smooth', needMB: 3500, leftMB: 3500 + 1536 });
+    expect(nativeModelFit(voice, 'voice', all, 3500 + 1536, [], 0)).toMatchObject({ fit: 'cannot' });
+    expect(nativeModelsMB(Object.values(all).filter((id): id is string => !!id), true)).toBe(3500);
   });
   it('uses the smaller margin even when other programs hold zero', () => {
     expect(nativeModelFit(big, 'speaker', {}, 4608, [], 0).fit).toBe('smooth');

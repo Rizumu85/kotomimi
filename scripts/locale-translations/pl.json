@@ -2399,6 +2399,14 @@
     "en": "Measured on Japanese VRChat talk: about 70% of the characters wrong. Only for a computer whose graphics card cannot be used at all.",
     "text": "Test rozmów po japońsku w VRChat: około 70% błędnych znaków. Tylko awaryjnie, gdy w ogóle nie można użyć karty graficznej."
   },
+  "providers.localai.noteNativeCohere2": {
+    "en": "The most accurate here. Japanese talk, measured: about 13% of the characters wrong. About 2.7 GB of video memory, fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "Obecnie najdokładniejszy: w testach rozmów po japońsku około 13% znaków było błędnych. Około 2.7 GB pamięci VRAM, 14 języków. Słów ze słownika nie podaje mu się wcześniej — po rozpoznaniu poprawia je na podstawie brzmienia."
+  },
+  "providers.localai.noteNativeCohere2Nano": {
+    "en": "Small and accurate: about 1 GB of video memory, and on Japanese talk about 16% of the characters wrong, a little better than Qwen3-ASR 1.7B. Keeps up on the processor alone. Fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "Mały i dokładny: około 1 GB pamięci VRAM, a w rozmowach po japońsku około 16% znaków było błędnych, czyli trochę lepiej niż w Qwen3-ASR 1.7B. Nadąża nawet przy pracy wyłącznie na procesorze. 14 języków. Słów ze słownika nie podaje mu się wcześniej — po rozpoznaniu poprawia je na podstawie brzmienia."
+  },
   "providers.localai.noteNativeNemotron": {
     "en": "Small: about 1 GB of video memory. Japanese talk, measured: about 27% of the characters wrong, and a short sentence is sometimes left out altogether. Choose it only when the ones above do not fit or do not hear the language. Over thirty languages.",
     "text": "Małe zużycie pamięci: około 1 GB pamięci karty graficznej. Test rozmów po japońsku: około 27% błędnych znaków, czasem pomija całe krótkie zdania. Wybierz go tylko wtedy, gdy powyższe modele nie mieszczą się w pamięci lub nie obsługują potrzebnego języka. Obsługuje ponad 30 języków."

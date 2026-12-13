@@ -2395,6 +2395,14 @@
     "en": "Measured on Japanese VRChat talk: about 70% of the characters wrong. Only for a computer whose graphics card cannot be used at all.",
     "text": "Em testes com conversas informais em japonês no VRChat, cerca de 70% dos caracteres estavam errados. Apenas como último recurso, quando não é possível usar a placa gráfica."
   },
+  "providers.localai.noteNativeCohere2": {
+    "en": "The most accurate here. Japanese talk, measured: about 13% of the characters wrong. About 2.7 GB of video memory, fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "O mais preciso aqui. Em conversa em japonês, cerca de 13% dos caracteres saem errados. Usa cerca de 2.7 GB de memória de vídeo e suporta catorze idiomas. As palavras do glossário não lhe são fornecidas antecipadamente; corrige-as depois com base na pronúncia."
+  },
+  "providers.localai.noteNativeCohere2Nano": {
+    "en": "Small and accurate: about 1 GB of video memory, and on Japanese talk about 16% of the characters wrong, a little better than Qwen3-ASR 1.7B. Keeps up on the processor alone. Fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "Pequeno e preciso: usa cerca de 1 GB de memória de vídeo e, em conversa em japonês, cerca de 16% dos caracteres saem errados, um pouco melhor do que o Qwen3-ASR 1.7B. Funciona bem apenas com o processador. Suporta catorze idiomas. As palavras do glossário não lhe são fornecidas antecipadamente; corrige-as depois com base na pronúncia."
+  },
   "providers.localai.noteNativeNemotron": {
     "en": "Small: about 1 GB of video memory. Japanese talk, measured: about 27% of the characters wrong, and a short sentence is sometimes left out altogether. Choose it only when the ones above do not fit or do not hear the language. Over thirty languages.",
     "text": "Ocupa pouca memória gráfica: cerca de 1 GB. Em testes com conversas informais em japonês, cerca de 27% dos caracteres estavam errados e, por vezes, omitiu frases curtas inteiras. Escolha-o apenas se não houver memória para os modelos acima ou se estes não suportarem a língua pretendida. Suporta mais de 30 línguas."

@@ -507,7 +507,7 @@ const NONE_ENTRY = '\u0000none';
 /** The fit prop for a native model card. */
 export function useNativeModelFit(settings: S, pair: Props['pair']) {
   const { t } = useTranslation();
-  const { memoryMB } = useNativeRecommendationInputs();
+  const { memoryMB, onProcessor } = useNativeRecommendationInputs();
   const [othersMB, setOthersMB] = useState<number | null>(null);
   useEffect(() => {
     let mounted = true;
@@ -517,7 +517,7 @@ export function useNativeModelFit(settings: S, pair: Props['pair']) {
   const behind = useStore(sessionLags.state, (s) => s.fallingBehind);
   const current = selectedNativeModels(settings, pair);
   return (id: string, at: NativeFitStage) => {
-    const { fit, needMB, leftMB } = nativeModelFit(id, at, current, memoryMB, Object.values(behind).map((one) => one!.model), othersMB);
+    const { fit, needMB, leftMB } = nativeModelFit(id, at, current, memoryMB, Object.values(behind).map((one) => one!.model), othersMB, onProcessor);
     if (fit === null || fit === 'cpu') return undefined;
     const tone = fit === 'smooth' ? 'ok' as const : fit === 'maybe-slow' ? 'warn' as const : 'bad' as const;
     const label = t(fit === 'smooth' ? 'fork.fit.smooth' : fit === 'maybe-slow' ? 'fork.fit.maybeSlow' : 'fork.fit.cannot');
@@ -597,7 +597,7 @@ function DeviceModels({ stage, settings, update, pair, legs, drawn, models, disa
     if (memoryMB === undefined) return { id: null };
     const advice: NativeRecommendation = recommendNativeModel(kind, offered.map((m) => m.id), memoryMB, lending, languages, { plan, stage: at });
     const said = advice.reason !== 'default' ? advice.reason
-      : advice.id === 'qwen3-asr-0.6b-q8' ? 'hearDefault'
+      : advice.id === 'qwen3-asr-0.6b-q8' || advice.id === 'cohere-transcribe-2-nano-q8' ? 'hearDefault'
         : advice.id === 'index-translate-2b' ? 'translateDefault'
           : null;
     return { id: advice.id, ...(said ? { hint: t(`providers.localai.recommendWhy.${said}`) } : {}) };

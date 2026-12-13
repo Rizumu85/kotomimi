@@ -2379,6 +2379,14 @@
     "en": "Measured on Japanese VRChat talk: about 70% of the characters wrong. Only for a computer whose graphics card cannot be used at all.",
     "text": "У тестах невимушених розмов японською у VRChat помилки були приблизно у 70% символів. Лише як запасний варіант, коли відеокарту взагалі неможливо використати."
   },
+  "providers.localai.noteNativeCohere2": {
+    "en": "The most accurate here. Japanese talk, measured: about 13% of the characters wrong. About 2.7 GB of video memory, fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "Найточніша з усіх: під час тесту японської розмовної мови помилковими були близько 13% символів. Потребує близько 2,7 ГБ відеопам’яті, підтримує 14 мов. Слова з персонального словника не передаються їй заздалегідь — після розпізнавання вона все одно виправляє їх за звучанням."
+  },
+  "providers.localai.noteNativeCohere2Nano": {
+    "en": "Small and accurate: about 1 GB of video memory, and on Japanese talk about 16% of the characters wrong, a little better than Qwen3-ASR 1.7B. Keeps up on the processor alone. Fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "Компактна й точна: потребує близько 1 ГБ відеопам’яті, а під час тесту японської розмовної мови помилковими були близько 16% символів — трохи точніше, ніж Qwen3-ASR 1.7B. Працює достатньо швидко навіть лише на процесорі. Підтримує 14 мов. Слова з персонального словника не передаються їй заздалегідь — після розпізнавання вона все одно виправляє їх за звучанням."
+  },
   "providers.localai.noteNativeNemotron": {
     "en": "Small: about 1 GB of video memory. Japanese talk, measured: about 27% of the characters wrong, and a short sentence is sometimes left out altogether. Choose it only when the ones above do not fit or do not hear the language. Over thirty languages.",
     "text": "Займає мало пам’яті: близько 1 ГБ відеопам’яті. У тестах невимушених розмов японською помилки були приблизно у 27% символів, а короткі речення іноді пропускалися повністю. Вибирайте лише тоді, коли для моделей вище бракує пам’яті або вони не підтримують потрібну мову. Підтримує понад 30 мов."

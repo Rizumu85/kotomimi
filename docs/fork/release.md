@@ -51,7 +51,7 @@ macOS builds are not notarized, as the fork has no Apple Developer ID: the first
 
 ### Release notes
 
-The Release body is what the app's update dialog shows, so write it for users. Put `v<version>.md` in the release-notes folder, in the version commit: `## 更新内容` first, then `## What's new`, one or two sentences per item on what a user sees change.
+The Release body is what the app's update dialog shows, so write it for users. Put `v<version>.md` in the release-notes folder, in the version commit: `## 更新内容` first, then `## What's new`, then Japanese `## アップデート内容`, one or two sentences per item on what a user sees change.
 
 Without that file the workflow lists first-parent commit titles since the last `v<number>` tag, so none of upstream's. Its filter drops `chore(<scope>): version ...` titles, which `chore(release): vX.Y.Z` does not match.
 

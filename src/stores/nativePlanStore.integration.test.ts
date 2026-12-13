@@ -32,7 +32,8 @@ import type { ProviderType } from '../types/Provider';
 
 const x = 'x-asr-zh-en';
 const qwen = 'qwen3-asr-0.6b-q8';
-const index = 'index-translate-2b';
+// The light plan: X-ASR on the processor for the user's side, the small Qwen3 detecting the other.
+const translator = 'plamo-3-translate-0.8b';
 const pair = { source: 'zh-CN', target: 'en' };
 const status = (ids: string[]): NativeEngineStatus => ({ ...NO_NATIVE_ENGINE, supported: true, engine: 'ready',
   models: Object.fromEntries(ids.map((id) => [id, { state: 'downloaded', received: 1, total: 1 }])) });
@@ -43,7 +44,7 @@ beforeEach(() => {
   setSetting.mockClear();
   useProviderStore.setState({ entries: {}, selected: null, selectionLocked: false, intent: undefined });
   useNativeEngineStore.setState({ status: status([x, qwen]) });
-  useNativeTranslatorStore.setState({ status: status([index]) });
+  useNativeTranslatorStore.setState({ status: status([translator]) });
 });
 afterEach(async () => {
   nativePlanStore.getState().cancel();
@@ -54,7 +55,7 @@ afterEach(async () => {
 });
 
 describe('native plans through the live provider store', () => {
-  it.each([false, true])('keeps two auto legs on separate engines after applying balanced (download delayed: %s)', async (delayed) => {
+  it.each([false, true])('keeps two auto legs on separate engines after applying light (download delayed: %s)', async (delayed) => {
     const store = useProviderStore.getState();
     await store.load(localaiProvider);
     store.setPair(localaiProvider, pair);
@@ -68,8 +69,8 @@ describe('native plans through the live provider store', () => {
     if (delayed) useNativeEngineStore.setState({ status: status([x]) });
     const download = vi.spyOn(useNativeEngineStore.getState(), 'download').mockResolvedValue(undefined);
     const plan = nativePlans({ settings: settings(), pair, platform: 'win32', memoryMB: 8192, lending: false,
-      downloaded: delayed ? [x, index] : [x, qwen, index],
-    }).plans.find((p) => p.id === 'balanced')!;
+      downloaded: delayed ? [x, translator] : [x, qwen, translator],
+    }).plans.find((p) => p.id === 'light')!;
     expect(plan.speaker.model).toBe(x);
     expect(plan.participant.model).toBe(qwen);
     nativePlanStore.getState().apply(plan);
@@ -105,7 +106,7 @@ describe('native plans through the live provider store', () => {
     const { result, unmount } = renderHook(() => useApplySetup());
     const finished = result.current({ ...initialDraft(), step: 5, scenario: 'be-heard', providerPath: 'own-key',
       provider: 'localai' as ProviderType, credentialsValidated: true,
-      sourceLanguage: 'zh-CN', targetLanguage: 'en', credentialChoice: { setting: 'asrVia', value: 'device' }, plan: 'balanced',
+      sourceLanguage: 'zh-CN', targetLanguage: 'en', credentialChoice: { setting: 'asrVia', value: 'device' }, plan: 'light',
     });
     try {
       await waitFor(() => expect(useProviderStore.getState().selected).toBe('localai'));
@@ -117,7 +118,7 @@ describe('native plans through the live provider store', () => {
       setSetting.mockImplementation(write);
       unmount();
     }
-    expect(settings()).toMatchObject({ asrNativeByLanguage: { zh: x, en: x }, translateNativeModel: index });
+    expect(settings()).toMatchObject({ asrNativeByLanguage: { zh: x, en: x }, translateNativeModel: translator });
     expect(nativePlanStore.getState().pending).toBeNull();
     await useProviderStore.getState().flush(localaiProvider);
     expect(stored.get('settings.localai.asrNativeByLanguage')).toEqual({ zh: x, en: x });

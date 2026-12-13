@@ -9,7 +9,7 @@ import { createSessionRecording } from './sessionRecording';
 import { driveSessionLags, type LagModels, type LagPlanned, type LagStage } from './sessionLags';
 import { driveGpuMemoryLog } from './gpuMemoryLog';
 import { nativeModelsMB } from '../providers/openai/nativePlans';
-import { readModelMemory, readOtherGpuMemory } from '../providers/openai/nativeMemory';
+import { readModelMemory, readOtherGpuMemory, readProcessorOnly } from '../providers/openai/nativeMemory';
 import type { RunShape } from '../lib/session/types';
 import { asrApiModelOf, nativeRunModelIds, runSideHearing, type LocalAISettings } from '../providers/openai/localai';
 import { nativePicked } from '../providers/openai/localaiNative';
@@ -220,11 +220,13 @@ export function createAppSession(options: AppSessionOptions = {}): AppSession {
     if (now.phase === 'idle') nativeRun = null;
     if (now.phase !== 'running' || !nativeRun || !isWindows()) return;
     const { settings, pair, legs } = nativeRun;
-    const needMB = nativeModelsMB(nativeRunModelIds(settings as LocalAISettings, pair, legs));
-    if (needMB === null || needMB === 0) return;
+    const ids = nativeRunModelIds(settings as LocalAISettings, pair, legs);
+    if (ids.length === 0) return;
     const leg = legs[0];
     const conversation = runner.conversation.get(leg)!;
     void (async () => {
+      const needMB = nativeModelsMB(ids, await readProcessorOnly());
+      if (needMB === null || needMB === 0) return;
       const memoryMB = await readModelMemory();
       if (memoryMB === null) return;
       const othersMB = await readOtherGpuMemory();

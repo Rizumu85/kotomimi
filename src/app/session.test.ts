@@ -190,7 +190,9 @@ describe('createAppSession', () => {
     const platform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32');
     const readings: ((answer: unknown) => void)[] = [];
     let capacity: number | null = 4096;
+    let onProcessor = false;
     const invoke = vi.fn(async (channel: string) => channel === 'model-memory:get' ? capacity
+      : channel === 'processor-only:get' ? { on: onProcessor }
       : channel === 'gpu-memory:get' ? new Promise((resolve) => readings.push(resolve)) : null);
     vi.stubGlobal('electron', { invoke });
     const notices = () => session.runner.conversation.get('speaker')!.snapshot().notices;
@@ -214,6 +216,13 @@ describe('createAppSession', () => {
       expect(notices()).toEqual([expect.objectContaining({ severity: 'warning', code: 'native_run_too_big' })]);
       await session.runner.stop();
       capacity = null;
+      await session.runner.start();
+      await flush();
+      expect(readings).toHaveLength(3);
+      expect(notices()).toHaveLength(0);
+      // With "Run models on the CPU" on, the translator holds no video memory: nothing to check.
+      await session.runner.stop();
+      capacity = 4096; onProcessor = true;
       await session.runner.start();
       await flush();
       expect(readings).toHaveLength(3);

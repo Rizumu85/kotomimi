@@ -2383,6 +2383,14 @@
     "en": "Measured on Japanese VRChat talk: about 70% of the characters wrong. Only for a computer whose graphics card cannot be used at all.",
     "text": "در آزمون گفتگوی روزمرهٔ ژاپنی در VRChat، حدود 70% نویسه‌ها اشتباه بودند. فقط برای مواقع اضطراری که کارت گرافیک اصلاً قابل استفاده نیست."
   },
+  "providers.localai.noteNativeCohere2": {
+    "en": "The most accurate here. Japanese talk, measured: about 13% of the characters wrong. About 2.7 GB of video memory, fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "در حال حاضر دقیق‌ترین گزینه: در آزمایش مکالمهٔ خودمانی ژاپنی، حدود ۱۳٪ از نویسه‌ها اشتباه بودند. حدود 2.7 GB حافظهٔ گرافیکی مصرف می‌کند و از ۱۴ زبان پشتیبانی می‌کند. واژه‌های فرهنگ لغت شخصی‌سازی‌شده از قبل به آن گفته نمی‌شوند و بعد از تشخیص، همچنان بر اساس تلفظ اصلاح می‌شوند."
+  },
+  "providers.localai.noteNativeCohere2Nano": {
+    "en": "Small and accurate: about 1 GB of video memory, and on Japanese talk about 16% of the characters wrong, a little better than Qwen3-ASR 1.7B. Keeps up on the processor alone. Fourteen languages. Glossary words are not told to it beforehand; it puts them right by sound afterwards.",
+    "text": "کوچک و دقیق: حدود 1 GB حافظهٔ گرافیکی مصرف می‌کند و در مکالمهٔ خودمانی ژاپنی حدود ۱۶٪ از نویسه‌ها اشتباه بودند، کمی دقیق‌تر از Qwen3-ASR 1.7B. فقط با پردازنده هم از پس کار برمی‌آید. از ۱۴ زبان پشتیبانی می‌کند. واژه‌های فرهنگ لغت شخصی‌سازی‌شده از قبل به آن گفته نمی‌شوند و بعد از تشخیص، همچنان بر اساس تلفظ اصلاح می‌شوند."
+  },
   "providers.localai.noteNativeNemotron": {
     "en": "Small: about 1 GB of video memory. Japanese talk, measured: about 27% of the characters wrong, and a short sentence is sometimes left out altogether. Choose it only when the ones above do not fit or do not hear the language. Over thirty languages.",
     "text": "کم‌مصرف: حدود 1 GB حافظهٔ گرافیکی مصرف می‌کند. در آزمون گفتگوی روزمرهٔ ژاپنی، حدود 27% نویسه‌ها اشتباه بودند و گاهی جمله‌های کوتاه کاملاً حذف می‌شدند. فقط وقتی مدل‌های بالا در حافظه جا نمی‌شوند یا زبان موردنظر را پشتیبانی نمی‌کنند انتخابش کنید. از بیش از سی زبان پشتیبانی می‌کند."

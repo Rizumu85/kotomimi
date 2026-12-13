@@ -79,6 +79,8 @@ const WINDOW_LIMITS: Partial<NativeLimits> = { rollAfter: 8, rollAt: 8, rollHard
 const NEMOTRON_LANGUAGES = ['ar', 'bg', 'cs', 'da', 'de', 'el', 'en', 'es', 'et', 'fi', 'fr', 'he', 'hi', 'hr', 'hu', 'it', 'ja', 'ko', 'lt', 'lv', 'mt', 'nb', 'nl', 'nn', 'no', 'pl', 'pt', 'ro', 'ru', 'sk', 'sl', 'sv', 'th', 'tr', 'uk', 'vi', 'zh'] as const;
 /** SenseVoice-Small's: the five it is told by their codes, and no other (`MODELS` in `electron/native-engine.js`). */
 const SENSEVOICE_LANGUAGES = ['zh', 'yue', 'en', 'ja', 'ko'] as const;
+/** Cohere Transcribe 2's fourteen, either size (`COHERE_LANGUAGES` in `electron/native-engine.js`). No Cantonese. */
+const COHERE_LANGUAGES = ['ar', 'de', 'el', 'en', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt', 'vi', 'zh'] as const;
 
 /**
  * In the order they are offered, the one measured best for a language first
@@ -89,6 +91,9 @@ const SENSEVOICE_LANGUAGES = ['zh', 'yue', 'en', 'ja', 'ko'] as const;
  * Then the light ones, measured 2026-10-13 on the 59 stretches the app cut
  * from those clips: SenseVoice-Small 20.3 %, the small Qwen3-ASR 20.7 % (the
  * large one 16.9 % that way) — level, so the far lighter of the two is first.
+ * Cohere Transcribe 2, measured 2026-12-13 on the same 59 stretches, leads
+ * where it hears the language: the 2B 13.0 %, its Nano 15.6 % in a third of
+ * the memory — both ahead of Qwen3-ASR 1.7B. Neither takes words to expect.
  * A system is offered the ones it can run.
  */
 export const NATIVE_MODELS: readonly NativeModel[] = [
@@ -96,6 +101,10 @@ export const NATIVE_MODELS: readonly NativeModel[] = [
   // It reads a whole stretch before it writes, and names the language right from that: measured 2026-10-05 on
   // Korean, Russian, Spanish, English, Chinese and noisy Japanese with no language given. (R2T2 can be left to
   // detect too, but writes the first words of a stretch in the wrong language: it is not offered for that.)
+  // Told no language, both write Japanese, Chinese and English right (measured 2026-12-13), but do not say which they
+  // heard: the pipeline reads it from the text.
+  { id: 'cohere-transcribe-2-q8', vramMB: 2816, name: 'Cohere Transcribe 2 GGUF', bytes: 2365879904, languages: COHERE_LANGUAGES, limits: WINDOW_LIMITS, detects: true, takesHints: false },
+  { id: 'cohere-transcribe-2-nano-q8', vramMB: 1024, name: 'Cohere Transcribe 2 Nano GGUF', bytes: 544394400, languages: COHERE_LANGUAGES, limits: WINDOW_LIMITS, detects: true, takesHints: false },
   { id: 'qwen3-asr-1.7b-q8', vramMB: 3072, name: 'Qwen3-ASR 1.7B GGUF', bytes: 2473017600, languages: QWEN_LANGUAGES, limits: WINDOW_LIMITS, detects: true },
   { id: 'r2t2-q8', vramMB: 3072, name: 'Confucius4 R2T2 GGUF', bytes: 2477512064, languages: ['ja', 'zh', 'en', 'ko', 'fr', 'de', 'it', 'pt', 'ru', 'es', 'ar'] },
   // The lightest and the quickest: 0.3-0.4 GB of video memory, a stretch read in a twentieth of a second, and as

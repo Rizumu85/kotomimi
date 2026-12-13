@@ -782,7 +782,9 @@
       "noteQwen3TtsBaseSmall": "Lukee tekstin ääneen omalla äänelläsi, kuten 1.7B. Malli on kevyempi ja nopeampi, ja testeissä ääni kuulosti yhtä paljon omalta ääneltäsi. Käyttää noin 2 GB näyttömuistia ja tukee 10 kieltä.",
       "apiKeyOptional": "Jätä tyhjäksi, jos avainta ei tarvita",
       "noteQwen3TtsSmall": "Samat äänet kuin 1.7B:ssä, kevyempänä. Testeissä kiina ja englanti lähes aina oikein, japanissa joskus yksi sana luettu väärin. Käyttää noin 1.7 GB näyttömuistia ja tukee 10 kieltä.",
-      "noteHyMt3": "Testissämme vakavia virheitä oli yhtä vähän kuin Index-Translate-mallilla, mutta käännökset olivat hieman kankeampia. Tukee 102 kieltä ja vie noin 1.7 GB näyttömuistia."
+      "noteHyMt3": "Testissämme vakavia virheitä oli yhtä vähän kuin Index-Translate-mallilla, mutta käännökset olivat hieman kankeampia. Tukee 102 kieltä ja vie noin 1.7 GB näyttömuistia.",
+      "noteNativeCohere2": "Tällä hetkellä tarkin: japaninkielisessä keskustelussa testattu virheellisten merkkien osuus on noin 13 %. Videomuistia kuluu noin 2,7 GB, ja tuettuja kieliä on 14. Henkilökohtaisen sanaston sanoja ei anneta sille etukäteen, vaan se korjaa ne tunnistuksen jälkeen ääntämisen perusteella.",
+      "noteNativeCohere2Nano": "Pieni ja tarkka: videomuistia kuluu noin 1 GB, ja japaninkielisessä keskustelussa virheellisten merkkien osuus on noin 16 % – hieman vähemmän kuin Qwen3-ASR 1.7B:llä. Toimii sujuvasti pelkällä prosessorilla. Tukee 14 kieltä. Henkilökohtaisen sanaston sanoja ei anneta sille etukäteen, vaan se korjaa ne tunnistuksen jälkeen ääntämisen perusteella."
     }
   },
   "logsPanel": {
