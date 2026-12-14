@@ -242,9 +242,9 @@ describe('a long line in the chatbox (fork)', () => {
     // The last page: 60 characters, about 11 s to read.
     expect(waits[waits.length - 1]).toBe(chatboxReadingMs('続'.repeat(60)));
     pending.shift()!();
-    // A line that fits is read as long as a page of the same words.
+    // A line that fits is read as long as a page of the same words: here beside the last page, which it fits.
     t.show([exchange('a', '长', `${'長'.repeat(100)}。${'続'.repeat(60)}`), exchange('b', '短', '短'.repeat(60))]);
-    expect(waits[waits.length - 1]).toBe(chatboxReadingMs('短'.repeat(60)));
+    expect(waits[waits.length - 1]).toBe(chatboxReadingMs(`${'続'.repeat(60)}\n${'短'.repeat(60)}`));
     t.controller.stop();
   });
 
@@ -323,7 +323,7 @@ describe('a video', () => {
 });
 
 describe('the chatbox', () => {
-  it('holds visible words for reading while new translations continue to arrive', () => {
+  it('puts a sentence that fits beside the one still read there, as soon as VRChat takes another line (fork)', () => {
     useVRChatStore.setState({ chatbox: 'translation' });
     const waits: Array<{ fn: () => void; ms: number }> = [];
     const t = setup({ setTimeout: (fn, ms) => { waits.push({ fn, ms }); } });
@@ -331,11 +331,69 @@ describe('the chatbox', () => {
     t.show([exchange('a', 'first', long)]);
     t.show([exchange('a', 'first', long), exchange('b', 'second', 'Next')]);
     expect(t.chatboxLines()).toEqual([long]);
-    expect(waits[0].ms).toBe(chatboxReadingMs(long));
-    expect(waits[0].ms).toBeGreaterThan(4000);
+    // Its reading time is still the most it is held, and longer than the gap.
+    expect(waits.map(({ ms }) => ms)).toEqual([1500, 3000, chatboxReadingMs(long)]);
     expect(t.paces).toEqual([]);
     waits[0].fn();
-    expect(t.chatboxLines()).toEqual([long, 'Next']);
+    expect(t.chatboxLines()).toEqual([long, `${long}\nNext`]);
+    t.controller.stop();
+  });
+
+  it('puts one that does not fit up after a short wait, keeping what fits of the one before (fork)', () => {
+    useVRChatStore.setState({ chatbox: 'translation' });
+    const waits: Array<{ fn: () => void; ms: number }> = [];
+    const t = setup({ setTimeout: (fn, ms) => { waits.push({ fn, ms }); } });
+    const first = '一'.repeat(70);
+    const second = '二'.repeat(80);
+    t.show([exchange('a', 'a', first)]);
+    t.show([exchange('a', 'a', first), exchange('b', 'b', second)]);
+    waits[0].fn();
+    expect(t.chatboxLines()).toEqual([first]);
+    waits[1].fn();
+    expect(waits[1].ms).toBe(3000);
+    expect(t.chatboxLines()).toEqual([first, second]);
+    // The first one's reading time, run out after it was replaced, does nothing.
+    waits[2].fn();
+    expect(t.chatboxLines()).toEqual([first, second]);
+    t.controller.stop();
+  });
+
+  it('joins nothing written the other way once what shows is changed, and nothing past a reading time of 3 s (fork)', () => {
+    useVRChatStore.setState({ chatbox: 'both' });
+    const waits: Array<{ fn: () => void; ms: number }> = [];
+    const t = setup({ setTimeout: (fn, ms) => { waits.push({ fn, ms }); } });
+    t.show([exchange('a', '你好', 'こんにちは')]);
+    // A reading time of 3 s: the gap, and one timer that ends it.
+    expect(waits.map(({ ms }) => ms)).toEqual([1500, 3000]);
+    useVRChatStore.setState({ chatbox: 'translation' });
+    t.show([exchange('a', '你好', 'こんにちは'), exchange('b', '谢谢', 'ありがとう')]);
+    waits[0].fn();
+    expect(t.chatboxLines()).toEqual(['你好\nこんにちは', 'ありがとう']);
+    t.controller.stop();
+  });
+
+  it('lets the next sentence go up beside the last page of a long line (fork)', () => {
+    useVRChatStore.setState({ chatbox: 'translation' });
+    const waits: Array<{ fn: () => void; ms: number }> = [];
+    const t = setup({ setTimeout: (fn, ms) => { waits.push({ fn, ms }); } });
+    const long = `${'長'.repeat(100)}。${'続'.repeat(60)}`;
+    t.show([exchange('a', '长', long)]);
+    waits.shift()!.fn();
+    expect(t.chatboxLines()).toEqual([`${'長'.repeat(100)}。`, '続'.repeat(60)]);
+    t.show([exchange('a', '长', long), exchange('b', '短', '短い')]);
+    waits.shift()!.fn();
+    expect(t.chatboxLines()).toEqual([`${'長'.repeat(100)}。`, '続'.repeat(60), `${'続'.repeat(60)}\n短い`]);
+    t.controller.stop();
+  });
+
+  it('puts a sentence up alone once the one before has had its reading time (fork)', () => {
+    useVRChatStore.setState({ chatbox: 'translation' });
+    const waits: Array<{ fn: () => void; ms: number }> = [];
+    const t = setup({ setTimeout: (fn, ms) => { waits.push({ fn, ms }); } });
+    t.show([exchange('a', '一', 'First')]);
+    for (const { fn } of waits.splice(0)) fn();
+    t.show([exchange('a', '一', 'First'), exchange('b', '二', 'Second')]);
+    expect(t.chatboxLines()).toEqual(['First', 'Second']);
     t.controller.stop();
   });
 
@@ -353,7 +411,7 @@ describe('the chatbox', () => {
     t.show([exchange('a', '一', 'First'), exchange('b', '二', 'Second'), exchange('c', '三', 'Third')]);
     expect(t.chatboxLines()).toEqual(['First']);
     t.timers.shift()!();
-    expect(t.chatboxLines()).toEqual(['First', 'Second\nThird']);
+    expect(t.chatboxLines()).toEqual(['First', 'First\nSecond\nThird']);
     t.controller.stop();
     expect(chatboxWaiting(['a'.repeat(100), 'b'.repeat(100), 'c'.repeat(30)])).toBe(`${'b'.repeat(100)}\n${'c'.repeat(30)}`);
   });
@@ -381,7 +439,7 @@ describe('the chatbox', () => {
     expect(t.chatboxLines()).toEqual(['こんにちは']);
     t.controller.stop();
   });
-  it('sends each finished sentence of the user\'s once, a gap apart, and nothing that was on screen before', () => {
+  it('sends each finished sentence of the user\'s once, the next beside it a gap later, and nothing that was on screen before', () => {
     useVRChatStore.setState({ chatbox: 'translation' });
     const t = setup({}, [exchange('old', '旧的', '古い')]);
     expect(t.chatboxLines()).toEqual([]);
@@ -389,10 +447,10 @@ describe('the chatbox', () => {
     t.show([exchange('old', '旧的', '古い'), exchange('a', '你好', 'こんにちは'), exchange('b', '谢谢', 'ありがとう')]);
     expect(t.chatboxLines()).toEqual(['こんにちは']);
     t.timers.shift()!();
-    expect(t.chatboxLines()).toEqual(['こんにちは', 'ありがとう']);
+    expect(t.chatboxLines()).toEqual(['こんにちは', 'こんにちは\nありがとう']);
     t.show([exchange('a', '你好', 'こんにちは'), exchange('b', '谢谢', 'ありがとう')]);
-    t.timers.shift()?.();
-    expect(t.chatboxLines()).toEqual(['こんにちは', 'ありがとう']);
+    for (const fire of t.timers.splice(0)) fire();
+    expect(t.chatboxLines()).toEqual(['こんにちは', 'こんにちは\nありがとう']);
   });
 
   it('sends what the user said while they are coached, never the feedback; typed text is translated as ever', () => {
@@ -403,7 +461,7 @@ describe('the chatbox', () => {
     expect(t.chatboxLines()).toEqual(['今日は行きます']);
     t.show([exchange('a', '今日は行きます', '✓ 正确'), typed], [{ segments: [{ id: '谢谢', origin: 'sokuji_typed_1' }, { id: '今日は行きます', origin: 'u1' }] }]);
     t.timers.shift()!();
-    expect(t.chatboxLines()).toEqual(['今日は行きます', '谢谢\nありがとう']);
+    expect(t.chatboxLines()).toEqual(['今日は行きます', '今日は行きます\n谢谢\nありがとう']);
   });
 
   it('never sends what was heard in none of the user’s languages (fork)', () => {
@@ -437,7 +495,7 @@ describe('the chatbox', () => {
     expect(t.chatboxLines()).toEqual(['Bonjour']);
     t.show([own, sentence('practice', 'Je suis ici', 'Your grammar is correct.', 'fr')]);
     t.timers.shift()?.();
-    expect(t.chatboxLines()).toEqual(['Bonjour', 'Je suis ici']);
+    expect(t.chatboxLines()).toEqual(['Bonjour', 'Bonjour\nJe suis ici']);
   });
 
   it('sends a coached sentence as said though it is translated back for the user, and does not show that as what goes up', () => {
@@ -853,6 +911,33 @@ describe('the typing bubble (fork)', () => {
     t.show([exchange('a', '你好', ''), exchange('p', 'はい', '', { leg: 'participant', final: false })]);
     for (const fire of t.timers.splice(0)) fire();
     expect(typing(t)).toEqual([true, false]);
+  });
+
+  it('goes up while the user speaks, before a word is written, and lets go a moment after the speech with none (fork)', () => {
+    useVRChatStore.setState({ chatbox: 'translation' });
+    let hear: (level: number, ms: number) => void = () => {};
+    const waits: Array<{ fn: () => void; ms: number }> = [];
+    const t = setup({ heard: (listener) => { hear = listener; return () => { hear = () => {}; }; }, setTimeout: (fn, ms) => { waits.push({ fn, ms }); } });
+    const say = (level: number, ms: number) => { for (let i = 0; i < ms / 50; i++) hear(level, 50); };
+    // Outside a run, or quiet (the gate's silence, a room), nothing.
+    say(60, 500);
+    t.run('running');
+    say(20, 1000);
+    expect(typing(t)).toEqual([]);
+    say(60, 300);
+    expect(typing(t)).toEqual([true]);
+    // A sentence written in time takes it over, and puts it out when it goes up.
+    t.show([exchange('a', '你好', 'こんにちは')]);
+    expect(typing(t)).toEqual([true, false]);
+    // Speech that writes nothing: out once its hold is over.
+    say(60, 300);
+    expect(typing(t)).toEqual([true, false, true]);
+    const hold = waits.filter(({ ms }) => ms === 2_000);
+    for (const { fn } of hold) fn();
+    expect(typing(t)).toEqual([true, false, true, false]);
+    t.controller.stop();
+    say(60, 300);
+    expect(typing(t)).toEqual([true, false, true, false]);
   });
 
   it('is put out when the run ends, the chatbox is turned off, or it stops', () => {

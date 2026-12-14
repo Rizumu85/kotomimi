@@ -18,7 +18,7 @@ import { createPlayoutReference, type PlayoutChunk } from './capture/playoutRefe
 import { openSystemAudio, type SystemAudioSettings } from './capture/systemAudio';
 import { openTab, type TabSettings } from './capture/tab';
 import { createLevelMeter, type LevelMeter } from './levelMeter';
-import { micLevel } from './micLevel';
+import { micHeard, micLevel } from './micLevel';
 import type { Playback } from './playback';
 import { targetTabIdFromSearch } from './tabMicrophone';
 
@@ -60,6 +60,7 @@ export function micSettings(): MicSettings {
     // Fork: the activation threshold, and the meter it is set by (`micGate.ts`, `micLevel.ts`).
     activation: () => audio().micGateThreshold,
     level: (level) => micLevel.set(level),
+    heard: (level, ms) => micHeard.set(level, ms),
     // Fork: muted in VRChat, the user's own leg hears silence (`src/app/vrchat.ts`).
     held: () => vrchatHolds(),
     subscribe(listener) {

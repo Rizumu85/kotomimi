@@ -7,7 +7,8 @@
  *   while the settings card is open: the user's leg hears silence while they
  *   are muted in VRChat (`vrchatHolds`, read by the microphone source).
  * - **The chatbox.** Each of the user's sentences, once it and its
- *   translation are final, goes above their avatar — spoken or typed; where
+ *   translation are final, goes above their avatar — spoken or typed, beside
+ *   the one still read there where the two fit; where
  *   the translation is read aloud to the other side, when its reading
  *   begins, so that what is read and what is heard are one sentence. While
  *   coached the user speaks the other side's language and gets feedback, not
@@ -37,6 +38,7 @@ import { getProvider } from '../providers/registry';
 import { useProviderStore } from '../stores/providerStore';
 import { useRoutingStore } from '../stores/routingStore';
 import { parseClipKey } from '../lib/audio/playback';
+import { micHeard } from '../lib/audio/micLevel';
 import type { VoiceState } from '../lib/contract/adapter';
 import type { AppSession } from './session';
 import { speaksAlong, voiceSpeaks, type VoiceChoice } from '../providers/openai/localaiVoice';
@@ -79,6 +81,11 @@ export interface VRChatDeps {
   split?: Pick<ParticipantSplit, 'onHearing' | 'onShared' | 'setMode' | 'spatialSeen'>;
   /** Whether the run's provider can hear a video's words apart: one whose segments state their origins (Kotomimi's own). */
   laneOffered?(): boolean;
+  /**
+   * Fork: the user's microphone as their leg hears it, chunk by chunk (`micHeard`): the typing bubble goes up while
+   * they speak, before any of their words are written.
+   */
+  heard?(listener: (level: number, ms: number) => void): () => void;
   /** The least time between two chatbox lines: VRChat drops lines sent faster. */
   chatboxGapMs?: number;
   /** How long a question about a video waits for its answer before faster is chosen (`ASK_WAIT_MS`). */
@@ -124,6 +131,13 @@ const CHATBOX_MOST = 144;
  */
 const CHATBOX_HOLD_MOST_S = 12;
 
+/**
+ * Fork: the most a finished sentence waits for the one above the avatar to be read, where the two do not fit together.
+ * One that fits goes up beside it at once; waiting out a whole reading time put the next sentence 10 s behind its
+ * words (the user, 2026-12-14).
+ */
+const CHATBOX_HOLD_FOR_NEXT_MS = 3000;
+
 /** Reading time for the visible chatbox text, independent of recognition/subtitle pacing. */
 export function chatboxReadingMs(text: string): number {
   const visible = [...text.split('\n').map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n')].slice(0, CHATBOX_MOST);
@@ -135,15 +149,21 @@ export function chatboxReadingMs(text: string): number {
   return Math.round(Math.max(3, Math.min(CHATBOX_HOLD_MOST_S, seconds)) * 1000);
 }
 
+/** The newest lines that fit in the chatbox together, oldest first: always the newest one. */
+function fitting(lines: readonly string[]): string[] {
+  let kept = 1;
+  let length = [...lines[lines.length - 1]].length;
+  for (let i = lines.length - 2; i >= 0; i--) {
+    length += [...lines[i]].length + 1;
+    if (length > CHATBOX_MOST) break;
+    kept++;
+  }
+  return lines.slice(lines.length - kept);
+}
+
 /** What goes up after a wait: every line waiting that fits together, oldest first. The talk has moved on: what does not fit is dropped. */
 export function chatboxWaiting(waiting: readonly string[]): string {
-  let lines = waiting[waiting.length - 1];
-  for (let i = waiting.length - 2; i >= 0; i--) {
-    const more = `${waiting[i]}\n${lines}`;
-    if ([...more].length > CHATBOX_MOST) break;
-    lines = more;
-  }
-  return lines;
+  return fitting(waiting).join('\n');
 }
 
 /** Where a page may end, best first: after a sentence, after a clause, at a space. */
@@ -310,6 +330,16 @@ const ASK_WAIT_MS = 12_000;
 /** How long the typing bubble stays with no news of the sentence it is for: one that never goes up lets it go. */
 const TYPING_HOLD_MS = 8_000;
 
+/**
+ * Fork: the user speaking, as the bubble tells it: the microphone as their leg hears it this loud (0–100, about
+ * −39 dBFS; the gate's silence is 0) for this long. A recognizer that writes a sentence only once it is over (Cohere)
+ * gave the others nothing to see while it was said.
+ */
+const SPEAKING_LEVEL = 35;
+const SPEAKING_MS = 300;
+/** How long the bubble stays for speech after the last of it, with no sentence written: a cough, a word not heard. */
+const SPEAKING_HOLD_MS = 2_000;
+
 export function startVRChat(deps: VRChatDeps): VRChatController {
   const { ipc, runner, store } = deps;
   const later = deps.setTimeout ?? ((fn: () => void, ms: number) => setTimeout(fn, ms));
@@ -438,6 +468,10 @@ export function startVRChat(deps: VRChatDeps): VRChatController {
   let pageWait: object | null = null;
   /** Each group waits for the first audible translation among its refs, or until none of them will sound. */
   const held: PageGroup[] = [];
+  /** The sentences above the avatar while they are read: a sentence that fits beside them goes up with them. */
+  let shown: string[] = [];
+  /** The reading time of what is above the avatar, while it runs: a sentence that comes waits on it no longer than it must. */
+  let reading: { gapOver: boolean; nextDue: boolean } | null = null;
   /** The segments the reading has had in its queue, and those of them it has begun. */
   const queued = new Set<number>();
   const begun = new Set<number>();
@@ -455,6 +489,10 @@ export function startVRChat(deps: VRChatDeps): VRChatController {
   let typing = false;
   let typingFor = '';
   let typingArmed = 0;
+  /** Loud time heard lately, and the user's speech as the bubble knows it: counted, and held a moment past its end. */
+  let loudMs = 0;
+  let spoken = 0;
+  let speaking: object | null = null;
   const setTyping = (on: boolean) => {
     const mine = ++typingArmed;
     if (on) later(() => { if (mine === typingArmed && !stopped) setTyping(false); }, TYPING_HOLD_MS);
@@ -472,17 +510,31 @@ export function startVRChat(deps: VRChatDeps): VRChatController {
       .map((entry) => `${entry.id}:${textOf(entry.source)}`)
       .join('|');
     const waiting = queue.length > 0 || rest.length > 0 || held.length > 0 ? `waiting:${queue.length}:${rest.length}:${held.length}` : '';
-    const now = `${coming}${waiting}`;
+    // Speech renews the bubble every few seconds of it, as news of a sentence does.
+    const voice = speaking && deps.legs().includes('speaker') ? `voice:${Math.floor(spoken / 10)}` : '';
+    const now = `${coming}${waiting}${voice}`;
     if (now === '') { typingFor = ''; setTyping(false); return; }
     // Only news of the sentence holds it longer: the other side talking on does not.
     if (now !== typingFor) { typingFor = now; setTyping(true); }
   };
+  /** A sentence waiting while one is read above the avatar: it goes up beside it once VRChat takes a line, or after the short wait. */
+  const readingNext = () => {
+    if (!reading || !queue.length) return;
+    const fits = queue.every(({ pages }) => pages.length === 1)
+      && [...[...shown, ...queue.map(({ pages }) => pages[0])].join('\n')].length <= CHATBOX_MOST;
+    if (!(reading.nextDue || (reading.gapOver && fits))) return;
+    reading = null;
+    sending = false;
+    pump();
+  };
   const pump = () => {
-    if (sending) return;
+    if (sending) { readingNext(); return; }
     if (!allowed()) { queue.length = 0; rest = []; return; }
     let line: string;
     if (rest.length > 0) {
       line = rest.shift()!;
+      // The last page of a long line ends its sentence: what comes next may go up beside it, as beside any line.
+      shown = rest.length ? [] : [line];
     } else {
       if (queue.length === 0) return;
       // The newest line: one of several pages goes up page by page; one that fits, together with the ones of a page
@@ -491,15 +543,20 @@ export function startVRChat(deps: VRChatDeps): VRChatController {
       pageRefs = newest.refs;
       if (newest.pages.length > 1) {
         [line, ...rest] = newest.pages;
+        shown = [];
       } else {
         let single = queue.length - 1;
         while (single > 0 && queue[single - 1].pages.length === 1) single--;
-        line = chatboxWaiting(queue.slice(single).map(({ pages }) => pages[0]));
+        shown = fitting([...shown, ...queue.slice(single).map(({ pages }) => pages[0])]);
+        line = shown.join('\n');
       }
       queue.length = 0;
     }
     sending = true;
     void ipc.invoke('vrchat:chatbox', { text: line }).catch(() => {});
+    // The speech so far is written: more of it puts the bubble up again.
+    speaking = null;
+    loudMs = 0;
     showTyping();
     // Read aloud to them, the voice sets the pace: the next sentence goes up when it is read, held only as long as
     // VRChat asks. A line of several pages still gives each its reading time.
@@ -516,9 +573,19 @@ export function startVRChat(deps: VRChatDeps): VRChatController {
           if (pageWait === mine) { pageWait = null; advance(); }
         }, Math.max(0, hold - gap));
       }, gap);
+    } else if (rest.length === 0 && readingNow() !== null) {
+      shown = [];
+      later(advance, gap);
     } else {
-      const paced = rest.length === 0 && readingNow() !== null;
-      later(advance, paced ? gap : Math.max(gap, chatboxReadingMs(line)));
+      // Read for its reading time, unless a sentence comes: one that fits goes up beside it as soon as VRChat takes
+      // another line, one that does not after `CHATBOX_HOLD_FOR_NEXT_MS`. Pages of a long line keep their whole time.
+      const hold = Math.max(gap, chatboxReadingMs(line));
+      if (rest.length > 0) { shown = []; later(advance, hold); return; }
+      const mine: { gapOver: boolean; nextDue: boolean } = { gapOver: false, nextDue: false };
+      reading = mine;
+      later(() => { if (reading === mine) { mine.gapOver = true; readingNext(); } }, gap);
+      if (hold > CHATBOX_HOLD_FOR_NEXT_MS) later(() => { if (reading === mine) { mine.nextDue = true; readingNext(); } }, CHATBOX_HOLD_FOR_NEXT_MS);
+      later(() => { if (reading === mine) { reading = null; shown = []; advance(); } }, hold);
     }
   };
   /** The reading now, listened to while there is one. */
@@ -593,7 +660,18 @@ export function startVRChat(deps: VRChatDeps): VRChatController {
     }
     letGo([line]);
   };
-  const forget = () => { queue.length = 0; rest = []; held.length = 0; queued.clear(); begun.clear(); };
+  const forget = () => { queue.length = 0; rest = []; held.length = 0; queued.clear(); begun.clear(); shown = []; };
+  /** The user speaking: the bubble goes up, and stays a moment past the end of it. */
+  if (deps.heard) offs.push(deps.heard((level, ms) => {
+    if (!allowed()) { loudMs = 0; speaking = null; return; }
+    loudMs = level >= SPEAKING_LEVEL ? loudMs + ms : Math.max(0, loudMs - ms);
+    if (loudMs < SPEAKING_MS) return;
+    loudMs = 0;
+    spoken++;
+    const mine = speaking = {};
+    later(() => { if (speaking === mine) { speaking = null; showTyping(); } }, SPEAKING_HOLD_MS);
+    showTyping();
+  }));
   const look = () => {
     const shows = store.getState().chatbox;
     const state = deps.view.get();
@@ -671,6 +749,8 @@ export function startVRChat(deps: VRChatDeps): VRChatController {
     wasRunning = now;
     watch();
   }));
+  // What shows changed: the sentences above the avatar were written the other way, and nothing joins them.
+  offs.push(store.subscribe((s) => s.chatbox, () => { shown = []; }));
   offs.push(store.subscribe(() => {
     if (store.getState().chatbox === 'off') forget();
     showTyping();
@@ -772,6 +852,7 @@ async function build(): Promise<VRChatController> {
     store: useVRChatStore,
     split: participantSplit,
     laneOffered: () => useProviderStore.getState().selected === 'localai',
+    heard: (listener) => micHeard.subscribe(listener),
   });
   setVRChatController(controller);
   return controller;

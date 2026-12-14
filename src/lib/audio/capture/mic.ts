@@ -14,7 +14,7 @@ import { MicrophoneCaptureError } from '../../modern-audio/microphoneCaptureErro
 import type { NoiseSuppressionMode, NoiseSuppressionState } from '../../modern-audio/noiseSuppression';
 import type { Source } from '../../session/source';
 import { createSourceCore } from './core';
-import { createMicGate } from './micGate';
+import { createMicGate, levelOf } from './micGate';
 import { explainMicFailure, type AppsUsing } from './micFailure';
 
 /** The notices the microphone raises when its device changes under it (#593; spec 2026-10-04 §3). */
@@ -79,6 +79,11 @@ export interface MicSettings {
   voiced?(pcm: Int16Array): boolean | null;
   /** Fork: told every chunk's level, 0–100, before the gate — for the meter the threshold is set by. */
   level?(level: number): void;
+  /**
+   * Fork: told every chunk as the leg hears it, after the gate and the hold: its level, 0–100, and its length in
+   * milliseconds. VRChat's typing bubble goes up by it while the user speaks (`src/app/vrchat.ts`).
+   */
+  heard?(level: number, ms: number): void;
   /**
    * Fork: read on every chunk — true while the microphone is to be heard as silence: the user muted in VRChat
    * (`vrchatHolds`). Silence of the chunk's length, as the gate's, so that a sentence under way ends as at a pause.
@@ -190,7 +195,11 @@ export async function openMic(
   const gate = createMicGate({
     threshold: () => settings.activation?.() ?? 0,
     voiced: settings.voiced,
-    deliver: (pcm) => core.deliver(settings.held?.() ? new Int16Array(pcm.length) : pcm),
+    deliver: (pcm) => {
+      const out = settings.held?.() ? new Int16Array(pcm.length) : pcm;
+      settings.heard?.(levelOf(out), (out.length * 1000) / SAMPLE_RATE);
+      core.deliver(out);
+    },
     onLevel: (level) => settings.level?.(level),
   });
 

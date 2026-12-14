@@ -8,6 +8,22 @@
  * reads it on its own frames.
  */
 
+/**
+ * Fork: the microphone as the user's leg hears it — after the activation gate and VRChat's mute — chunk by chunk:
+ * its level and length. The VRChat typing bubble follows it (`src/app/vrchat.ts`); the microphone source writes it
+ * through `MicSettings.heard`.
+ */
+const heardListeners = new Set<(level: number, ms: number) => void>();
+export const micHeard = {
+  set(level: number, ms: number): void {
+    for (const listener of [...heardListeners]) listener(level, ms);
+  },
+  subscribe(listener: (level: number, ms: number) => void): () => void {
+    heardListeners.add(listener);
+    return () => { heardListeners.delete(listener); };
+  },
+};
+
 /** No chunk for this long: nothing is listening to the microphone, and the meter reads flat. */
 export const MIC_LEVEL_STALE_MS = 400;
 
