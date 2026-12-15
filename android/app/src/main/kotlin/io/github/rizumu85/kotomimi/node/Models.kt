@@ -109,7 +109,10 @@ class ModelFile(
  * gives them again. Measured on the F22 Pro where a figure is said to be; an estimate otherwise.
  */
 class Model(
-    val id: String, val name: String, val reader: Reader, val family: String, val files: List<ModelFile>, val accuracy: Int, val lentAs: String = id,
+    val id: String, val name: String, val reader: Reader, val family: String, val files: List<ModelFile>, val accuracy: Int,
+    /** Its place for Chinese, where that differs: there Qwen3-ASR reads better than Cohere's Nano (measured 2026-12-14). */
+    val chineseAccuracy: Int = accuracy,
+    val lentAs: String = id,
     val note: String? = null, val hears: Map<String, String>? = null, val options: Map<String, String> = emptyMap(),
     val unspaced: Boolean = false,
     val task: Task = Task.HEAR, val holdsMb: Int = 0, val speech: Speech? = null,
@@ -124,6 +127,9 @@ class Model(
 
     /** As the desktop app writes sizes: in units of 1024. */
     val sizeInWords: String get() = "%.1f GB".format(bytes / (1024.0 * 1024.0 * 1024.0))
+
+    /** Its place among the models for speech in `language` (a base code; null where none was asked yet): 1 is the best. */
+    fun accuracyIn(language: String?): Int = if (language == "zh") chineseAccuracy else accuracy
 
     /** The model itself. */
     val file: ModelFile get() = files.first()
@@ -194,6 +200,7 @@ val MODELS = listOf(
         reader = Reader.AUDIO_CPP,
         family = "sense_asr",
         accuracy = 3,
+        chineseAccuracy = 4,
         holdsMb = 250,
         note = "快 · 只听中粤英日韩",
         hears = mapOf("zh" to "Chinese", "yue" to "Cantonese", "en" to "English", "ja" to "Japanese", "ko" to "Korean"),
@@ -223,8 +230,9 @@ val MODELS = listOf(
         reader = Reader.AUDIO_CPP,
         family = "cohere_asr2",
         accuracy = 1,
+        chineseAccuracy = 3,
         holdsMb = 700,
-        note = "最准 · 14 种语言",
+        note = "中文以外最准 · 14 种语言",
         hears = mapOf(
             "ar" to "Arabic", "de" to "German", "el" to "Greek", "en" to "English", "es" to "Spanish", "fr" to "French", "it" to "Italian",
             "ja" to "Japanese", "ko" to "Korean", "nl" to "Dutch", "pl" to "Polish", "pt" to "Portuguese", "vi" to "Vietnamese", "zh" to "Chinese",
@@ -245,6 +253,7 @@ val MODELS = listOf(
         reader = Reader.AUDIO_CPP,
         family = "qwen3_asr",
         accuracy = 4,
+        chineseAccuracy = 2,
         holdsMb = 1870,
         files = listOf(
             ModelFile(
@@ -266,6 +275,7 @@ val MODELS = listOf(
         reader = Reader.LLAMA_CPP,
         family = "qwen3_asr",
         accuracy = 4,
+        chineseAccuracy = 2,
         holdsMb = 1300,
         files = listOf(
             ModelFile(
@@ -290,6 +300,8 @@ val MODELS = listOf(
         reader = Reader.AUDIO_CPP,
         family = "qwen3_asr",
         accuracy = 2,
+        chineseAccuracy = 1,
+        note = "中文最准",
         holdsMb = 4000,
         files = listOf(
             ModelFile(
@@ -311,6 +323,8 @@ val MODELS = listOf(
         reader = Reader.LLAMA_CPP,
         family = "qwen3_asr",
         accuracy = 2,
+        chineseAccuracy = 1,
+        note = "中文最准",
         holdsMb = 3200,
         files = listOf(
             ModelFile(

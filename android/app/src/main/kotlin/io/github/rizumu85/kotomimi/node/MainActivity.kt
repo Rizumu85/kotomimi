@@ -1515,7 +1515,7 @@ class MainActivity : Activity() {
             row.drop.visibility = if (store.has(model) && busy == null && !shared) View.VISIBLE else View.GONE
             if (busy !== model) {
                 // What a row is good for, where that is known; for a model in two rows, which of the two it is.
-                val whose = model.note ?: twinWords(model)
+                val whose = listOfNotNull(model.note, twinWords(model)).joinToString(" · ").ifEmpty { null }
                 row.state.text = when {
                     tooLarge -> listOfNotNull(model.sizeInWords, "这台手机内存不足")
                     tight -> listOfNotNull(model.sizeInWords, "当前可用内存不足，请关闭其他应用")

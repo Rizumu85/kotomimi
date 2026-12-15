@@ -344,7 +344,7 @@ class SelfCheck(private val context: Context, private val engine: Engine, privat
                 val way = lending?.lent
                 appendLine()
                 appendLine("共享用的是：${shared.name} · ${shared.reader.words}" + (way?.let { "，${it.how}，${times(it.speed!!)} 倍速 → ${verdictOf(it.speed).words}" } ?: "（这次没读成）"))
-                for (line in whyLent(shared, choices.chosen(store) != null, choices.preferred(store), lendable, choices::speedOf)) appendLine("  $line")
+                for (line in whyLent(shared, choices.chosen(store) != null, choices.preferred(store), lendable, choices::speedOf, choices.lastHeard)) appendLine("  $line")
             }
             // The text models that are lent beside it, whatever the check made of them: nobody chooses among those.
             val lentText = choices.lendableText(store)
@@ -564,7 +564,7 @@ class SelfCheck(private val context: Context, private val engine: Engine, privat
          *
          * `lendable` are the models that can be lent, `speedOf` how fast the check found each (null: not read right).
          */
-        fun whyLent(shared: Model, chosen: Boolean, preferred: Model?, lendable: List<Model>, speedOf: (Model) -> Double?): List<String> {
+        fun whyLent(shared: Model, chosen: Boolean, preferred: Model?, lendable: List<Model>, speedOf: (Model) -> Double?, language: String? = null): List<String> {
             fun named(model: Model) = "${model.name} · ${model.reader.words}"
             fun speed(model: Model) = speedOf(model)?.let { "%.2f".format(it) }
             val others = "想借出别的，在模型列表里点那一行。".takeIf { lendable.size > 1 }
@@ -581,7 +581,7 @@ class SelfCheck(private val context: Context, private val engine: Engine, privat
                 else -> "没有一个到 ${FAST_FROM.toInt()} 倍速（跟得上），借的是最快的。"
             }
             // Of the models that read better, the best; and of that model the faster engine.
-            val passed = read.filter { it.accuracy < shared.accuracy }.minWithOrNull(compareBy<Model> { it.accuracy }.thenByDescending { speedOf(it)!! })
+            val passed = read.filter { it.accuracyIn(language) < shared.accuracyIn(language) }.minWithOrNull(compareBy<Model> { it.accuracyIn(language) }.thenByDescending { speedOf(it)!! })
             val how = passed?.let { "更准的 ${named(it)} 只有 ${speed(it)} 倍速，太慢，没借它；要借它，在模型列表里点它那一行。" } ?: others
             return listOfNotNull(why, how)
         }
@@ -660,7 +660,7 @@ class SelfCheck(private val context: Context, private val engine: Engine, privat
 
 /** What the build knows of itself. */
 object BuildConfigLite {
-    const val VERSION = "0.9.10"
+    const val VERSION = "0.9.11"
     const val ENGINE = "0.9.7"
     const val LLAMA = "b12182"
 }

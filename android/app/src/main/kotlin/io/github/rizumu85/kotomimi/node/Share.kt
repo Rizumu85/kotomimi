@@ -913,6 +913,15 @@ class Share(private val context: Context, private val engine: Engine, private va
      * Chinese or English; two seconds, one time in six; a quarter of a minute, never (8 minutes of conversation,
      * 2026-10-12). `onWork` is called when its turn has come.
      */
+    /**
+     * The language a computer asked a reading in, kept for the next sharing's pick (`Choices.lastHeard`): by its base
+     * code, and Chinese however it is named (a computer names it to Qwen3-ASR in words).
+     */
+    private fun heardIn(said: String?) {
+        val word = said?.trim()?.lowercase()?.takeIf { it.isNotEmpty() && it != "auto" } ?: return
+        choices.heard(if (word.startsWith("zh") || word == "chinese" || word == "mandarin") "zh" else word.split('-', '_').first())
+    }
+
     private fun readByChat(model: Model, type: String, body: ByteArray, gone: () -> Boolean, onWork: () -> Unit): Pair<Int, String> {
         val form = formOf(type, body) ?: return 400 to errorOf("The request is not a multipart form.")
         val sound = form.file ?: return 400 to errorOf("The form has no file in it.")
@@ -922,6 +931,7 @@ class Share(private val context: Context, private val engine: Engine, private va
         soundMs = ms.toLong()
         val seconds = ms / 1000.0
         if (seconds > MOST_SECONDS) return 413 to errorOf("The sound is too long: this phone reads at most $MOST_SECONDS seconds at once.")
+        heardIn(form.fields["language"])
         val begun = languageOf(form.fields["language"])?.let { "language $it${Llama.TEXT_MARK}" }
         // The words to expect (the computer's form `text`, the user's dictionary), as Qwen3-ASR's own template takes
         // them: a system message before the sound. Without them a name came out another way at each reading.
@@ -990,6 +1000,7 @@ class Share(private val context: Context, private val engine: Engine, private va
         soundMs = ms.toLong()
         if (ms / 1000.0 > MOST_SECONDS_AUDIO_CPP) return 413 to errorOf("The sound is too long: this phone reads at most $MOST_SECONDS_AUDIO_CPP seconds at once.")
         val said = form.fields["language"]?.trim().orEmpty()
+        heardIn(said)
         val language = when {
             said.isEmpty() -> null
             model.hears == null -> said

@@ -52,7 +52,18 @@ class Choices(private val context: Context) {
      * read about twice as fast on the two phones both were measured on: the likeliest to keep up, and no more than
      * that is known.
      */
-    fun preferred(store: ModelStore): Model? = pick(lendable(store), ::speedOf)
+    fun preferred(store: ModelStore): Model? = pick(lendable(store), ::speedOf, lastHeard)
+
+    /**
+     * The language a computer last asked a reading in, as a base code: the most accurate is the most accurate for
+     * it. Remembered from one sharing to the next, and read when a sharing begins, so the model is not changed
+     * while it is lent — a computer that hears both sides through the phone would have it load one after another.
+     */
+    val lastHeard: String? get() = kept.getString(HEARD, null)
+
+    fun heard(language: String) {
+        if (language != lastHeard) kept.edit().putString(HEARD, language).apply()
+    }
 
     /** Whether the self-check has read any of the models that can be lent: what `preferred` then goes by. */
     fun checked(store: ModelStore): Boolean = lendable(store).any { speedOf(it) != null }
@@ -80,6 +91,7 @@ class Choices(private val context: Context) {
 
     companion object {
         private const val SHARED = "shared"
+        private const val HEARD = "heard"
         /** Where versions before 0.9.4 kept whether a model was lent on the graphics chip: no phone ever was, and it is let go. */
         private const val GRAPHICS = "graphics:"
         private const val THREADS = "threads:"
@@ -101,9 +113,9 @@ class Choices(private val context: Context) {
         fun fitsIn(model: Model, memoryMb: Long): Boolean = model.holdsMb + PHONE_KEEPS_MB <= memoryMb
 
         /** `preferred`, of these models, given how fast the self-check found each (null: not read right, or not yet). */
-        fun pick(here: List<Model>, speedOf: (Model) -> Double?): Model? {
+        fun pick(here: List<Model>, speedOf: (Model) -> Double?, language: String? = null): Model? {
             val checked = here.filter { speedOf(it) != null }
-            return checked.filter { speedOf(it)!! >= SelfCheck.FAST_FROM }.minWithOrNull(compareBy<Model> { it.accuracy }.thenByDescending { speedOf(it)!! })
+            return checked.filter { speedOf(it)!! >= SelfCheck.FAST_FROM }.minWithOrNull(compareBy<Model> { it.accuracyIn(language) }.thenByDescending { speedOf(it)!! })
                 ?: checked.maxByOrNull { speedOf(it)!! }
                 ?: here.minWithOrNull(compareBy({ model -> MODELS.indexOfFirst { it.name == model.name } }, { it.reader != Reader.LLAMA_CPP }))
         }
