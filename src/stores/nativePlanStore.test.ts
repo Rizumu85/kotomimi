@@ -29,7 +29,8 @@ function setup(downloaded: string[] = []) {
 const x = 'x-asr-zh-en';
 // The light plan hears Chinese by X-ASR, on the processor, and Japanese by Cohere's Nano: two engines.
 const small = 'cohere-transcribe-2-nano-q8';
-const big = 'cohere-transcribe-2-q8';
+// zh and ja: Qwen3-ASR hears a side with Chinese, and both sides share its engine.
+const big = 'qwen3-asr-1.7b-q8';
 const translator = 'plamo-3-translate-0.8b';
 
 describe('pending native plan application', () => {

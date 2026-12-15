@@ -57,8 +57,8 @@ Segmentation is in `src/providers/openai/nativeAsr.ts`, on the app's VAD.
 | Model | Why it sits here | Limits |
 |---|---|---|
 | Apple Speech | Most accurate | macOS 26+; 11 languages |
-| Cohere Transcribe 2 | Most accurate download | 14 languages, no hints |
-| Cohere Transcribe 2 Nano | Beats 1.7B at a third of its memory; fast on CPU | Same as above |
+| Cohere Transcribe 2 | Most accurate, bar Chinese | 14 languages, no hints |
+| Cohere Transcribe 2 Nano | Beats 1.7B bar Chinese, ⅓ its memory; fast on CPU | Same as above |
 | Qwen3-ASR 1.7B | Most languages; `NATIVE_DEFAULT_MODEL` | 30 languages |
 | Confucius4 R2T2 | Written text never changes | Windows only; 11 languages |
 | SenseVoice-Small | As accurate as 0.6B, far lighter | 5 languages |

@@ -35,7 +35,8 @@ describe('native plans', () => {
 
   it.each([
     ['light', ['en-US', 'zh-TW'], x], ['balanced', ['en'], nano], ['light', ['ja', 'yue'], sense],
-    ['light', ['fr'], nano], ['balanced', ['ja'], nano], ['accurate', ['zh'], cohere], ['accurate', ['yue'], big],
+    ['light', ['fr'], nano], ['balanced', ['ja'], nano], ['accurate', ['ja'], cohere], ['accurate', ['yue'], big],
+    ['accurate', ['zh'], big], ['balanced', ['zh', 'ja'], big], ['light', ['zh'], x], ['light', ['zh', 'ja'], qwen],
     ['light', null, qwen], ['balanced', null, qwen], ['accurate', null, big], ['light', ['uk'], 'nemotron-asr-0.6b-q8'], ['accurate', ['xx'], null],
   ] as const)('selects %s recognition for %j', (plan, languages, model) => {
     expect(planRecognizer(plan, languages, 'win32')).toBe(model);
@@ -50,11 +51,13 @@ describe('native plans', () => {
   it('uses separate CPU and GPU engines and counts shared assets only once', () => {
     const { plans } = nativePlans(input());
     expect(plans.map((p) => [p.speaker.model, p.participant.model, p.translation])).toEqual([
-      [x, nano, plamo], [nano, nano, index], [cohere, cohere, index],
+      [x, nano, plamo], [big, big, index], [big, big, index],
     ]);
-    expect(plans[2].vramMB).toBe(2816 + 1536);
-    expect(plans[2].downloadBytes).toBe(NATIVE_MODELS.find((m) => m.id === cohere)!.bytes + NATIVE_TRANSLATORS[0].bytes);
-    expect(nativePlans(input({ downloaded: [cohere, index] })).plans[2].downloadBytes).toBe(0);
+    expect(plans[2].vramMB).toBe(3072 + 1536);
+    expect(plans[2].downloadBytes).toBe(NATIVE_MODELS.find((m) => m.id === big)!.bytes + NATIVE_TRANSLATORS[0].bytes);
+    expect(nativePlans(input({ downloaded: [big, index] })).plans[2].downloadBytes).toBe(0);
+    // Without Chinese, Cohere hears both sides.
+    expect(nativePlans(input({ pair: { source: 'en', target: 'ja' } })).plans[2].participant.model).toBe(cohere);
   });
 
   it('promotes two audio.cpp sides to the larger model which hears their union', () => {
@@ -93,8 +96,8 @@ describe('native plans', () => {
   });
 
   it('matches current explicit stages, reports custom for remote stages, and prefers the recommended matching plan', () => {
-    const settings = { ...input().settings, asrNativeByLanguage: { zh: nano, ja: nano }, translateNativeModel: index };
-    expect(currentNativeModels(settings, input().pair)).toEqual({ speaker: nano, participant: nano, translation: index });
+    const settings = { ...input().settings, asrNativeByLanguage: { zh: big, ja: big }, translateNativeModel: index };
+    expect(currentNativeModels(settings, input().pair)).toEqual({ speaker: big, participant: big, translation: index });
     expect(nativePlans(input({ settings })).current).toBe('balanced');
     expect(nativePlans(input({ settings: { ...settings, asrVia: 'api' } })).current).toBeNull();
     expect(currentNativeModels({ ...settings, translateAt: 'server' }, input().pair).translation).toBeNull();
@@ -104,7 +107,7 @@ describe('native plans', () => {
     const settings = { ...input().settings, asrNativeModel: x, speakBoth: true };
     const gap = nativeLanguageGap(input({ settings }), 'speaker');
     expect(gap.unsupported).toEqual(['ja']);
-    expect(gap.replacement?.model).toBe(nano);
+    expect(gap.replacement?.model).toBe(big);
     expect(nativeLanguageGap(input({ settings: { ...settings, asrVia: 'api' } }), 'speaker')).toEqual({ unsupported: [], replacement: null });
     expect(nativeLanguageGap(input(), 'participant').unsupported).toEqual([]);
     expect(nativeLanguageGap(input({ settings: { ...settings, asrDetectOther: true } }), 'participant').unsupported).toEqual(['ja', 'auto']);
@@ -147,7 +150,9 @@ describe('native model fit', () => {
     const total = 3072 + 410 + 1536 + 3500 + 1536;
     for (const [stage, id, need] of [['speaker', big, 3072], ['participant', sense, 410], ['translation', index, 1536],
       ['voice', voice, 3500], ['coach', coach, 1536]] as const) {
-      expect(nativeModelFit(id, stage, all, total + 7999, [], 8000)).toEqual({ fit: 'cannot', needMB: need, leftMB: need - 1 });
+      expect(nativeModelFit(id, stage, all, total - 1, [], 0)).toEqual({ fit: 'cannot', needMB: need, leftMB: need - 1 });
+      // Short only because of what other programs hold: it still runs, slower.
+      expect(nativeModelFit(id, stage, all, total + 7999, [], 8000)).toEqual({ fit: 'maybe-slow', needMB: need, leftMB: need - 1 });
     }
     expect(nativeModelFit('qwen3-tts-0.6b-customvoice-q8', 'voice', all, total, [], 0).fit).toBe('smooth');
     expect(selectedNativeModels({ ...s, coach: false, speak: { ...s.speak, on: false } }, pair)).toMatchObject({ voice: null, coach: null });
@@ -171,6 +176,9 @@ describe('native model fit', () => {
     expect(nativeModelFit(big, 'speaker', {}, 4608, [], 1).fit).toBe('maybe-slow');
     expect(nativeModelFit(big, 'speaker', {}, 4608, [], null).fit).toBe('maybe-slow');
     expect(nativeModelFit(big, 'speaker', {}, 4608, [big], 0).fit).toBe('maybe-slow');
+  });
+  it('never rules a model out for what other programs hold', () => {
+    expect(nativeModelFit(sense, 'speaker', {}, 16384, [], 16300)).toEqual({ fit: 'maybe-slow', needMB: 410, leftMB: 84 });
   });
   it('respects measured slowness without downgrading cannot, and handles exact capacity', () => {
     expect(nativeModelFit(big, 'speaker', {}, 20000, [big]).fit).toBe('maybe-slow');

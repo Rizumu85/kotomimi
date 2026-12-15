@@ -823,7 +823,7 @@ describe('one menu for a stage of this computer, whoever runs it', () => {
     try {
       for (const [memory, first, why] of [[16303, 'cohere-transcribe-2-q8', 'big'], [6144, 'cohere-transcribe-2-nano-q8', 'small']] as const) {
         host.electron = { invoke: async (channel: string) => (channel === 'model-memory:get' ? memory : undefined) };
-        const view = hearing({ source: 'ja', target: 'zh-CN' });
+        const view = hearing({ source: 'ja', target: 'fr' });
         await waitFor(() => expect(cards(view.container)[0]).toBe(`${first} ★`));
         expect(cards(view.container).filter((one) => one.endsWith('★'))).toHaveLength(1);
         expect(view.container.innerHTML).not.toContain(`recommendWhy.${why === 'big' ? 'small' : 'big'}`);
@@ -837,18 +837,22 @@ describe('one menu for a stage of this computer, whoever runs it', () => {
   it('offers SenseVoice-Small among the engine’s models for the five languages it hears, the one recommended first (memory unknown: Cohere’s Nano where it hears the language, else the small Qwen3)', async () => {
     // Windows: every model of the engine the app downloads, R2T2 among them. None is here yet, so the library is open.
     useNativeEngineStore.setState({ status: engineOf(EVERY) });
-    for (const source of ['ja', 'zh-CN', 'en', 'ko']) {
+    for (const source of ['ja', 'en', 'ko']) {
       // The other side French, which Nano hears too: one engine serves both (with Russian it would be the small Qwen3).
       const view = await settled({ source, target: 'fr' });
       expect(cards(view.container), source).toEqual(['cohere-transcribe-2-nano-q8 ★', 'cohere-transcribe-2-q8', 'qwen3-asr-1.7b-q8', 'r2t2-q8', 'sensevoice-small-q8', 'qwen3-asr-0.6b-q8', 'nemotron-asr-0.6b-q8']);
       view.unmount();
     }
+    // Chinese: Qwen3-ASR hears it, and the side beside it shares that engine.
+    const chinese = await settled({ source: 'zh-CN', target: 'fr' });
+    expect(cards(chinese.container)[0]).toBe('qwen3-asr-1.7b-q8 ★');
+    chinese.unmount();
     // Cantonese: Cohere, R2T2 and Nemotron do not hear it.
     const cantonese = await settled({ source: 'yue', target: 'en' });
     expect(cards(cantonese.container)).toEqual(['qwen3-asr-0.6b-q8 ★', 'qwen3-asr-1.7b-q8', 'sensevoice-small-q8']);
     cantonese.unmount();
     // A language it does not hear has no card of it.
-    const russian = await settled({ source: 'ru', target: 'zh-CN' });
+    const russian = await settled({ source: 'ru', target: 'fr' });
     expect(cards(russian.container)).toEqual(['qwen3-asr-0.6b-q8 ★', 'qwen3-asr-1.7b-q8', 'r2t2-q8', 'nemotron-asr-0.6b-q8']);
     russian.unmount();
     // One only the last model hears: that one alone, and so the one marked.
@@ -870,18 +874,18 @@ describe('one menu for a stage of this computer, whoever runs it', () => {
     expect(cards(cantonese.container)).toEqual(['apple-speech:yue ★', 'qwen3-asr-1.7b-q8', 'sensevoice-small-q8', 'qwen3-asr-0.6b-q8']);
     cantonese.unmount();
     // A language neither the system nor it hears: Qwen3-ASR's, as before.
-    const russian = await settled({ source: 'ru', target: 'zh-CN' });
+    const russian = await settled({ source: 'ru', target: 'fr' });
     expect(cards(russian.container)).toEqual(['qwen3-asr-0.6b-q8 ★', 'qwen3-asr-1.7b-q8', 'nemotron-asr-0.6b-q8']);
     russian.unmount();
     // A Mac whose system has no such recognition (before macOS 26): the engine's models alone, in their order.
     useNativeEngineStore.setState({ status: engineOf({ 'cohere-transcribe-2-q8': 'absent', 'cohere-transcribe-2-nano-q8': 'absent', 'qwen3-asr-1.7b-q8': 'absent', 'sensevoice-small-q8': 'absent', 'qwen3-asr-0.6b-q8': 'absent', 'nemotron-asr-0.6b-q8': 'absent' }) });
-    const older = await settled({ source: 'ja', target: 'zh-CN' });
+    const older = await settled({ source: 'ja', target: 'fr' });
     expect(cards(older.container)).toEqual(['cohere-transcribe-2-nano-q8 ★', 'cohere-transcribe-2-q8', 'qwen3-asr-1.7b-q8', 'sensevoice-small-q8', 'qwen3-asr-0.6b-q8', 'nemotron-asr-0.6b-q8']);
   });
 
   it('has no card of a model the engine of this system does not list', async () => {
     useNativeEngineStore.setState({ status: engineOf({ 'cohere-transcribe-2-nano-q8': 'absent', 'qwen3-asr-1.7b-q8': 'absent' }) });
-    const japanese = await settled({ source: 'ja', target: 'zh-CN' });
+    const japanese = await settled({ source: 'ja', target: 'fr' });
     expect(cards(japanese.container)).toEqual(['cohere-transcribe-2-nano-q8 ★', 'qwen3-asr-1.7b-q8']);
   });
 

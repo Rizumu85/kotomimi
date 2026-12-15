@@ -53,17 +53,26 @@ export function recommendedNativePlan(memoryMB: number | null | undefined, lendi
 }
 
 /**
+ * Chinese is heard by Qwen3-ASR (on the graphics card). On a speaker's own Chinese, live and casual, Cohere Transcribe 2
+ * missed more than Qwen3-ASR of either size and wrote Chinese fillers as Japanese (measured 2026-12-14).
+ */
+const qwenHearsChinese = (codes: readonly string[] | null, onProcessor: boolean) => !onProcessor && !!codes?.includes('zh');
+
+/**
  * One side's choice before the shared-engine constraint. Cohere Transcribe 2 where it hears every language of the side
- * (the 2B for accurate, Nano for the others: the most accurate of each weight, measured 2026-12-13); a side whose
- * language is unknown keeps Qwen3-ASR's thirty. On the processor the 2B reads a stretch in half its length and Nano
- * in a sixth, so there accurate hears by Nano too.
+ * (the 2B for accurate, Nano for the others: the most accurate of each weight on Japanese, measured 2026-12-13), but
+ * Qwen3-ASR for a side that hears Chinese (`qwenHearsChinese`: the 1.7B, the 0.6B in light); a side whose language
+ * is unknown keeps Qwen3-ASR's thirty. On the processor the 2B reads a stretch in half its length and Nano in a
+ * sixth, so there accurate hears by Nano too.
  */
 export function planRecognizer(plan: NativePlanId, languages: readonly string[] | null, platform: NativePlatform, onProcessor = false): string | null {
   const codes = languages?.length ? unique(languages) : null;
   if (platform === 'darwin' && codes?.every((code) => NATIVE_MODELS.some((m) => m.id === `apple-speech:${code}`))) return `apple-speech:${codes[0]}`;
   const hears = (id: string) => codes !== null && codes.every((code) => NATIVE_MODELS.find((m) => m.id === id)!.languages.includes(code));
   const accurate = plan === 'accurate' && !onProcessor;
-  const id = accurate ? (hears('cohere-transcribe-2-q8') ? 'cohere-transcribe-2-q8' : 'qwen3-asr-1.7b-q8')
+  const id = qwenHearsChinese(codes, onProcessor)
+    ? plan === 'light' ? (hears('x-asr-zh-en') ? 'x-asr-zh-en' : 'qwen3-asr-0.6b-q8') : 'qwen3-asr-1.7b-q8'
+    : accurate ? (hears('cohere-transcribe-2-q8') ? 'cohere-transcribe-2-q8' : 'qwen3-asr-1.7b-q8')
     : plan === 'light' && hears('x-asr-zh-en') ? 'x-asr-zh-en'
       : hears('cohere-transcribe-2-nano-q8') ? 'cohere-transcribe-2-nano-q8'
         : hears('x-asr-zh-en') ? 'x-asr-zh-en'
@@ -109,7 +118,10 @@ export function nativePlans(input: NativePlanInputs): { plans: NativePlan[]; rec
     if (speaker.model && participant.model && nativeEngineOf(speaker.model) === 'audio.cpp' && nativeEngineOf(participant.model) === 'audio.cpp') {
       const languages = speaker.languages && participant.languages ? unique([...speaker.languages, ...participant.languages]) : null;
       const known = unique([...(speaker.languages ?? []), ...(participant.languages ?? [])]);
-      const candidates = [speaker.model, participant.model].sort((a, b) => NATIVE_MODELS.find((m) => m.id === b)!.bytes - NATIVE_MODELS.find((m) => m.id === a)!.bytes);
+      // The larger first, and Qwen3-ASR first where either side hears Chinese.
+      const chineseFirst = (id: string) => qwenHearsChinese(known, !!input.onProcessor) && id.startsWith('qwen3-asr') ? 0 : 1;
+      const candidates = [speaker.model, participant.model].sort((a, b) => chineseFirst(a) - chineseFirst(b)
+        || NATIVE_MODELS.find((m) => m.id === b)!.bytes - NATIVE_MODELS.find((m) => m.id === a)!.bytes);
       const shared = candidates.find((candidate) => {
         const m = NATIVE_MODELS.find((m) => m.id === candidate)!;
         return known.every((code) => m.languages.includes(code)) && (languages !== null || m.detects && m.languages.length > 5);
@@ -174,9 +186,12 @@ export function nativeModelFit(id: string, stage: NativeFitStage, current: Parti
   const cpu = offCard(model, onProcessor);
   const needMB = cpu ? 0 : model?.vramMB ?? null;
   const otherStagesMB = nativeModelsMB(Object.entries(current).flatMap(([key, value]) => key !== stage && value && value !== id ? [value] : []), onProcessor);
-  const leftMB = memoryMB != null && otherStagesMB !== null ? memoryMB - (othersMB ?? 0) - otherStagesMB : null;
+  const cardMB = memoryMB != null && otherStagesMB !== null ? memoryMB - otherStagesMB : null;
+  const leftMB = cardMB !== null ? cardMB - (othersMB ?? 0) : null;
   const margin = othersMB === null ? 6144 : 1536;
-  const fit = cpu ? 'cpu' : isApple(id) || leftMB === null || needMB === null ? null
-    : needMB > leftMB ? 'cannot' : needMB > leftMB - margin || fallingBehind.includes(id) ? 'maybe-slow' : 'smooth';
+  // Only the card itself rules a model out. What other programs hold comes and goes (a game in VR can fill the
+  // card), and a model squeezed by it still runs, slower: that is a "maybe slow".
+  const fit = cpu ? 'cpu' : isApple(id) || leftMB === null || cardMB === null || needMB === null ? null
+    : needMB > cardMB ? 'cannot' : needMB > leftMB - margin || fallingBehind.includes(id) ? 'maybe-slow' : 'smooth';
   return { fit, needMB, leftMB };
 }

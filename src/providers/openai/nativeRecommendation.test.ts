@@ -16,9 +16,11 @@ describe('native model recommendation', () => {
 
   it.each([
     [null, false, ['ja'], 'cohere-transcribe-2-nano-q8', 'default'],
-    [0, false, ['zh-CN', 'ja'], 'cohere-transcribe-2-nano-q8', 'small'],
+    [0, false, ['zh-CN', 'ja'], 'qwen3-asr-0.6b-q8', 'default'],
     [0, false, ['zh-CN', 'en'], 'x-asr-zh-en', 'small'],
-    [7679, false, ['zh-TW', 'yue', 'en-US', 'ja', 'ko'], 'sensevoice-small-q8', 'small'],
+    [7679, false, ['zh-TW', 'yue', 'en-US', 'ja', 'ko'], 'qwen3-asr-0.6b-q8', 'default'],
+    [7680, false, ['zh-CN', 'ja'], 'qwen3-asr-1.7b-q8', 'default'],
+    [16384, false, ['zh-CN'], 'qwen3-asr-1.7b-q8', 'big'],
     [7679, false, ['ja', 'fr'], 'cohere-transcribe-2-nano-q8', 'small'],
     [7679, false, ['ja', 'th'], 'qwen3-asr-0.6b-q8', 'default'],
     [7679, false, ['auto'], 'qwen3-asr-0.6b-q8', 'default'],
