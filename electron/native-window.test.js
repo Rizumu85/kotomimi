@@ -419,6 +419,10 @@ describe('what the review changed besides', () => {
     // A long repeating that the speech then leaves is what was said: a chant, a song.
     const sung = `${'ラ'.repeat(60)}って歌ってたんだよね、あの人がずっと、ほんとうに長いあいだ。`;
     expect(loopAt(sung)).toBe(-1);
+    // Lost, then into broken bytes: what follows the first of them is not the reading.
+    const broken = `一个人在${'户外'.repeat(150)}户\uFFFD外户外\uFFFD\uFFFD外戈\uFFFD殮${'\uFFFD殮'.repeat(20)}\uFFFD`;
+    expect(loopAt(broken)).toBe(4);
+    expect(unloop(broken)).toBe('一个人在户外');
   });
 
   it('ends a stretch that is never ended, rather than keep its sound for ever', () => {

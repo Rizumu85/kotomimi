@@ -1020,8 +1020,13 @@ const LOOP_CHARS = 40;
 /** …and no more than this follows it: a piece of the thing repeated, cut off. */
 const LOOP_REST_CHARS = 20;
 function lostAt(text) {
-  for (const found of String(text).matchAll(LOOP)) {
-    if (found[0].length >= LOOP_CHARS && text.length - (found.index + found[0].length) <= LOOP_REST_CHARS) return found;
+  // A model that lost its way can end in broken bytes (U+FFFD), however many, that no speech writes: they are past the
+  // end of the reading. Cohere Transcribe 2 Nano on a phone wrote 40 characters of them after its 「户外户外…」
+  // (2026-12-15).
+  const broken = String(text).indexOf('\uFFFD');
+  const read = broken >= 0 ? String(text).slice(0, broken) : String(text);
+  for (const found of read.matchAll(LOOP)) {
+    if (found[0].length >= LOOP_CHARS && read.length - (found.index + found[0].length) <= LOOP_REST_CHARS) return found;
   }
   return null;
 }
