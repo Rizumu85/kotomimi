@@ -80,6 +80,8 @@ describe('a leg heard in the language it is shown in (fork)', () => {
     expect(h.calls).toHaveLength(0);
     expect(h.of('segmentOpened').map((e) => e.payload.side)).toEqual(['source', 'source']);
     expect(h.lastText(1)?.text).toBe('今天天气很好。');
+    // Typed, it is in the leg's language as well: the chatbox sends it as said.
+    expect(h.of('segmentText').map((e) => e.payload).find((p) => p.text === '你好')).toMatchObject({ language: 'zh-CN' });
     expect(h.of('degraded')).toHaveLength(0);
     expect(h.sent().map((m) => m.type)).toEqual(['session.update']);
   });

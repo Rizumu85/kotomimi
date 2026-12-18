@@ -470,7 +470,9 @@ class PipelineLeg implements AdapterSession {
     if (this.ended || !this.session || !trimmed) return;
     const ref = ++this.refs;
     const origin = `sokuji_typed_${++this.typedIds}`;
-    const language = this.stages.back ? this.byWriting(trimmed) ?? AUTO : undefined;
+    // Fork: heard as it is shown, what is typed is in the leg's language too: the chatbox sends it as said, as it does
+    // a spoken sentence (`finishedParts` in `src/app/vrchat.ts`).
+    const language = this.stages.back ? this.byWriting(trimmed) ?? AUTO : this.stages.asIs ? this.request.context.direction.source : undefined;
     this.events.segmentOpened({ ref, side: 'source', origin });
     this.events.segmentText({ ref, text: trimmed, ...(language ? { language } : {}) });
     this.events.segmentClosed({ ref });

@@ -448,6 +448,16 @@ describe('the chatbox', () => {
     expect(t.chatboxLines()).toEqual(['今日は行きます', '谢谢\nありがとう']);
   });
 
+  it('sends typed text as typed when both sides speak the user’s language (fork)', () => {
+    useVRChatStore.setState({ chatbox: 'both' });
+    const t = setup({ theirs: () => ({ languages: ['zh-CN'], back: false }) });
+    const typed: Entry = { ...exchange('t', '你好', ''), languages: { source: 'zh-CN', target: 'zh-CN' } };
+    if (typed.kind !== 'exchange') throw new Error('Expected exchange');
+    typed.source = typed.source.map((r) => ({ ...r, language: 'zh-CN' }));
+    t.show([typed], [{ segments: [{ id: '你好', origin: 'sokuji_typed_1' }] }]);
+    expect(t.chatboxLines()).toEqual(['你好']);
+  });
+
   it('never sends what was heard in none of the user’s languages (fork)', () => {
     useVRChatStore.setState({ chatbox: 'both' });
     for (const coached of [false, true]) {
