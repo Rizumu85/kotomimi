@@ -714,6 +714,20 @@ describe('one menu for a stage of this computer, whoever runs it', () => {
     }
   });
 
+  it('says it on the one row both sides share, where the other side’s model is kept under any language (fork)', () => {
+    useNativeEngineStore.setState({ status: engineOf({ 'qwen3-asr-0.6b-q8': 'downloaded', 'sensevoice-small-q8': 'downloaded' }) });
+    const { card, update, unmount } = draw({ legs: ['speaker', 'participant'], pair: { source: 'zh-CN', target: 'zh-CN' }, settings: { asrVia: 'device', asrHere: 'native', asrDetectOther: true, asrNativeModel: 'sensevoice-small-q8', asrNativeByLanguage: { zh: 'sensevoice-small-q8', auto: 'qwen3-asr-0.6b-q8' } } });
+    try {
+      expect(card(HEAR).getAllByRole('combobox')).toHaveLength(1);
+      expect(card(HEAR).getAllByText(/providers\.localai\.nativeTwoModels/)).toHaveLength(1);
+      fireEvent.click(card(HEAR).getByRole('button', { name: /fork\.rows\.fix/ }));
+      const patch = update.mock.calls[update.mock.calls.length - 1][0] as { asrNativeByLanguage: Record<string, string> };
+      expect(patch.asrNativeByLanguage.zh).toBe(patch.asrNativeByLanguage.auto);
+    } finally {
+      unmount();
+    }
+  });
+
   it('draws each side its own row, both heard here with the user’s own in a card of its own', () => {
     useNativeEngineStore.setState({ status: engineOf({ 'qwen3-asr-1.7b-q8': 'downloaded' }) });
     const mine = { asrVia: 'device' as const, asrModel: '', asrApiBaseUrl: '', asrApiModel: '', asrApiNeedsKey: false, asrOther: '', asrOtherModel: '' };

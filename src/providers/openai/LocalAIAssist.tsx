@@ -780,8 +780,13 @@ function DeviceModels({ stage, settings, update, pair, legs, drawn, models, disa
                 here, on the row, not first at Start. Said once, on the later row. */}
             {(() => {
               if (stage !== 'asr' || !mine || isApple(mine.id) || !fits(mine.id, slot)) return null;
-              const before = slots.slice(0, slots.indexOf(slot)).map(using).find((other) => other && !isApple(other.id) && other.id !== mine.id && nativeEngineOf(other.id) === nativeEngineOf(mine.id));
-              return before ? <p className="kt-note kt-note--todo" role="status">{t('providers.localai.nativeTwoModels', { name: mine.name, other: before.name })}{fix?.row !== slot.leg && fixButton}</p> : null;
+              // A side drawn on no row of its own — one language for both, the other side's model kept under "any
+              // language" — still runs: it is told on this row, which is the only place it can be put right.
+              const drawnLater = (leg: DeviceNeed['leg']) => shownSlots.slice(shownSlots.indexOf(slot) + 1).some((later) => later.leg === leg);
+              const before = choiceRows.find((row) => row.key !== slot.leg && (!drawn || drawn.includes(row.key)) && !drawnLater(row.key) && row.model && !isApple(row.model.id)
+                && row.model.id !== mine.id && nativeEngineOf(row.model.id) === nativeEngineOf(mine.id));
+              const hidden = before !== undefined && !shownSlots.some((shown) => shown.leg === before.key);
+              return before?.model ? <p className="kt-note kt-note--todo" role="status">{t('providers.localai.nativeTwoModels', { name: mine.name, other: before.model.name })}{(hidden || fix?.row !== slot.leg) && fixButton}</p> : null;
             })()}
           </div>
         );
