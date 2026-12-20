@@ -4,7 +4,7 @@ import { act, render } from '@testing-library/react';
 import { TRANSIENT_NOTICE_MS } from '../../lib/view/filter';
 import type { Entry, Row } from '../../lib/projection/types';
 import { SubtitleBody, type SubtitleBodyProps } from './SubtitleBands';
-import { lastLineBare } from './SubtitleLanes';
+import { lastLineBare, QUIET_CLEARS_MS } from './SubtitleLanes';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -386,6 +386,23 @@ describe('SubtitleBody — an answer stays long enough to be read (fork)', () =>
       expect(answer(container)).toBe('这样就是所有种类了。');
       // Ten characters of Chinese: the least a caption is held, 1.2 s from when it came.
       act(() => { vi.advanceTimersByTime(300); });
+      expect(answer(container)).toBe('好的。');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('clears a side that has said nothing new for a while, and shows the next at once (fork)', () => {
+    vi.useFakeTimers();
+    try {
+      const first = [theirs('a', 'これで全種かな。', '这样就是所有种类了。')];
+      const { container, rerender } = render(<SubtitleBody {...props({ entries: first, legs: ['participant'] })} />);
+      act(() => { vi.advanceTimersByTime(QUIET_CLEARS_MS - 100); });
+      expect(answer(container)).toBe('这样就是所有种类了。');
+      act(() => { vi.advanceTimersByTime(200); });
+      expect(answer(container) ?? '').toBe('');
+      expect(container.querySelector('[data-lane="participant"]')?.classList.contains('is-silent')).toBe(true);
+      rerender(<SubtitleBody {...props({ entries: [...first, theirs('b', 'はい。', '好的。')], legs: ['participant'] })} />);
       expect(answer(container)).toBe('好的。');
     } finally {
       vi.useRealTimers();

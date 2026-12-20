@@ -308,6 +308,54 @@ function useHeld(entries: readonly Entry[], enabled = true, row?: LegName): Part
   return held;
 }
 
+/**
+ * Fork: how long a side's caption stays once that side says nothing new. A strip over a game showed the last words
+ * said for as long as nobody spoke again (the user, 2026-12-19); captions go when the talk does.
+ */
+export const QUIET_CLEARS_MS = 10_000;
+
+const EMPTY: LaneText = { text: '', pieces: [] };
+
+/** A lane with nothing written: every text it has, kept, so that its room stays and nothing moves when it speaks. */
+export function quietLane(lane: Lane): Lane {
+  return {
+    leg: lane.leg, shape: lane.shape, pending: false,
+    ...(lane.source ? { source: EMPTY } : {}),
+    ...(lane.answer ? { answer: EMPTY } : {}),
+    ...(lane.more ? { more: lane.more.map(() => EMPTY) } : {}),
+    ...(lane.feedback ? { feedback: { ...EMPTY, said: EMPTY, origin: lane.feedback.origin } } : {}),
+  };
+}
+
+/** What a lane says: a change in it is something new from its side. */
+const saysOf = (lane: Lane) => [lane.source?.text, lane.answer?.text, lane.feedback?.text, ...(lane.more ?? []).map((text) => text.text), lane.pending ? '…' : ''].join('\u0001');
+
+/** Fork: the sides whose caption has said the same for `QUIET_CLEARS_MS` with nothing on its way: shown empty. */
+function useQuiet(lanes: readonly Lane[], enabled: boolean): ReadonlySet<LegName> {
+  const changed = useRef<Partial<Record<LegName, { says: string; at: number }>>>({});
+  const [quiet, setQuiet] = useState<ReadonlySet<LegName>>(() => new Set());
+  const [turn, setTurn] = useState(0);
+  const says = lanes.map((lane) => `${lane.leg}\u0002${saysOf(lane)}`).join('\u0003');
+  useLayoutEffect(() => {
+    const now = Date.now();
+    let soonest = Infinity;
+    const next = new Set<LegName>();
+    for (const lane of enabled ? lanes : []) {
+      const text = saysOf(lane);
+      if (changed.current[lane.leg]?.says !== text) changed.current[lane.leg] = { says: text, at: now };
+      if (lane.pending) continue;
+      const due = changed.current[lane.leg]!.at + QUIET_CLEARS_MS;
+      if (due <= now) next.add(lane.leg);
+      else soonest = Math.min(soonest, due);
+    }
+    setQuiet((before) => (before.size === next.size && [...next].every((leg) => before.has(leg)) ? before : next));
+    if (soonest === Infinity) return undefined;
+    const timer = setTimeout(() => setTurn((n) => n + 1), Math.max(0, soonest - now) + 10);
+    return () => clearTimeout(timer);
+  }, [says, turn, enabled]); // eslint-disable-line react-hooks/exhaustive-deps
+  return quiet;
+}
+
 /** Fork: whose grammar feedback the user's lane shows: the newest, once the one before it has been read (`answerTurn`). */
 function useFed(entries: readonly Entry[], enabled: boolean): string | undefined {
   const shown = useRef<TurnShown | undefined>(undefined);
@@ -397,7 +445,9 @@ export function SubtitleLanes({ entries, lit, legs, filters, fontSize, onHeight,
   if (seen.current.told !== told) seen.current = { told, most: 0 };
   seen.current.most = Math.max(seen.current.most, furtherIn(entries));
   const also = Math.max(told, seen.current.most);
-  const lanes = useMemo(() => withFeedbackRoom(buildLanes(entries, legs, filters, (notice) => noticeText(t, notice), held, also, fed), coached), [entries, legs, filters, t, held, also, coached, fed]);
+  const built = useMemo(() => withFeedbackRoom(buildLanes(entries, legs, filters, (notice) => noticeText(t, notice), held, also, fed), coached), [entries, legs, filters, t, held, also, coached, fed]);
+  const quiet = useQuiet(built, replayHeld === undefined);
+  const lanes = useMemo(() => (quiet.size ? built.map((lane) => (quiet.has(lane.leg) ? quietLane(lane) : lane)) : built), [built, quiet]);
   // The layout the window is fitted to: the size chosen and which texts there are, not what they say.
   const shape = lanes.map((lane) => `${lane.leg}:${lane.source ? 's' : ''}${lane.answer ? 'a' : ''}${lane.more?.length ?? ''}${lane.feedback ? 'f' : ''}`).join(',');
   // A romanization under the small lines has a line of its own there: while the switch is on and what is said is
