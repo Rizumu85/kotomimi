@@ -1,6 +1,6 @@
 {
   "name": "sokuji-extension",
-  "version": "0.43.194",
+  "version": "0.43.195",
   "description": "Live speech translation browser extension powered by AI",
   "private": true,
   "scripts": {
