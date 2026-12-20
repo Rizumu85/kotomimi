@@ -23,8 +23,8 @@
  *   no place in the world, and is taken out of the other side's sound — the
  *   stretches as usual again, and, where the user asked and the provider can,
  *   the video's own words heard and translated apart (`Run.openSide`). It
- *   ends with another world, the run's end, the user's "end", or, once taken
- *   out, when the video's sound has stopped; VRChat writes nothing then.
+ *   ends with another world, the run's end, the user's "end", or when the
+ *   video's sound has stopped (`createVideoJudge`); VRChat writes nothing then.
  */
 import { createVideoJudge, participantSplit, type ParticipantSplit } from '../lib/audio/capture/stereoSplit';
 import { VIDEO_ORIGIN, type Entry, type Row } from '../lib/projection/types';

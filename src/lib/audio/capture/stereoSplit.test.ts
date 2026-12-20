@@ -101,8 +101,22 @@ describe('the video judge', () => {
   it('counts only the last 30 s', () => {
     const judge = createVideoJudge();
     for (let i = 0; i < 5; i++) judge.hear(alone, true);
-    for (let i = 0; i < 60; i++) judge.hear(talk, true);
+    for (let i = 0; i < 59; i++) judge.hear(talk, true);
     expect(judge.hear(alone, true)).toBeNull();
+  });
+
+  it('says a video never taken out is over too: 30 s without it alone once heard, or 10 s of silence after it loads (fork)', () => {
+    const talking = createVideoJudge();
+    for (let i = 0; i < 3; i++) talking.hear(alone, true);
+    for (let i = 0; i < 59; i++) expect(talking.hear(talk, true)).toBeNull();
+    expect(talking.hear(talk, true)).toBe('over');
+
+    // A video with a place in the world: never alone, and over only once the room is quiet — not while it loads.
+    const placed = createVideoJudge();
+    for (let i = 0; i < 30; i++) expect(placed.hear(silence, true)).toBeNull();
+    for (let i = 0; i < 100; i++) expect(placed.hear(front, true)).toBeNull();
+    for (let i = 0; i < 19; i++) expect(placed.hear(silence, true)).toBeNull();
+    expect(placed.hear(silence, true)).toBe('over');
   });
 
   it('says the video is over after 10 s with nothing shared, or 30 s without it alone, once', () => {

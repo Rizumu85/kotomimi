@@ -244,10 +244,16 @@ const ALONE_SIDE_DB = -97;
 /** That many such half seconds within the last 30 s, and the sound is in stereo at all: the video can be taken out. */
 const ALONE_NEEDED = 6;
 const ALONE_WITHIN = 60;
-/** Once taken out, the video is over: not alone for 10 s and what the two share quiet all that while, or not alone for 30 s. */
+/**
+ * The video is over: not alone for 10 s and what the two share quiet all that while, or — once it was heard alone —
+ * not alone for 30 s. Before it was ever taken out the same: VRChat writes nothing when a video stops (the user,
+ * 2026-12-19), and shorter stretches left on for good were a mark that never went.
+ */
 const QUIET_SHARED_DB = -55;
 const QUIET_FOR = 20;
 const NOT_ALONE_FOR = 60;
+/** Before anything of it is heard: a video takes seconds to load after its URL, and silence then is not its end. */
+const LOADING = 30;
 
 export type Judgement = 'apart' | 'over' | null;
 
@@ -260,22 +266,28 @@ export function createVideoJudge(): VideoJudge {
   const recent: boolean[] = [];
   let apart = false;
   let over = false;
+  let heard = 0;
+  let seen = false;
   let quiet = 0;
   let notAlone = 0;
   return {
     hear(h, spatialSeen) {
       if (over) return null;
+      heard++;
       const alone = h.mid > ALONE_MID_DB && h.side < ALONE_SIDE_DB;
+      seen ||= alone;
+      notAlone = alone ? 0 : notAlone + 1;
+      quiet = !alone && h.shared < QUIET_SHARED_DB ? quiet + 1 : 0;
       if (!apart) {
         recent.push(alone);
         if (recent.length > ALONE_WITHIN) recent.shift();
-        if (!spatialSeen || recent.filter(Boolean).length < ALONE_NEEDED) return null;
-        apart = true;
-        return 'apart';
-      }
-      notAlone = alone ? 0 : notAlone + 1;
-      quiet = !alone && h.shared < QUIET_SHARED_DB ? quiet + 1 : 0;
-      if (quiet < QUIET_FOR && notAlone < NOT_ALONE_FOR) return null;
+        if (spatialSeen && recent.filter(Boolean).length >= ALONE_NEEDED) {
+          apart = true;
+          return 'apart';
+        }
+        // Never taken out: a video with a place in the world is not told from the people, so only silence ends it.
+        if (!(seen ? quiet >= QUIET_FOR || notAlone >= NOT_ALONE_FOR : heard > LOADING && quiet >= QUIET_FOR)) return null;
+      } else if (quiet < QUIET_FOR && notAlone < NOT_ALONE_FOR) return null;
       over = true;
       return 'over';
     },

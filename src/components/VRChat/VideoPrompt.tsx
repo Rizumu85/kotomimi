@@ -22,7 +22,8 @@ function onWords(video: Extract<VideoState, { kind: 'on' }>, t: TFunction): stri
   if (video.pace === 'paused') return t('fork.vrchat.pausedOn');
   if (video.apart === 'separated') return t('fork.vrchat.separatedOn');
   if (video.apart === 'removed') return t('fork.vrchat.removedOn');
-  return t('fork.vrchat.quickOn');
+  // Shorter stretches are how it is heard, not news to the user: what is on is the video (the user, 2026-12-19).
+  return t('fork.vrchat.videoShort');
 }
 
 /** Under the conversation: the question with its three answers and "remember", or what is on with its end. */
