@@ -87,6 +87,7 @@ const vrchat = setupVRChat({
   isTrustedSender: (sender) => sender === mainWindow?.webContents,
   getMainWindow: () => mainWindow,
   dir: !app.isPackaged ? process.env.KOTOMIMI_VRCHAT_LOG_DIR : undefined,
+  log: (line) => appEvents.line(line),
 });
 app.on('will-quit', () => vrchat.stop());
 

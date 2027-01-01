@@ -296,11 +296,12 @@ function createVRChat({ push, dir = LOG_DIR, tailEveryMs = TAIL_EVERY_MS, muteEv
 }
 
 /** The handlers, registered once (main.js): the window it tells is whichever is the main one when there is news. */
-function setupVRChat({ ipcMain, isTrustedSender, getMainWindow, platform = process.platform, dir }) {
+function setupVRChat({ ipcMain, isTrustedSender, getMainWindow, platform = process.platform, dir, log = () => {} }) {
   if (platform !== 'win32') {
     ipcMain.handle('vrchat:watch', () => ({ found: false, connected: false, muted: null }));
     ipcMain.handle('vrchat:chatbox', () => undefined);
     ipcMain.handle('vrchat:typing', () => undefined);
+    ipcMain.handle('vrchat:note', () => undefined);
     return { stop() {} };
   }
   const vrchat = createVRChat({
@@ -323,6 +324,11 @@ function setupVRChat({ ipcMain, isTrustedSender, getMainWindow, platform = proce
   ipcMain.handle('vrchat:typing', (event, payload) => {
     if (!isTrustedSender(event.sender)) return;
     vrchat.typing(Boolean(payload && payload.on));
+  });
+  // A line of the event log: when a video's state began, and what ended it.
+  ipcMain.handle('vrchat:note', (event, payload) => {
+    if (!isTrustedSender(event.sender)) return;
+    if (payload && typeof payload.line === 'string') log(`VRChat video: ${payload.line.slice(0, 120)}`);
   });
   return vrchat;
 }

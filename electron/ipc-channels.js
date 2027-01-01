@@ -200,6 +200,7 @@ export const INVOKE_CHANNELS = [
   'vrchat:watch',
   'vrchat:chatbox',
   'vrchat:typing',
+  'vrchat:note',
   // Fork: the SteamVR overlay (electron/vr-overlay.js): the main window's side, then the headset pages'
   'vr:set',
   'vr:panel',

@@ -25,6 +25,8 @@
  *   the video's own words heard and translated apart (`Run.openSide`). It
  *   ends with another world, the run's end, the user's "end", or when the
  *   video's sound has stopped (`createVideoJudge`); VRChat writes nothing then.
+ *   Paused, its sound is listened to for that end alone. With no sound of the
+ *   other side coming at all, nothing can tell, and it ends as well.
  */
 import { createVideoJudge, participantSplit, type ParticipantSplit } from '../lib/audio/capture/stereoSplit';
 import { VIDEO_ORIGIN, type Entry, type Row } from '../lib/projection/types';
@@ -309,6 +311,9 @@ export interface VRChatController {
  */
 const ASK_WAIT_MS = 12_000;
 
+/** With nothing of the other side heard this long — muted, or its application gone — a video's end would never be told. */
+const UNHEARD_MS = 30_000;
+
 /** How long the typing bubble stays with no news of the sentence it is for: one that never goes up lets it go. */
 const TYPING_HOLD_MS = 8_000;
 
@@ -349,6 +354,8 @@ export function startVRChat(deps: VRChatDeps): VRChatController {
 
   // ── A video ───────────────────────────────────────────────────────────────
   const setPace = (pace: LegPace) => runner.setLegPace('participant', pace);
+  /** One line of the app's event log: when a video's state began, and what ended it. */
+  const note = (line: string) => { void ipc.invoke('vrchat:note', { line }).catch(() => {}); };
   const { split } = deps;
   /** Listening for whether the video can be taken out, and then for its end. */
   let hearing: (() => void) | null = null;
@@ -388,14 +395,24 @@ export function startVRChat(deps: VRChatDeps): VRChatController {
     setPace('normal');
     mark(openLane() ? 'separated' : 'removed');
   };
-  const listen = () => {
+  const listen = (pace: 'quick' | 'paused') => {
     if (!split || hearing) return;
-    const judge = createVideoJudge();
-    hearing = split.onHearing((heard) => {
+    // Paused, a video not told from the room stays: letting it go would translate what the user asked not to hear.
+    const judge = createVideoJudge(pace === 'quick');
+    let heardAny = false;
+    const off = split.onHearing((heard) => {
+      heardAny = true;
       const said = judge.hear(heard, split.spatialSeen());
-      if (said === 'apart') takeOut();
-      else if (said === 'over') endVideo();
+      if (said === 'apart') { if (pace === 'quick') takeOut(); } else if (said === 'over') endVideo('by its sound');
     });
+    hearing = off;
+    const check = () => later(() => {
+      if (stopped || hearing !== off) return;
+      if (!heardAny) { endVideo('nothing heard'); return; }
+      heardAny = false;
+      check();
+    }, UNHEARD_MS);
+    check();
   };
   /** The other side's sound whole again: nothing listened for, no lane. */
   const whole = () => {
@@ -404,9 +421,11 @@ export function startVRChat(deps: VRChatDeps): VRChatController {
     closeLane();
     split?.setMode('mix');
   };
-  const endVideo = () => {
+  const endVideo = (why: string) => {
     whole();
-    if (store.getState().video.kind === 'none') return;
+    const { video } = store.getState();
+    if (video.kind === 'none') return;
+    note(`ended (${why})${video.kind === 'on' ? ` pace=${video.pace} apart=${video.apart ?? 'no'}` : ''}`);
     setPace('normal');
     store.getState().setVideo({ kind: 'none' });
   };
@@ -416,7 +435,8 @@ export function startVRChat(deps: VRChatDeps): VRChatController {
     laneWanted = choice === 'both';
     setPace(pace);
     store.getState().setVideo({ kind: 'on', pace, auto });
-    if (pace === 'quick') listen();
+    note(`on pace=${pace}`);
+    listen(pace);
   };
   // A video under way follows a change between hearing the people and hearing both.
   offs.push(store.subscribe((s) => s.onVideo, (on) => {
@@ -437,7 +457,7 @@ export function startVRChat(deps: VRChatDeps): VRChatController {
     store.getState().setVideo({ kind: 'asking' });
     later(() => { if (!stopped && store.getState().video.kind === 'asking') apply('quick', true); }, deps.askWaitMs ?? ASK_WAIT_MS);
   });
-  ipc.receive?.('vrchat:world', () => { if (!stopped) endVideo(); });
+  ipc.receive?.('vrchat:world', () => { if (!stopped) endVideo('another world'); });
 
   // ── The chatbox ───────────────────────────────────────────────────────────
   const sent = new Set<string>();
@@ -707,7 +727,7 @@ export function startVRChat(deps: VRChatDeps): VRChatController {
   offs.push(runner.state.subscribe(() => {
     const now = running();
     // The run is over: a video it heard is forgotten, the pace is the usual for the next.
-    if (wasRunning && !now) { endVideo(); forget(); showTyping(); }
+    if (wasRunning && !now) { endVideo('run over'); forget(); showTyping(); }
     // A run begins: the reading is asked for now, so that it is there when the first sentence is finished.
     if (!wasRunning && now) readingNow();
     wasRunning = now;
@@ -727,11 +747,11 @@ export function startVRChat(deps: VRChatDeps): VRChatController {
       apply(choice, false);
     },
     laneOffered: () => deps.laneOffered?.() === true,
-    endVideo,
+    endVideo: () => endVideo('the user'),
     stop() {
       if (stopped) return;
       // The pace back to the usual first: a paused leg must not stay paused for the runs after.
-      endVideo();
+      endVideo('stopped');
       typingFor = '';
       setTyping(false);
       stopped = true;

@@ -1060,13 +1060,35 @@ describe('a video taken out (stereoSplit)', () => {
     expect(split.listening()).toBe(false);
   });
 
-  it('does not listen with the other side paused', () => {
+  it('with the other side paused, takes nothing out, and hears them again once the sound has stopped', () => {
     const split = fakeSplit();
     useVRChatStore.setState({ onVideo: 'pause' });
     const t = setup({ split: split as never });
     t.run('running');
     t.handlers.get('vrchat:video')!({ url: 'x' });
+    split.hear(alone, 10);
+    expect(split.mode()).toBe('mix');
+    expect(last(t.paces)).toEqual(['participant', 'paused']);
+    expect(useVRChatStore.getState().video).toEqual({ kind: 'on', pace: 'paused', auto: false });
+    split.hear(silence, 20);
+    expect(useVRChatStore.getState().video).toEqual({ kind: 'none' });
+    expect(last(t.paces)).toEqual(['participant', 'normal']);
+  });
+
+  it('ends when nothing of the other side comes at all: muted, or its application gone', () => {
+    const split = fakeSplit();
+    useVRChatStore.setState({ onVideo: 'quick' });
+    const t = setup({ split: split as never });
+    t.run('running');
+    t.handlers.get('vrchat:video')!({ url: 'x' });
+    split.hear(alone);
+    t.timers.pop()!();
+    expect(useVRChatStore.getState().video.kind).toBe('on');
+    t.timers.pop()!();
+    expect(useVRChatStore.getState().video).toEqual({ kind: 'none' });
     expect(split.listening()).toBe(false);
+    expect(t.invoked.filter(([channel]) => channel === 'vrchat:note').map(([, data]) => (data as { line: string }).line))
+      .toEqual(['on pace=quick', 'ended (nothing heard) pace=quick apart=no']);
   });
 
   it('hears the video apart where chosen and offered, and follows the setting', async () => {

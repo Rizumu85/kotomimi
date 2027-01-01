@@ -254,6 +254,11 @@ const QUIET_FOR = 20;
 const NOT_ALONE_FOR = 60;
 /** Before anything of it is heard: a video takes seconds to load after its URL, and silence then is not its end. */
 const LOADING = 30;
+/**
+ * A video never once heard alone in its first minute cannot be told from the room, and nothing will say when it stops:
+ * people talk and a world plays its music, so the room is never quiet. It is let go then rather than left on for good.
+ */
+const UNTOLD_FOR = 120;
 
 export type Judgement = 'apart' | 'over' | null;
 
@@ -262,7 +267,8 @@ export interface VideoJudge {
   hear(hearing: Hearing, spatialSeen: boolean): Judgement;
 }
 
-export function createVideoJudge(): VideoJudge {
+/** `letGo`: whether a video that cannot be told from the room is over after a minute (`UNTOLD_FOR`). */
+export function createVideoJudge(letGo = true): VideoJudge {
   const recent: boolean[] = [];
   let apart = false;
   let over = false;
@@ -285,8 +291,10 @@ export function createVideoJudge(): VideoJudge {
           apart = true;
           return 'apart';
         }
-        // Never taken out: a video with a place in the world is not told from the people, so only silence ends it.
-        if (!(seen ? quiet >= QUIET_FOR || notAlone >= NOT_ALONE_FOR : heard > LOADING && quiet >= QUIET_FOR)) return null;
+        const ended = seen
+          ? quiet >= QUIET_FOR || notAlone >= NOT_ALONE_FOR
+          : (heard > LOADING && quiet >= QUIET_FOR) || (letGo && heard >= UNTOLD_FOR);
+        if (!ended) return null;
       } else if (quiet < QUIET_FOR && notAlone < NOT_ALONE_FOR) return null;
       over = true;
       return 'over';

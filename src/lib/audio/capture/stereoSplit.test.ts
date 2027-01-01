@@ -112,11 +112,19 @@ describe('the video judge', () => {
     expect(talking.hear(talk, true)).toBe('over');
 
     // A video with a place in the world: never alone, and over only once the room is quiet — not while it loads.
-    const placed = createVideoJudge();
+    const placed = createVideoJudge(false);
     for (let i = 0; i < 30; i++) expect(placed.hear(silence, true)).toBeNull();
     for (let i = 0; i < 100; i++) expect(placed.hear(front, true)).toBeNull();
     for (let i = 0; i < 19; i++) expect(placed.hear(silence, true)).toBeNull();
     expect(placed.hear(silence, true)).toBe('over');
+  });
+
+  it('lets go after a minute of a video never heard alone in a room that is never quiet, unless told not to (fork)', () => {
+    const judge = createVideoJudge();
+    for (let i = 0; i < 119; i++) expect(judge.hear(talk, true)).toBeNull();
+    expect(judge.hear(talk, true)).toBe('over');
+    const kept = createVideoJudge(false);
+    for (let i = 0; i < 1000; i++) expect(kept.hear(talk, true)).toBeNull();
   });
 
   it('says the video is over after 10 s with nothing shared, or 30 s without it alone, once', () => {
